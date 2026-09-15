@@ -1,0 +1,8 @@
+cbor2==6.1.4
+cffi==2.1.1
+cryptography==50.0.1
+jwcrypto==1.6.0
+pycparser==3.0
+PyYAML==6.0.3
+sd-jwt==0.10.4
+typing_extensions==4.16.0

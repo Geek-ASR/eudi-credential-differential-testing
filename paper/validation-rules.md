@@ -1,0 +1,54 @@
+# Table 1 — Security-Relevant Validation Rules & Mutation Operators (living doc)
+
+The systematization that seeds the adversarial corpus. Each rule → a spec citation
+→ one or more mutation operators producing MUST-REJECT test cases. "Impl?" tracks
+whether the operator exists in the harness yet.
+
+Legend: ✅ implemented · 🔜 planned · fmt = SD (SD-JWT-VC) / MD (mdoc)
+
+## SD-JWT-VC (JSON/JOSE)
+
+| ID | Rule (verifier MUST…) | Spec ref | Mutation operator(s) | Impl? |
+|----|----------------------|----------|----------------------|-------|
+| SD-1 | Verify issuer JWS signature | RFC 9901 §7.1 | `tamper_issuer_signature` | ✅ |
+| SD-2 | Reject `alg: none` / unsecured JWS | RFC 9901 §7.1, RFC 8725 | `alg_none` | ✅ |
+| SD-3 | Reject alg confusion (RS↔HS), alg not in allow-list | RFC 8725 | `alg_confusion_rs_hs` | 🔜 |
+| SD-4 | `_sd_alg` is a registered, strong hash (not none/weak) | RFC 9901 §4.1.1 | `sd_alg_none`, `sd_alg_weak` (issuer-side) | 🔜 |
+| SD-5 | Recompute each disclosure digest; MUST match `_sd` | RFC 9901 §7.3 | `forge_disclosure_value` | ✅ |
+| SD-6 | Every presented disclosure MUST match some digest | RFC 9901 §7.3 | `unmatched_disclosure` | ✅ |
+| SD-7 | A digest MUST match **at most one** disclosure | RFC 9901 §7.3 | `duplicate_disclosure` | ✅ |
+| SD-8 | Decoy digests MUST NOT resolve to claims / leak | RFC 9901 §4.2.5 | `decoy_as_claim` | 🔜 |
+| SD-9 | KB-JWT present when holder binding required | RFC 9901 §8 | `drop_kb_jwt` | ✅ |
+| SD-10 | KB-JWT `nonce` MUST match verifier's | RFC 9901 §8 | `wrong_nonce` | ✅ |
+| SD-11 | KB-JWT `aud` MUST match verifier | RFC 9901 §8 | `wrong_aud` | ✅ |
+| SD-12 | KB-JWT `sd_hash` MUST cover presented SD-JWT | RFC 9901 §8 | `tamper_after_kb` | 🔜 |
+| SD-13 | KB-JWT signed by key in `cnf`; no key substitution | RFC 9901 §8 | `kb_wrong_key`, `cnf_swap` | 🔜 |
+| SD-14 | KB-JWT `typ: kb+jwt`; `iat` within window | RFC 9901 §8 | `kb_wrong_typ`, `kb_stale_iat` | 🔜 |
+| SD-15 | Canonical base64url (reject padding/whitespace) | RFC 7515 | `b64_padding`, `b64_whitespace` | 🔜 |
+| SD-16 | JSON duplicate-key handling in disclosures | RFC 8259 | `disclosure_dupe_key` | 🔜 |
+| SD-17 | `exp`/`nbf` validity enforced | RFC 9901 §7 | `expired`, `not_yet_valid` | 🔜 |
+| SD-18 | `vct`/header `typ` (`dc+sd-jwt`) not confusable | SD-JWT-VC draft | `vct_confusion` | 🔜 |
+
+## ISO mdoc (CBOR/COSE)
+
+| ID | Rule (verifier MUST…) | Spec ref | Mutation operator(s) | Impl? |
+|----|----------------------|----------|----------------------|-------|
+| MD-1 | Verify MSO COSE_Sign1 signature; alg allow-list | ISO 18013-5 §9.1.2 | `mso_tamper_sig`, `mso_alg` | 🔜 |
+| MD-2 | Issuer `x5chain` validates to an IACA trust anchor | ISO 18013-5 §9.1.2 | `bad_x5chain`, `untrusted_iaca` | 🔜 |
+| MD-3 | `ValidityInfo` enforced (validFrom/Until, signed) | ISO 18013-5 §9.1.2 | `mso_expired`, `mso_notyet` | 🔜 |
+| MD-4 | Each `IssuerSignedItem` digest matches MSO `valueDigests` | ISO 18013-5 §9.1.2 | `forge_data_element` | 🔜 |
+| MD-5 | Reject `digestID` reuse / mismatch | ISO 18013-5 §9.1.2 | `digestid_collision` | 🔜 |
+| MD-6 | `DeviceAuth` (sig/MAC) verifies vs MSO device key | ISO 18013-5 §9.1.3 | `device_wrong_key` | 🔜 |
+| MD-7 | `SessionTranscript` binds response to THIS session | ISO 18013-5 §9.1.5 | `replay_cross_session` | 🔜 |
+| MD-8 | Reject added/tampered data elements not in MSO | ISO 18013-5 §8.3 | `inject_element` | 🔜 |
+| MD-9 | CBOR canonical / non-malleable (dup keys, indefinite-len) | RFC 8949 §4.2; cf. EverCBOR | `cbor_noncanonical`, `cbor_dupkey` | 🔜 |
+| MD-10 | COSE protected vs unprotected header consistency | RFC 9052 | `cose_header_confusion` | 🔜 |
+| MD-11 | Integer/length bounds (no overflow/OOB) | RFC 8949 | `cbor_bignum_overflow` | 🔜 |
+
+## Oracle labelling notes
+- Every REJECT label is anchored to a spec clause above; AMBIGUOUS cases (spec unclear)
+  are tracked separately in `lab-notebook.md` and reported as spec-defect candidates.
+- **KB-masking caveat (important):** when a KB-JWT is present, SD-5/SD-6 can be caught by
+  the KB `sd_hash` (SD-12) instead of the `_sd` digest path. To test SD-5/SD-6 *in
+  isolation* the corpus MUST include **KB-absent** variants (plain SD-JWT / verifier not
+  expecting holder binding). See lab-notebook entry 2026-09-15.
