@@ -606,3 +606,39 @@ contradict the verify-before-claiming rule used throughout this project.
 3. Send disclosures after re-verifying against latest releases.
 4. Dockerfile once a Docker host is available; Zenodo DOI.
 5. Begin the manuscript — Table 1 and the methodology section are largely written here.
+
+## 2026-09-16 (cont.) — Authlete dropped (with reasons); MD-6/MD-7 path found; draft started
+
+**Decision: do NOT add the Authlete Java SD-JWT library as a fourth implementation.**
+Two reasons, the second decisive:
+1. *Tooling* — this machine has `java` and `curl` but **no Maven or Gradle**, so the jar
+   and its transitive dependencies (Nimbus JOSE+JWT, Jackson, slf4j) would have to be
+   fetched by hand and compiled against a hand-built classpath. Fragile, but survivable.
+2. *Validity* — Authlete's `sd-jwt` is a **building-block** library: it provides
+   Disclosure/SDObjectBuilder primitives and delegates JWS signature verification to
+   Nimbus. Wrapping it means **I** would be writing the verification policy, so the
+   measurement would report *my integration*, not the library's enforcement. That breaks
+   the core premise of the study — every other adapter measures a verifier that owns its
+   full validation chain.
+Recording this rather than silently abandoning it: "we could not obtain a fourth
+independent SD-JWT verifier that owns its validation chain" is a **limitation to state in
+the paper**, not a gap to paper over. A Go or Rust implementation remains the right
+fourth data point (and would test a different JSON-parser convention against the
+duplicate-key negative), but neither toolchain exists here.
+
+**MD-6/MD-7 is now unblocked.** `@auth0/mdl` exposes a genuine **`DeviceResponse`
+builder** — `DeviceResponse.from(mdoc)`, `.usingSessionTranscriptForOID4VP(...)`,
+`.usingPresentationDefinition(...)`, plus a device private key and signature/MAC options.
+That means we can *construct* a properly device-signed response bound to a
+SessionTranscript and then mutate it: wrong device key (MD-6) and a SessionTranscript
+replayed from a different session (MD-7). This also brings @auth0/mdl's `DEVICE_AUTH`
+assessment category into scope, which we have so far had to exclude as out-of-scope for an
+issuance-artifact corpus.
+*Open question before designing the corpus:* whether pyMDOC-CBOR verifies device auth at
+all — if not, MD-6/MD-7 will be single-implementation coverage rather than a
+cross-implementation comparison, and must be reported as such.
+
+**Manuscript started:** `paper/draft.md` — full section skeleton populated with the real
+current numbers, the eight defects, the taxonomy, the validity safeguards, negative
+results, and RQ4. Explicitly marked "not submission-ready" with an outstanding-items list,
+so it cannot be mistaken for finished work.
