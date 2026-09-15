@@ -480,3 +480,66 @@ recommendation, not a league table.
 3. Coordinated-disclosure PoCs for the 5 genuine defects.
 4. Docker + pinned reproducible artifact (`make reproduce`), Zenodo DOI.
 5. Start drafting: Table 1 + methodology are largely written from this notebook.
+
+## 2026-09-16 (cont.) — SD-12 / SD-17 operators: 3 new defects; disclosure PoCs verified
+
+Added two operators (corpus 27 → **29 cases**):
+- **SD-12 `drop_disclosure_after_kb`** — delete a disclosure *after* the KB-JWT is signed,
+  so the KB's `sd_hash` no longer covers what is presented. Isolates `sd_hash`
+  recomputation from the `_sd` digest path.
+- **SD-17 `expired_credential`** — issuer JWT with `exp` 24h in the past.
+
+**SD-8 deliberately not implemented** and now marked *n/a* in Table 1: decoy digests are
+random, so making one resolve to an attacker claim needs a SHA-256 preimage. Infeasible
+by construction — a property, not a coverage gap.
+
+**Three new genuine defects, each evidence-backed in source (not inferred):**
+
+| # | library | defect | source evidence |
+|---|---|---|---|
+| D-6 | `sd-jwt-python` 0.10.4 | `exp`/`nbf` never enforced | literal **`# TODO: Check exp/nbf/iat`** at `sd_jwt/verifier.py:66` |
+| D-7 | `@meeco/sd-jwt` 1.2.4 | KB `sd_hash` never validated | `sd_hash` appears in **0 files** across the whole dist |
+| D-8 | `@meeco/sd-jwt` 1.2.4 | `exp` never enforced | `exp` appears in **0 files** across the whole dist |
+
+D-6's TODO is the strongest single artifact in the study so far: the check is *known* to
+be missing in the implementation that generates the RFC's own examples.
+
+**Fairness rule adopted (decides MISSED-CHECK vs NO-MECHANISM):** a check that is
+computable **from the token alone** (`exp`, `nbf`, `sd_hash`, `typ`, `_sd_alg`, digest
+binding) needs no API surface, so failing to perform it is a **genuine defect**. A check
+requiring **caller-supplied expected values** (`aud`, `nonce`, max-age) is a
+**capability gap** when the API exposes no parameter for it. This is why meeco's
+`aud`/`nonce` misses are excused but its `sd_hash`/`exp` misses are not — and it keeps
+the taxonomy principled rather than ad hoc.
+
+**Updated results (29 cases × 5 adapters):**
+
+| adapter | default | adjusted |
+|---|---|---|
+| `@auth0/mdl` 3.0.1 | **5/5 (100%)** | **5/5 (100%)** |
+| `@sd-jwt/core` 0.20.1 | 19/20 (95%) | 19/20 (95%) |
+| `sd-jwt-python` 0.10.4 | 16/20 (80%) | 16/19 (84%) |
+| `@meeco/sd-jwt` 1.2.4 | 13/20 (65%) | 13/17 (76%) |
+| `pymdoccbor` 1.4.0 | 4/6 (67%) | 4/5 (80%) |
+
+`@sd-jwt/core` rejected **both** new attacks, widening its lead; it remains the only
+library whose single miss is a configurable default rather than a defect.
+**Genuine-defect inventory: 5 → 8.** Notably `expired-credential` is a *shared* weakness
+(2 of 3 SD-JWT libraries), while `@auth0/mdl` enforces the mdoc equivalent — so validity
+checking is inconsistently implemented right across the ecosystem.
+
+**Disclosure PoCs written and verified to reproduce (both exit 0):**
+- `disclosure/poc_pymdoccbor_untrusted_issuer.py` — default `verify()` → `True`, and the
+  forged claims `{'given_name': 'Mallory', 'family_name': 'Evil'}` are delivered to the
+  caller; anchored verification correctly returns `False`.
+- `disclosure/poc_sdjwt_python_unmatched_disclosure.py` — accepted, and it *asserts*
+  `is_admin` is absent, so the PoC itself proves the "lenient, not forgery" severity
+  wording rather than leaving it to prose.
+Draft reports for all defects live in `disclosure/REPORTS.md`. **Nothing sent yet.**
+
+### Next actions
+1. DeviceResponse corpus → MD-6/MD-7 (device auth, SessionTranscript replay).
+2. Remaining operators: SD-15/16 (encoding), MD-5/9/10/11 (CBOR canonicality).
+3. Send disclosures after re-verifying against latest releases.
+4. Docker + pinned artifact, Zenodo DOI.
+5. Begin the manuscript.

@@ -47,16 +47,16 @@ results/                       # generated (gitignored)
 ```
 
 ## Status
-Both formats live. **27 cases × 5 real library adapters** (3 SD-JWT-VC + 2 mdoc), each an
+Both formats live. **29 cases × 5 real library adapters** (3 SD-JWT-VC + 2 mdoc), each an
 independent implementation (provenance-checked — derivatives are excluded from agreement
 statistics).
 
 | Adapter | Format | Default config | Mechanism-adjusted |
 |---|---|---|---|
 | `@auth0/mdl` 3.0.1 (Node) | ISO mdoc | **5/5 (100%)** | **5/5 (100%)** |
-| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | 17/18 (94%) | 17/18 (94%) |
-| `sd-jwt-python` 0.10.4 | SD-JWT-VC | 15/18 (83%) | 15/17 (88%) |
-| `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/18 (72%) | 13/15 (87%) |
+| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | 19/20 (95%) | 19/20 (95%) |
+| `sd-jwt-python` 0.10.4 | SD-JWT-VC | 16/20 (80%) | 16/19 (84%) |
+| `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/20 (65%) | 13/17 (76%) |
 | `pymdoccbor` 1.4.0 | ISO mdoc | 4/6 (67%) | 4/5 (80%) |
 
 Configurations an API cannot express are *skipped*, not scored: `@auth0/mdl` cannot
@@ -70,8 +70,17 @@ out of the box; *mechanism-adjusted* excludes checks the API cannot perform, so 
 with different surface areas are comparable. Realized impact outranks cause: a
 `default-off` case still counts as CLAIM-FORGERY if forged claims actually got through.
 
-**Genuine defects (5):** `pymdoccbor` untrusted-issuer (forgery); `sd-jwt-python`
-forge-/unmatched-disclosure without KB; `@meeco/sd-jwt` KB `typ` and unregistered `_sd_alg`.
+**Genuine defects (8):** `pymdoccbor` untrusted-issuer (forgery) and MSO validity;
+`sd-jwt-python` forge-/unmatched-disclosure without KB and `exp` (an explicit
+`# TODO: Check exp/nbf/iat` sits at `verifier.py:66`); `@meeco/sd-jwt` KB `typ`,
+unregistered `_sd_alg`, KB `sd_hash`, and `exp`.
+
+A check computable **from the token alone** (`exp`, `sd_hash`, `typ`, `_sd_alg`, digests)
+needs no API surface, so skipping it is a defect; a check needing **caller-supplied**
+values (`aud`, `nonce`, max-age) is a capability gap when unparameterised. That rule is
+what separates the two columns above.
+
+Draft advisories and runnable PoCs: [`disclosure/`](disclosure/) — **nothing sent yet**.
 
 Findings (details, evidence and severities in [`lab-notebook.md`](lab-notebook.md)):
 1. *Method:* key binding masks the `_sd` digest path → the corpus needs KB-absent variants.

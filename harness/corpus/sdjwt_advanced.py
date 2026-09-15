@@ -183,12 +183,71 @@ def gen_sd_alg_unknown() -> TestCase:
     )
 
 
+def gen_drop_disclosure_after_kb() -> TestCase:
+    """SD-12: delete a disclosure *after* the KB-JWT was computed.
+
+    The KB-JWT's `sd_hash` covers the exact SD-JWT+disclosures string being presented,
+    so removing a disclosure afterwards must invalidate it. This isolates `sd_hash`
+    recomputation from the `_sd` digest path: a verifier that trusts a stale `sd_hash`,
+    or skips recomputing it over what was actually presented, accepts a mutated
+    presentation.
+    """
+    ik = jwk.JWK.generate(kty="EC", crv="P-256")
+    hk = jwk.JWK.generate(kty="EC", crv="P-256")
+    ipub = jwk.JWK.from_json(ik.export_public())
+    hol = SDJWTHolder(_issue(ik, holder_key=hk).sd_jwt_issuance)
+    hol.create_presentation({"given_name": True, "age_over_18": True},
+                            nonce=NONCE, aud=AUD, holder_key=hk, sign_alg="ES256")
+    parts = hol.sd_jwt_presentation.split("~")
+    if len(parts) >= 4:          # [issuer_jwt, d1, ..., kb] -> drop the first disclosure
+        del parts[1]
+    return TestCase(
+        id="sdjwt/drop-disclosure-after-kb", fmt="sd-jwt-vc",
+        rule_family="key-binding", operator="drop_disclosure_after_kb",
+        presentation="~".join(parts), verify_params=_params(ipub),
+        expected=Expectation.REJECT,
+        spec_ref="RFC 9901 §8 (KB-JWT `sd_hash` MUST cover the presented SD-JWT)",
+        rationale="A disclosure was removed after the KB-JWT was signed, so `sd_hash` no "
+                  "longer matches what is presented.",
+    )
+
+
+def gen_expired_credential() -> TestCase:
+    """SD-17: issuer-signed JWT whose `exp` lies in the past."""
+    ik = jwk.JWK.generate(kty="EC", crv="P-256")
+    hk = jwk.JWK.generate(kty="EC", crv="P-256")
+    ipub = jwk.JWK.from_json(ik.export_public())
+    now = int(time.time())
+    claims = {"iss": "https://issuer.eudi.example", "vct": "urn:eudi:pid:1",
+              "nbf": now - 172800, "exp": now - 86400,      # expired yesterday
+              SDObj("given_name"): "Alice", SDObj("age_over_18"): True}
+    issuer = SDJWTIssuer(claims, ik, holder_key=hk, sign_alg="ES256")
+    hol = SDJWTHolder(issuer.sd_jwt_issuance)
+    hol.create_presentation({"given_name": True}, nonce=NONCE, aud=AUD,
+                            holder_key=hk, sign_alg="ES256")
+    return TestCase(
+        id="sdjwt/expired-credential", fmt="sd-jwt-vc",
+        rule_family="validity", operator="expired_credential",
+        presentation=hol.sd_jwt_presentation, verify_params=_params(ipub),
+        expected=Expectation.REJECT,
+        spec_ref="RFC 9901 §7 / RFC 7519 §4.1.4 (`exp` MUST be honoured)",
+        rationale="Credential expired 24h ago; accepting it ignores the issuer's own "
+                  "validity window.",
+    )
+
+
+# NB: SD-8 (decoy digests resolving to claims) is deliberately NOT implemented. Decoy
+# digests are random values with no corresponding disclosure, so producing one that
+# resolves to an attacker claim would require a SHA-256 preimage — infeasible by design.
+# Its absence is a property of the construction, not a coverage gap.
 GENERATORS = [
     gen_cnf_key_mismatch,
     gen_kb_wrong_typ,
     gen_kb_stale_iat,
     gen_alg_confusion_hs256,
     gen_sd_alg_unknown,
+    gen_drop_disclosure_after_kb,
+    gen_expired_credential,
 ]
 
 
