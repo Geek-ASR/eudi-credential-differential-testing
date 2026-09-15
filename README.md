@@ -47,9 +47,26 @@ results/                       # generated (gitignored)
 ```
 
 ## Status
-Working end-to-end SD-JWT-VC differential harness with one real adapter (`sd-jwt-python`)
-and 9 mutation operators. Next: KB-absent variants, a second implementation (Node/TS),
-more operators, then the mdoc track. See `lab-notebook.md`.
+Both formats live. **27 cases × 3 real library adapters**:
+
+| Adapter | Format | Validation-strictness |
+|---|---|---|
+| `sd-jwt-python` 0.10.4 | SD-JWT-VC | 15/18 (83%) |
+| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | 17/18 (94%) |
+| `pymdoccbor` 1.4.0 | ISO mdoc | 4/6 (67%) |
+
+Findings so far (details + severities in [`lab-notebook.md`](lab-notebook.md)):
+1. Key binding masks the `_sd` digest path → corpus needs KB-absent variants (method).
+2. **Divergence:** `sd-jwt-python` silently drops unreferenced disclosures without a KB;
+   `@sd-jwt/core` rejects them (RFC 9901 §7.3). Medium — lenient parsing, not forgery.
+3. **Shared:** neither SD-JWT library enforces KB-JWT `iat` freshness by default.
+4. **CLAIM-FORGERY:** `pymdoccbor` does no trust-anchor validation by default — a
+   self-signed attacker issuer's forged claims verify and reach the payload (opt-in fix:
+   `trusted_root_certs`).
+5. `pymdoccbor` never checks MSO `validityInfo` — a credential expired in 2021 verifies.
+
+Next: triangulate with a 3rd SD-JWT implementation, add a 2nd mdoc implementation,
+more operators, Docker artifact.
 
 ## Ethics
 All targets are open-source and tested locally. Confirmed vulnerabilities go through

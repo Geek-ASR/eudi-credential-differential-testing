@@ -144,7 +144,66 @@ both libraries are solid. This mix is exactly what a rigorous RQ1–RQ3 story ne
 
 ### Next actions (updated)
 1. Triangulate with a 3rd implementation (Authlete Java) — is python's leniency unique?
-2. Start the **mdoc / CBOR-COSE** track (pyMDOC-CBOR adapter + MD-* operators) — needed
-   for the paper's both-formats thesis and the JOSE-vs-COSE comparison (RQ4).
+2. ~~Start the mdoc / CBOR-COSE track~~ ✅ done (below).
 3. Remaining SD operators: SD-8 decoy, SD-12 sd_hash-tamper, SD-15/16 encoding, SD-17 exp/nbf.
 4. Docker + pinned reproducible artifact (`make reproduce`).
+
+## 2026-09-16 — mdoc (CBOR/COSE) track live; first CLAIM-FORGERY; RQ4 insight
+
+Added the mdoc half: `mdoc_baseline.py` (issue via pyMDOC-CBOR 1.4.0 with its demo
+key/cert fixtures), `mdoc_mutations.py` (7 cases), `mdoc_pymdoccbor_adapter.py`
+(bool verifier; captures the library's stdout diagnostics as evidence). mdoc blobs are
+CBOR, carried base64 in `TestCase.presentation`.
+
+Corpus now **27 cases / 3 adapters**. Strictness: python **15/18 (83%)**,
+sd-jwt-js **17/18 (94%)**, pymdoccbor **4/6 (67%)**.
+
+Operators deliberately mirror the SD-JWT ones so the stacks are comparable on identical
+attack semantics: `forge_data_element`≈`forge_disclosure_value`,
+`inject_element`≈`unmatched_disclosure`, `tamper_mso_signature`≈`tamper_issuer_signature`.
+
+**FINDING #4 (HIGH impact — first CLAIM-FORGERY in the study).** pyMDOC-CBOR's
+`verify()` performs **no X.509 trust-anchor validation by default**. An mdoc minted by a
+completely unrelated **self-signed attacker issuer**, carrying forged claims
+(`given_name: "Mallory"`), verifies as **True**, and the forged value **enters the
+payload** a relying party would consume → classified CLAIM-FORGERY by the content
+oracle. Fairness-verified (after first botching it by passing DER bytes instead of
+`Certificate` objects): with `trusted_root_certs=[<legit DS cert>]` the same credential
+is correctly **rejected** ("DS certificate not signed by any trusted root") while the
+legitimate credential still verifies. So enforcement exists but is **opt-in**; the
+library does print a warning telling you to pass `trusted_root_certs`. Honest framing:
+an *insecure-default / API-footgun*, not a hidden crypto bug — but the consequence is
+complete issuer-authenticity bypass, which is strictly worse than Findings #2/#3.
+
+**FINDING #5 (conformance gap, no opt-in available).** MSO `validityInfo` is **never
+checked**. An mdoc with `validUntil: 2021-01-01` (5+ years past) verifies as **True**.
+Source-confirmed: the only date logic in `mso/verifier.py` checks the **DS
+certificate's** `not_valid_before/after_utc`, and it sits *inside* `attest_public_key`
+after the trusted-root loop — i.e. it runs only on the anchored path and concerns the
+certificate, never the MSO. There is **no parameter** to enable `validityInfo`
+checking. (Extra evidence of neglect: the issuer sets `validFrom = now` regardless of
+the requested `issuance_date`, so our expired credential has the incoherent window
+validFrom 2026 > validUntil 2021 — and still passes.)
+
+**RQ4 — first substantive JOSE-vs-COSE insight (architectural, not just empirical).**
+The two stacks differ in *where issuer trust lives*:
+- **SD-JWT-VC (JOSE):** the verifier must supply the issuer key out-of-band
+  (`cb_get_issuer_key`). Trust is **structurally forced** — you cannot verify without
+  first deciding whose key you accept.
+- **mdoc (COSE):** the DS certificate travels **in-band** (COSE unprotected header 33 /
+  x5chain). The verifier can therefore "successfully verify" a credential without ever
+  deciding whether the issuer is trusted — and pyMDOC-CBOR's default does exactly that.
+So the in-band-trust design admits a failure mode the out-of-band design *cannot* have.
+Neither stack is uniformly safer, and the weaknesses sit in **different rule families**:
+pymdoccbor is **stricter** than sd-jwt-python on digest binding (it rejects both
+`forge_data_element` and `inject_element`, which sd-jwt-python leniently accepts) but
+**weaker** on trust-anchor and validity. That asymmetry is a genuinely publishable RQ4
+result rather than a "which library is better" scoreboard.
+
+### Next actions
+1. Triangulate SD-JWT leniency with a 3rd implementation (Authlete Java).
+2. Add a 2nd **mdoc** implementation (e.g. `animo/mdoc` TS) — are #4/#5 library-specific
+   or ecosystem-wide? This is the highest-value next step for the mdoc half.
+3. Remaining operators: SD-8/12/15/16/17; MD-5/6/7/9/10/11 (esp. MD-6/MD-7 device auth +
+   SessionTranscript replay, and MD-9 CBOR canonicality).
+4. Docker + pinned reproducible artifact.

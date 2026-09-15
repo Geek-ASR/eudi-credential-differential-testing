@@ -12,8 +12,11 @@ import pathlib
 from harness.corpus.sdjwt_baseline import make_baseline, make_baseline_no_kb
 from harness.corpus.sdjwt_mutations import build_corpus
 from harness.corpus.sdjwt_advanced import build_advanced_corpus
+from harness.corpus.mdoc_baseline import make_mdoc_baseline
+from harness.corpus.mdoc_mutations import build_mdoc_corpus
 from harness.adapters.sdjwt_python_adapter import SDJWTPythonAdapter
 from harness.adapters.sdjwt_node_adapter import SDJWTNodeAdapter
+from harness.adapters.mdoc_pymdoccbor_adapter import MdocPyMdocCborAdapter
 from harness.runner import run
 from harness.analysis import render_report
 
@@ -24,19 +27,21 @@ def main() -> None:
     kb = make_baseline()
     nokb = make_baseline_no_kb()
     cases = build_corpus(kb, nokb) + build_advanced_corpus()
+    cases += build_mdoc_corpus(make_mdoc_baseline())
 
-    adapters = [SDJWTPythonAdapter(), SDJWTNodeAdapter()]  # rust/java/go plug in here
+    # The runner dispatches each case only to adapters matching its format.
+    adapters = [SDJWTPythonAdapter(), SDJWTNodeAdapter(), MdocPyMdocCborAdapter()]
 
     results = run(cases, adapters)
 
     print(render_report(cases, results))
 
     RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "sdjwt_cases.json").write_text(
+    (RESULTS_DIR / "cases.json").write_text(
         json.dumps([c.to_json() for c in cases], indent=2))
-    (RESULTS_DIR / "sdjwt_results.json").write_text(
+    (RESULTS_DIR / "results.json").write_text(
         json.dumps([r.to_json() for r in results], indent=2))
-    print(f"\n[written] {RESULTS_DIR}/sdjwt_cases.json and sdjwt_results.json")
+    print(f"\n[written] {RESULTS_DIR}/cases.json and results.json")
 
 
 if __name__ == "__main__":
