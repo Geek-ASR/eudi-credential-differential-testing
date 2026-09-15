@@ -236,6 +236,51 @@ def gen_expired_credential() -> TestCase:
     )
 
 
+def gen_disclosure_duplicate_json_key() -> TestCase:
+    """SD-16: a disclosure whose VALUE is a JSON object containing a duplicate key.
+
+    Why this is the only isolatable encoding attack on SD-JWT: every byte of a disclosure
+    is covered by its `_sd` digest, and every byte of the payload by the issuer signature,
+    so re-encoding anything (padding, whitespace, alternative number forms — SD-15)
+    merely breaks the digest or the signature and collapses into cases we already have.
+    A duplicate *key inside the value* leaves the bytes — and therefore the digest —
+    completely intact, while leaving JSON parsers free to disagree.
+
+    RFC 8259 permits duplicate names but leaves the resolution unspecified, so the oracle
+    label is AMBIGUOUS: this is not scored as a defect. What matters is whether two
+    verifiers derive *different claim values* from the *same signed credential*, which the
+    payload-divergence check in analysis.py reports.
+    """
+    ik = jwk.JWK.generate(kty="EC", crv="P-256")
+    ipub = jwk.JWK.from_json(ik.export_public())
+
+    # Hand-built so the duplicate key survives (json.dumps would collapse it).
+    disclosure_json = ('["c2FsdHNhbHRzYWx0c2FsdA", "address", '
+                       '{"city": "Berlin", "city": "Munich"}]')
+    disclosure = _b64u_e(disclosure_json.encode())
+    digest = _b64u_e(hashlib.sha256(disclosure.encode("ascii")).digest())
+
+    header = {"alg": "ES256", "typ": "example+sd-jwt"}
+    payload = {"iss": "https://issuer.eudi.example", "vct": "urn:eudi:pid:1",
+               "_sd": [digest], "_sd_alg": "sha-256"}
+    t = jws.JWS(json.dumps(payload, separators=(",", ":")).encode())
+    t.add_signature(ik, alg="ES256",
+                    protected=json.dumps(header, separators=(",", ":")))
+    presentation = f"{t.serialize(compact=True)}~{disclosure}~"
+
+    return TestCase(
+        id="sdjwt/disclosure-duplicate-json-key", fmt="sd-jwt-vc",
+        rule_family="encoding", operator="disclosure_duplicate_json_key",
+        presentation=presentation,
+        verify_params={"issuer_pub": ipub.export_public(), "aud": None, "nonce": None},
+        expected=Expectation.AMBIGUOUS,
+        spec_ref="RFC 8259 §4 (duplicate names permitted, resolution unspecified)",
+        rationale="Digest and signature both remain valid; only JSON parsing differs. "
+                  "Divergent claim values across verifiers would be an interop/security "
+                  "problem, but neither behaviour violates a MUST.",
+    )
+
+
 # NB: SD-8 (decoy digests resolving to claims) is deliberately NOT implemented. Decoy
 # digests are random values with no corresponding disclosure, so producing one that
 # resolves to an attacker claim would require a SHA-256 preimage — infeasible by design.
@@ -248,6 +293,7 @@ GENERATORS = [
     gen_sd_alg_unknown,
     gen_drop_disclosure_after_kb,
     gen_expired_credential,
+    gen_disclosure_duplicate_json_key,
 ]
 
 

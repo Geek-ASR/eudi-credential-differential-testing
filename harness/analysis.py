@@ -58,7 +58,11 @@ def classify(case: TestCase, r: AdapterResult,
             return "MISSED-CHECK"
         return "error-on-reject"
 
-    return "ambiguous"
+    # AMBIGUOUS cases are never scored as defects, but the decision must stay visible:
+    # the entire purpose of such a case is to reveal what each implementation chose when
+    # the spec does not mandate an answer. A bare "ambiguous" label would hide exactly
+    # the information the case exists to surface.
+    return f"ambig-{dec.value}"
 
 
 def strictness(by_id: dict[str, TestCase], results: list[AdapterResult],
@@ -127,6 +131,42 @@ def render_report(cases: list[TestCase], results: list[AdapterResult],
             lines.append(f"  {cid}")
             for a, d in decs.items():
                 lines.append(f"       {a:30} -> {d}")
+
+    # Payload divergence: several verifiers ACCEPT the same credential but derive
+    # different claim values from it. Decision-level agreement can hide this, yet two
+    # relying parties disagreeing about what a signed credential says is a security
+    # problem in its own right (e.g. duplicate JSON keys inside a disclosure).
+    if len(adapter_names) > 1:
+        divergent = []
+        for c in cases:
+            accepted = []
+            for a in adapter_names:
+                r = next((x for x in by_adapter[a]
+                          if x.case_id == c.id and x.decision == Decision.ACCEPT), None)
+                if r and isinstance(r.payload, dict):
+                    accepted.append((a, r.payload))
+            if len(accepted) < 2:
+                continue
+            keys = set().union(*(set(p) for _a, p in accepted))
+            diffs = {}
+            for k in keys:
+                vals = {a: p[k] for a, p in accepted if k in p}
+                if len({repr(v) for v in vals.values()}) > 1:
+                    diffs[k] = vals
+            if diffs:
+                divergent.append((c.id, diffs))
+        if divergent:
+            lines.append("")
+            lines.append("=" * 78)
+            lines.append(f"PAYLOAD DIVERGENCE (same credential, different claims): "
+                         f"{len(divergent)}")
+            lines.append("=" * 78)
+            for cid, diffs in divergent:
+                lines.append(f"  {cid}")
+                for k, vals in diffs.items():
+                    lines.append(f"       claim '{k}':")
+                    for a, v in vals.items():
+                        lines.append(f"           {a:30} -> {v!r}")
 
     lines.append("")
     lines.append("=" * 78)

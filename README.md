@@ -20,13 +20,13 @@ commercial tools/paid datasets. (AI, if any, runs locally and is never load-bear
 
 ## Setup (₹0, local)
 ```bash
-python3 -m venv .venv
-./.venv/bin/pip install -r requirements.txt
+make setup        # Python venv + Node deps for the subprocess adapters
 ```
 
-## Run the SD-JWT-VC differential demo
+## Reproduce every result
 ```bash
-./.venv/bin/python run_demo.py
+make reproduce    # regenerates results/cases.json and results/results.json
+make poc          # runs the coordinated-disclosure proofs-of-concept
 ```
 Outputs a per-case × per-adapter decision table, validation-strictness scores, flagged
 outcomes (silent-accepts / crashes / over-strict), and writes `results/*.json`.
@@ -47,17 +47,17 @@ results/                       # generated (gitignored)
 ```
 
 ## Status
-Both formats live. **29 cases × 5 real library adapters** (3 SD-JWT-VC + 2 mdoc), each an
+Both formats live. **31 cases × 5 real library adapters** (3 SD-JWT-VC + 2 mdoc), each an
 independent implementation (provenance-checked — derivatives are excluded from agreement
 statistics).
 
 | Adapter | Format | Default config | Mechanism-adjusted |
 |---|---|---|---|
-| `@auth0/mdl` 3.0.1 (Node) | ISO mdoc | **5/5 (100%)** | **5/5 (100%)** |
+| `@auth0/mdl` 3.0.1 (Node) | ISO mdoc | **6/6 (100%)** | **6/6 (100%)** |
 | `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | 19/20 (95%) | 19/20 (95%) |
 | `sd-jwt-python` 0.10.4 | SD-JWT-VC | 16/20 (80%) | 16/19 (84%) |
 | `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/20 (65%) | 13/17 (76%) |
-| `pymdoccbor` 1.4.0 | ISO mdoc | 4/6 (67%) | 4/5 (80%) |
+| `pymdoccbor` 1.4.0 | ISO mdoc | 5/7 (71%) | 5/6 (83%) |
 
 Configurations an API cannot express are *skipped*, not scored: `@auth0/mdl` cannot
 construct a verifier without trust anchors, so the anchor-less case is unrepresentable

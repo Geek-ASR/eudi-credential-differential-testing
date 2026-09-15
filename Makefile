@@ -1,0 +1,32 @@
+# Reproducibility entry points. Everything is free/open-source and runs locally.
+#
+#   make setup      one-time: Python venv + Node deps for the subprocess adapters
+#   make reproduce  regenerate every result in results/ from scratch
+#   make poc        run the coordinated-disclosure proofs-of-concept
+#   make clean      drop generated results
+
+VENV := ./.venv
+PY   := $(VENV)/bin/python
+PIP  := $(VENV)/bin/pip
+NODE_DIR := harness/adapters/node
+
+.PHONY: setup reproduce poc clean
+
+setup:
+	python3 -m venv $(VENV)
+	$(PIP) install --quiet --upgrade pip
+	$(PIP) install --quiet -r requirements.txt
+	cd $(NODE_DIR) && npm install --no-fund --no-audit
+
+reproduce:
+	$(PY) run_demo.py
+
+poc:
+	@echo "== D-1: pyMDOC-CBOR accepts an untrusted, self-signed issuer =="
+	-$(PY) disclosure/poc_pymdoccbor_untrusted_issuer.py
+	@echo
+	@echo "== D-3: sd-jwt-python silently drops unreferenced disclosures =="
+	-$(PY) disclosure/poc_sdjwt_python_unmatched_disclosure.py
+
+clean:
+	rm -f results/*.json

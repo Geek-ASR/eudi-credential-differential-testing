@@ -63,6 +63,16 @@ def _tamper_sig(top) -> None:
     ia[3] = bytes(sig)
 
 
+def _strip_x5chain(top) -> None:
+    """MD-10: clear the COSE *unprotected* header holding the DS certificate.
+
+    COSE unprotected headers are NOT covered by the signature, so an attacker can edit
+    them freely. Removing label 33 (x5chain) leaves a structurally valid, correctly
+    signed MSO with no issuer certificate to identify who signed it.
+    """
+    top["documents"][0]["issuerSigned"]["issuerAuth"][1] = {}
+
+
 # ---- test-case builders -----------------------------------------------------
 
 def build_mdoc_corpus(b: MdocBaseline) -> list[TestCase]:
@@ -93,6 +103,13 @@ def build_mdoc_corpus(b: MdocBaseline) -> list[TestCase]:
            _mutate(b.encoded_b64, _tamper_sig), Expectation.REJECT,
            "ISO 18013-5 §9.1.2 (MSO COSE_Sign1 MUST verify)",
            "Corrupted issuer signature must fail verification."),
+
+        tc("mdoc/strip-x5chain", "trust-anchor", "strip_x5chain",
+           _mutate(b.encoded_b64, _strip_x5chain), Expectation.REJECT,
+           "ISO 18013-5 §9.1.2 (DS certificate required to identify the issuer)",
+           "COSE unprotected headers are unsigned; with x5chain removed there is no "
+           "issuer certificate at all, so issuer identity cannot be established.",
+           anchored=True),
 
         tc("mdoc/expired-validity", "validity", "expired_validity",
            b.expired_b64, Expectation.REJECT,

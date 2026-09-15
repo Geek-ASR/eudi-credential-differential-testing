@@ -543,3 +543,66 @@ Draft reports for all defects live in `disclosure/REPORTS.md`. **Nothing sent ye
 3. Send disclosures after re-verifying against latest releases.
 4. Docker + pinned artifact, Zenodo DOI.
 5. Begin the manuscript.
+
+## 2026-09-16 (cont.) — encoding operators, payload divergence, reproducibility
+
+Corpus 29 → **31 cases**. Both new operators produced **negative** results, which is a
+useful outcome: negatives bound what we may claim.
+
+**Design insight — why pure encoding attacks mostly cannot exist here (SD-15 / MD-9).**
+In SD-JWT every disclosure byte is covered by its `_sd` digest and every payload byte by
+the issuer signature; in mdoc every IssuerSignedItem byte is covered by an MSO
+`valueDigest`. So re-encoding anything (base64url padding, whitespace, alternative CBOR
+integer forms, indefinite-length) merely breaks a digest or a signature and collapses
+into cases we already have. **The only attackable bytes are those no digest covers**:
+- a duplicate JSON key *inside a disclosure value* — digest and signature both stay valid;
+- COSE **unprotected** headers — not signed at all.
+Both formats therefore neutralise canonicalisation attacks structurally. That is a
+positive property worth stating in the paper, not a coverage gap.
+
+**SD-16 `disclosure_duplicate_json_key` — negative (unanimous).** A disclosure carrying
+`{"city": "Berlin", "city": "Munich"}` keeps a valid digest and signature. All three
+SD-JWT verifiers **accepted** and all three derived the **same** value
+`address = {'city': 'Munich'}` — last-key-wins, unanimously. Labelled AMBIGUOUS (RFC 8259
+permits duplicate names and leaves resolution unspecified), so it is not scored as a
+defect. **Honest caveat:** all three happen to sit on last-wins JSON parsers (Python
+`json`, JS `JSON.parse`); an implementation on a parser that rejects duplicates or takes
+first-wins (common in Go/Rust) could still diverge. The negative is specific to this
+sample — testing a Go or Rust SD-JWT library is the natural follow-up.
+
+**MD-10 `strip_x5chain` — negative.** Clearing the COSE unprotected header (label 33,
+x5chain) leaves a correctly signed MSO with no issuer certificate. **Both** mdoc
+libraries reject it. Good: the one genuinely unsigned region of an mdoc is not exploitable
+this way. `@auth0/mdl` **6/6 (100%)**, `pymdoccbor` **5/7 (71%) | 5/6 (83%)**.
+
+**New: payload-divergence detection.** Decision-level agreement can hide a worse problem —
+several verifiers all *accept* a credential but derive **different claim values** from it,
+so two relying parties disagree about what a signed credential says. `analysis.py` now
+compares payloads across every adapter that accepted a case and reports per-claim
+differences. *Status: validated but its positive path is unexercised* — it ran across the
+three accepting payloads of the duplicate-key case and correctly reported none. I cannot
+yet claim it detects a real divergence, only that it runs and stays silent when there is
+nothing to report.
+
+**Reporting fix.** `classify()` previously returned a bare `"ambiguous"` regardless of the
+decision, hiding exactly what an AMBIGUOUS case exists to reveal. It now emits
+`ambig-accept` / `ambig-reject`.
+
+**Reproducibility.** Added a `Makefile`: `make setup` (venv + npm), `make reproduce`
+(regenerates every result), `make poc` (runs the disclosure PoCs), `make clean`.
+`make reproduce` verified end-to-end (exit 0). Docker is deliberately **not** included
+yet: it is unavailable in this environment, and shipping an untested Dockerfile would
+contradict the verify-before-claiming rule used throughout this project.
+
+**Genuine-defect inventory unchanged at 8.** Final numbers (31 cases × 5 adapters):
+`@auth0/mdl` 6/6 (100%) · `@sd-jwt/core` 19/20 (95%) · `sd-jwt-python` 16/20 (80%) |
+16/19 (84%) · `@meeco/sd-jwt` 13/20 (65%) | 13/17 (76%) · `pymdoccbor` 5/7 (71%) | 5/6 (83%).
+
+### Next actions
+1. DeviceResponse corpus → MD-6/MD-7 (device auth, SessionTranscript replay) — the last
+   large untested rule area.
+2. A Go or Rust SD-JWT implementation, to test the duplicate-key negative against a
+   different JSON-parser convention (and to exercise the divergence detector's positive path).
+3. Send disclosures after re-verifying against latest releases.
+4. Dockerfile once a Docker host is available; Zenodo DOI.
+5. Begin the manuscript — Table 1 and the methodology section are largely written here.
