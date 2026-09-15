@@ -55,7 +55,7 @@ class SDJWTPythonAdapter(Adapter):
             )
             payload = v.get_verified_payload()
             return AdapterResult(case.id, self.name, Decision.ACCEPT,
-                                 reason="verified", raw=str(payload))
+                                 reason="verified", payload=payload)
         except Exception as e:  # noqa: BLE001
             exc_name = type(e).__name__
             # Walk the MRO names so subclasses of the allow-listed types count.

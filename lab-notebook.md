@@ -36,10 +36,43 @@ KB slot rather than an explicit "KB required" policy check. Cleaner variant: pre
 plain SD-JWT (no KB segment at all) while the verifier expects holder binding.
 
 ### Next actions (priority order)
-1. Add KB-absent baseline + re-run SD-5/SD-6 there (isolate the `_sd` digest path).
-2. Add adapters for other implementations — start with a Node/TS SD-JWT lib (Node is
-   available locally) → first real cross-implementation divergence.
-3. Implement SD-3, SD-4, SD-12, SD-13, SD-15/16 operators (alg confusion, `_sd_alg`,
-   sd_hash tamper, cnf/key swap, encoding tricks).
+1. ~~Add KB-absent baseline + re-run SD-5/SD-6 there.~~ ✅ done (see below).
+2. Add adapters for other implementations — start with a Node/TS SD-JWT lib.
+3. Implement SD-3, SD-4, SD-12, SD-13, SD-15/16 operators.
 4. Stand up Docker so rust/java/go adapters + a pinned reproducible artifact work.
 5. Begin mdoc track (pyMDOC-CBOR adapter + MD-* operators).
+
+## 2026-09-15 (cont.) — KB-absent variants + content-aware severity oracle
+
+Added `make_baseline_no_kb()` and ran the digest-family operators against it.
+
+**FINDING #2 (conformance bug, sd-jwt-python 0.10.4; MEDIUM severity):** With **no
+KB-JWT**, the library **silently drops** disclosures whose digests are unmatched
+(`forge_disclosure_value`, `unmatched_disclosure`) and returns a verified payload,
+instead of **rejecting** the presentation as RFC 9901 §7.3 requires ("...the SD-JWT
+MUST be rejected"). Mechanism (confirmed in source `sd_jwt/common.py`): disclosures are
+keyed by hash in `_create_hash_mappings`; the payload is reconstructed by looking up only
+the digests referenced by `_sd`, so an unmatched disclosure is never looked up → dropped.
+Only *duplicate* hashes (explicit check) and, when present, the KB `sd_hash` trigger
+rejection. → With KB present, all these are caught (Finding #1); the bug is exposed only
+in the KB-absent path.
+
+**Severity is honestly MEDIUM, not critical.** Content oracle (below) confirms the
+attacker's value does NOT enter the verified payload:
+- `forge_disclosure_value/nokb`: `given_name` becomes *absent* (not "Mallory").
+- `unmatched_disclosure/nokb`: injected `is_admin` is *absent* (not true).
+So this is lenient parsing / spec deviation (could cause downstream "missing claim"
+logic errors or mask tampering), NOT claim forgery/injection. Reporting it as forgery
+would be wrong.
+
+**METHODOLOGY UPGRADE (important for the paper):** accept/reject is not enough — the
+oracle must inspect the *verified payload content*. Added `TestCase.security_assert`
+({forbidden_values, forbidden_claims}) and `assertion_violated()`; analysis now
+distinguishes **CLAIM-FORGERY** (attacker content enters payload → CRITICAL) from
+**LENIENT-ACCEPT** (bad disclosure dropped → MEDIUM). This content-oracle is itself a
+methodological contribution and is what lets us assign defensible severities.
+
+Current state: sd-jwt-python scores **11/13 (85%)** strictness; the 2 misses are both
+LENIENT-ACCEPT in the KB-absent digest path. To confirm/deny before any disclosure:
+re-test once we have ≥1 more implementation (cross-impl divergence) and check whether
+other libs reject cleanly (which would confirm sd-jwt-python is the outlier).

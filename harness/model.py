@@ -37,11 +37,31 @@ class TestCase:
     expected: Expectation
     spec_ref: str            # citation anchoring the label (e.g. "RFC 9901 §7.3")
     rationale: str           # one line: why this label
+    # Optional content oracle: lets us tell CLAIM-FORGERY (the attacker's value
+    # actually enters the verified payload) apart from a LENIENT silent-drop
+    # (bad disclosure ignored but not injected). Keys:
+    #   forbidden_values: {claim: value}  -> violated if payload[claim] == value
+    #   forbidden_claims: [name, ...]     -> violated if name in payload
+    security_assert: Optional[dict[str, Any]] = None
 
     def to_json(self) -> dict:
         d = asdict(self)
         d["expected"] = self.expected.value
         return d
+
+
+def assertion_violated(payload: Optional[dict], sa: Optional[dict]) -> bool:
+    """True iff the accepted payload contains attacker-controlled content
+    (i.e. a real forgery/injection, not a mere silent-drop)."""
+    if not sa or payload is None:
+        return False
+    for claim, value in (sa.get("forbidden_values") or {}).items():
+        if payload.get(claim) == value:
+            return True
+    for claim in (sa.get("forbidden_claims") or []):
+        if claim in payload:
+            return True
+    return False
 
 
 @dataclass
@@ -50,12 +70,8 @@ class AdapterResult:
     adapter: str             # adapter name, e.g. "sd-jwt-python@0.10.4"
     decision: Decision
     reason: str = ""         # exception type / verifier message (evidence)
+    payload: Optional[dict] = None   # verified claims returned on ACCEPT (content oracle)
     raw: Optional[str] = None
-
-    @property
-    def is_silent_accept(self) -> bool:
-        # meaningful only when paired with an expected label; see analysis.py
-        return self.decision == Decision.ACCEPT
 
     def to_json(self) -> dict:
         d = asdict(self)

@@ -81,6 +81,9 @@ def op_forge_disclosure_value(b: Baseline) -> TestCase:
         spec_ref="RFC 9901 §7.3 (recompute & match digests)",
         rationale="Disclosure value altered so its digest no longer matches `_sd`; "
                   "a naive verifier that trusts values accepts a forged claim.",
+        # If the verifier returns given_name == 'Mallory', that is real forgery
+        # (CRITICAL). If it merely drops the claim, that is a lenient silent-drop.
+        security_assert={"forbidden_values": {"given_name": "Mallory"}},
     )
 
 
@@ -98,6 +101,9 @@ def op_unmatched_disclosure(b: Baseline) -> TestCase:
         spec_ref="RFC 9901 §7.3 (every disclosure MUST match a digest)",
         rationale="Injected disclosure has no corresponding digest in `_sd`; "
                   "must be rejected, not silently ingested as a claim.",
+        # If is_admin appears in the verified payload, the injection succeeded
+        # (CRITICAL). If absent, the verifier leniently dropped it.
+        security_assert={"forbidden_claims": ["is_admin"]},
     )
 
 
@@ -192,18 +198,39 @@ def op_wrong_aud(b: Baseline) -> TestCase:
     )
 
 
-OPERATORS: list[Callable[[Baseline], TestCase]] = [
+# Operators that apply to BOTH KB and KB-absent baselines. The digest family is
+# the point of the KB-absent variant: with no KB `sd_hash`, only the `_sd` digest
+# path can catch these — isolating rules SD-5/SD-6 (lab-notebook Finding #1).
+COMMON_OPERATORS: list[Callable[[Baseline], TestCase]] = [
     op_valid_baseline,
     op_forge_disclosure_value,
     op_unmatched_disclosure,
     op_duplicate_disclosure,
     op_alg_none,
     op_tamper_issuer_signature,
+]
+
+# Operators meaningful only when a KB-JWT / holder binding is expected.
+KB_ONLY_OPERATORS: list[Callable[[Baseline], TestCase]] = [
     op_drop_kb_jwt,
     op_wrong_nonce,
     op_wrong_aud,
 ]
 
 
-def build_corpus(b: Baseline) -> list[TestCase]:
-    return [op(b) for op in OPERATORS]
+def _tag(case: TestCase, b: Baseline) -> TestCase:
+    """Suffix the case id with the baseline variant (kb / nokb) for traceability."""
+    case.id = f"{case.id}/{b.variant}"
+    return case
+
+
+def build_corpus(kb: Baseline, nokb: Baseline | None = None) -> list[TestCase]:
+    cases: list[TestCase] = []
+    # KB baseline: common + KB-specific operators
+    for op in COMMON_OPERATORS + KB_ONLY_OPERATORS:
+        cases.append(_tag(op(kb), kb))
+    # KB-absent baseline: common operators only (KB-specific ones don't apply)
+    if nokb is not None:
+        for op in COMMON_OPERATORS:
+            cases.append(_tag(op(nokb), nokb))
+    return cases

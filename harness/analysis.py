@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from harness.model import TestCase, AdapterResult, Expectation, Decision
+from harness.model import (TestCase, AdapterResult, Expectation, Decision,
+                           assertion_violated)
 
 
 def index_cases(cases: list[TestCase]) -> dict[str, TestCase]:
@@ -18,6 +19,16 @@ def index_cases(cases: list[TestCase]) -> dict[str, TestCase]:
 
 
 def classify(case: TestCase, r: AdapterResult) -> str:
+    """Outcome classes, ordered by severity.
+
+      CLAIM-FORGERY  : should-reject, accepted, AND attacker content entered the
+                       verified payload -> CRITICAL security finding.
+      LENIENT-ACCEPT : should-reject, accepted, but attacker content did NOT enter
+                       the payload (bad disclosure silently dropped) -> spec
+                       deviation, medium severity.
+      error-on-reject: crashed instead of cleanly rejecting -> robustness finding.
+      over-strict / error-on-valid : should-accept but rejected/crashed -> interop bug.
+    """
     exp, dec = case.expected, r.decision
     if exp == Expectation.ACCEPT:
         return "ok-accept" if dec == Decision.ACCEPT else (
@@ -26,8 +37,10 @@ def classify(case: TestCase, r: AdapterResult) -> str:
         if dec == Decision.REJECT:
             return "ok-reject"
         if dec == Decision.ACCEPT:
-            return "SILENT-ACCEPT"        # the headline security finding
-        return "error-on-reject"          # crash instead of clean reject
+            if assertion_violated(r.payload, case.security_assert):
+                return "CLAIM-FORGERY"
+            return "LENIENT-ACCEPT"
+        return "error-on-reject"
     return "ambiguous"
 
 
@@ -75,11 +88,13 @@ def render_report(cases: list[TestCase], results: list[AdapterResult]) -> str:
         lines.append(f"  {a:28}  {correct}/{total}  ({pct:.0f}%)")
 
     # security findings summary
+    flagged = ("CLAIM-FORGERY", "LENIENT-ACCEPT", "error-on-reject",
+               "over-strict", "error-on-valid")
     findings = []
     for r in results:
         c = by_id[r.case_id]
         cls = classify(c, r)
-        if cls in ("SILENT-ACCEPT", "error-on-reject", "over-strict", "error-on-valid"):
+        if cls in flagged:
             findings.append((cls, r.adapter, c.id, c.rule_family, r.reason[:70]))
     lines.append("")
     lines.append("=" * 78)

@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import pathlib
 
-from harness.corpus.sdjwt_baseline import make_baseline
+from harness.corpus.sdjwt_baseline import make_baseline, make_baseline_no_kb
 from harness.corpus.sdjwt_mutations import build_corpus
 from harness.adapters.sdjwt_python_adapter import SDJWTPythonAdapter
 from harness.runner import run
@@ -19,8 +19,9 @@ RESULTS_DIR = pathlib.Path("results")
 
 
 def main() -> None:
-    baseline = make_baseline()
-    cases = build_corpus(baseline)
+    kb = make_baseline()
+    nokb = make_baseline_no_kb()
+    cases = build_corpus(kb, nokb)
 
     adapters = [SDJWTPythonAdapter()]  # more adapters (rust/java/ts) plug in here
 
