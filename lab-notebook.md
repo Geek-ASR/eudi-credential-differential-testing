@@ -683,6 +683,17 @@ mutations isolate device authentication cleanly instead of contaminating issuer 
 rather than bit-flipping the private scalar, so the case tests a *valid-but-wrong signer*
 instead of a malformed key.
 
-**Status:** verified by probe (`harness/adapters/node/probe_devresp.mjs`). **Not yet
-integrated into the corpus** — promoting it so MD-6/MD-7 run under `make reproduce` is the
-next step, and Table 1 marks them 🔬 (probe-verified) rather than ✅ until then.
+**Status: now integrated into the corpus** (Table 1 upgraded 🔬 → ✅). `build_devresp.mjs`
+builds the presentation artifacts and `mdoc_devresp.py` shells out to it; the auth0 adapter
+forwards `session_transcript_b64`, which also switches `DEVICE_AUTH` into scope on the JS
+side only for presentation artifacts. pyMDOC-CBOR skips all three via `skip_operators`.
+
+Validated end-to-end under `make reproduce`: corpus **31 → 34 cases**, and
+`mdoc/devresp-valid` → **ok-accept** satisfies the gate *in-harness* (not merely in the
+probe). MD-6 and MD-7 both reject; `@auth0/mdl` rises to **8/8 (100%)**. Flagged outcomes
+stay at **14** and every SD-JWT number is unchanged, confirming the new cases added no
+defects and did not contaminate the rest of the suite.
+
+*Guard that earned its keep:* `build_devresp_corpus` returns `[]` if the Node builder
+fails, so the three cases would have **silently vanished** rather than erroring. I checked
+the case count explicitly (34, not 31) so a silent failure could not masquerade as a pass.

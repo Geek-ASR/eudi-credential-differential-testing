@@ -50,6 +50,9 @@ class MdocAuth0Adapter(Adapter):
         req = json.dumps({
             "presentation": case.presentation,
             "trusted_roots_der_b64": [anchor] if anchor else [],
+            # Present only for presentation artifacts; it also switches DEVICE_AUTH
+            # into scope on the JS side (MD-6 / MD-7).
+            "session_transcript_b64": case.verify_params.get("session_transcript_b64"),
         })
         proc = subprocess.run(
             ["node", str(_VERIFY_JS)],

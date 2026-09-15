@@ -16,7 +16,8 @@ list of subtle validation rules. We present the first systematic differential an
 adversarial security evaluation of the open-source libraries implementing these formats.
 We contribute (i) a systematisation of 29 security-relevant validation rules across both
 formats, (ii) a reproducible, containerisable differential-testing harness with a labelled
-adversarial corpus of 31 cases, (iii) an *enforcement taxonomy* that diagnoses **why** a
+adversarial corpus of 34 cases spanning issuance artifacts and device-signed
+presentations, (iii) an *enforcement taxonomy* that diagnoses **why** a
 verifier failed to reject rather than merely scoring pass/fail, and (iv) eight
 evidence-backed defects across four independent libraries, including one complete issuer
 authenticity bypass in which forged claims reach the relying party. We find that neither
@@ -108,11 +109,11 @@ was available. **Stated as a limitation, not omitted.**
 
 ## 7. Results
 
-### 7.1 Strictness (31 cases)
+### 7.1 Strictness (34 cases)
 
 | Adapter | Default config | Mechanism-adjusted |
 |---|---|---|
-| `@auth0/mdl` 3.0.1 | **6/6 (100%)** | **6/6 (100%)** |
+| `@auth0/mdl` 3.0.1 | **8/8 (100%)** | **8/8 (100%)** |
 | `@sd-jwt/core` 0.20.1 | 19/20 (95%) | 19/20 (95%) |
 | `sd-jwt-python` 0.10.4 | 16/20 (80%) | 16/19 (84%) |
 | `@meeco/sd-jwt` 1.2.4 | 13/20 (65%) | 13/17 (76%) |
@@ -174,7 +175,8 @@ Harness, corpus, oracle and PoCs; `make reproduce` regenerates every table.
 
 ---
 ### Outstanding before submission
-1. MD-6/MD-7 device-auth + SessionTranscript replay corpus.
-2. Fourth SD-JWT implementation (different JSON stack).
+1. ~~MD-6/MD-7 device-auth + SessionTranscript replay corpus~~ — **done** (34 cases).
+2. Fourth SD-JWT implementation owning its full validation chain (a Go or Rust verifier;
+   would also retest the duplicate-JSON-key result under a different parser convention).
 3. Coordinated disclosure outcomes (nothing sent yet).
 4. Docker + DOI; refresh all numbers via `make reproduce`.

@@ -14,7 +14,10 @@
 //   stdout: {decision:"accept"|"reject"|"error", reason, checks:{passed,failed}}
 import { Verifier } from '@auth0/mdl';
 
-const IN_SCOPE = new Set(['ISSUER_AUTH', 'DATA_INTEGRITY']);
+// Issuance artifacts carry no DeviceAuth, so device checks are out of scope for them.
+// When the case supplies a SessionTranscript it is a presentation artifact, and
+// DEVICE_AUTH becomes exactly what we are measuring (MD-6 / MD-7).
+const BASE_SCOPE = ['ISSUER_AUTH', 'DATA_INTEGRITY'];
 
 function derToPem(b64) {
   return `-----BEGIN CERTIFICATE-----\n${b64.match(/.{1,64}/g).join('\n')}\n-----END CERTIFICATE-----`;
@@ -39,14 +42,20 @@ async function main() {
   }
 
   const bytes = new Uint8Array(Buffer.from(req.presentation, 'base64'));
+  const transcript = req.session_transcript_b64
+    ? Buffer.from(req.session_transcript_b64, 'base64') : undefined;
+  const inScope = new Set(transcript ? [...BASE_SCOPE, 'DEVICE_AUTH'] : BASE_SCOPE);
+
   const checks = [];
   try {
-    await new Verifier(roots).verify(bytes, { onCheck: (a) => checks.push(a) });
+    const opts = { onCheck: (a) => checks.push(a) };
+    if (transcript) opts.encodedSessionTranscript = transcript;
+    await new Verifier(roots).verify(bytes, opts);
   } catch {
     // Expected for issuance artifacts: DEVICE_AUTH fails. Assessments already collected.
   }
 
-  const scoped = checks.filter((c) => IN_SCOPE.has(c.category));
+  const scoped = checks.filter((c) => inScope.has(c.category));
   const failed = scoped.filter((c) => c.status === 'FAILED');
   const passed = scoped.filter((c) => c.status === 'PASSED');
 

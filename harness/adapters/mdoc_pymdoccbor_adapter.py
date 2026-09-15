@@ -60,6 +60,13 @@ class MdocPyMdocCborAdapter(Adapter):
         "expired_validity": "no-mechanism",
     }
 
+    # pyMDOC-CBOR performs no device authentication at all ('deviceAuth' appears in none
+    # of its sources) because its verify() targets issuer-signed documents rather than
+    # presentations. Device-auth cases are therefore unrepresentable for it — skipped
+    # rather than scored, so a scope difference is not misreported as a failure.
+    skip_operators = frozenset({"device_auth_valid", "replay_cross_session",
+                                "device_wrong_key"})
+
     def __init__(self) -> None:
         try:
             ver = md.version("pymdoccbor")

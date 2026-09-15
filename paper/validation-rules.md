@@ -38,8 +38,8 @@ Legend: ✅ in the corpus · 🔬 verified by probe, corpus integration pending 
 | MD-3 | `ValidityInfo` enforced (validFrom/Until, signed) | ISO 18013-5 §9.1.2 | `mso_expired`, `mso_notyet` | ✅ |
 | MD-4 | Each `IssuerSignedItem` digest matches MSO `valueDigests` | ISO 18013-5 §9.1.2 | `forge_data_element` | ✅ |
 | MD-5 | Reject `digestID` reuse / mismatch | ISO 18013-5 §9.1.2 | `digestid_collision` | 🔜 |
-| MD-6 | `DeviceAuth` (sig/MAC) verifies vs MSO device key | ISO 18013-5 §9.1.3 | `device_wrong_key` | 🔬 |
-| MD-7 | `SessionTranscript` binds response to THIS session | ISO 18013-5 §9.1.5 | `replay_cross_session` | 🔬 |
+| MD-6 | `DeviceAuth` (sig/MAC) verifies vs MSO device key | ISO 18013-5 §9.1.3 | `device_wrong_key` | ✅ |
+| MD-7 | `SessionTranscript` binds response to THIS session | ISO 18013-5 §9.1.5 | `replay_cross_session` | ✅ |
 | MD-8 | Reject added/tampered data elements not in MSO | ISO 18013-5 §8.3 | `inject_element` | ✅ |
 | MD-9 | CBOR canonical / non-malleable (dup keys, indefinite-len) | RFC 8949 §4.2; cf. EverCBOR | `cbor_noncanonical`, `cbor_dupkey` | 🔜 |
 | MD-10 | COSE protected vs unprotected header consistency | RFC 9052 | `cose_header_confusion` | 🔜 |

@@ -47,13 +47,14 @@ results/                       # generated (gitignored)
 ```
 
 ## Status
-Both formats live. **31 cases × 5 real library adapters** (3 SD-JWT-VC + 2 mdoc), each an
+Both formats live. **34 cases × 5 real library adapters** (3 SD-JWT-VC + 2 mdoc), each an
 independent implementation (provenance-checked — derivatives are excluded from agreement
-statistics).
+statistics). Coverage spans issuance artifacts *and* device-signed presentations
+(device authentication + SessionTranscript replay).
 
 | Adapter | Format | Default config | Mechanism-adjusted |
 |---|---|---|---|
-| `@auth0/mdl` 3.0.1 (Node) | ISO mdoc | **6/6 (100%)** | **6/6 (100%)** |
+| `@auth0/mdl` 3.0.1 (Node) | ISO mdoc | **8/8 (100%)** | **8/8 (100%)** |
 | `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | 19/20 (95%) | 19/20 (95%) |
 | `sd-jwt-python` 0.10.4 | SD-JWT-VC | 16/20 (80%) | 16/19 (84%) |
 | `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/20 (65%) | 13/17 (76%) |
