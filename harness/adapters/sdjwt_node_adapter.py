@@ -28,6 +28,10 @@ def _pkg_version() -> str:
 
 class SDJWTNodeAdapter(Adapter):
     fmt = "sd-jwt-vc"
+    # Behaviourally verified: with keyBindingMaxAgeSeconds set, @sd-jwt/core rejects a
+    # stale KB ("Key Binding JWT is too old"); it accepts one when the option is absent.
+    # So freshness is enforceable but off unless the caller opts in.
+    mechanism_gaps = {"kb_stale_iat": "default-off"}
 
     def __init__(self) -> None:
         self.name = f"sd-jwt-js(@sd-jwt/core)@{_pkg_version()}"

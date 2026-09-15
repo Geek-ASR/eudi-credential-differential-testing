@@ -31,6 +31,9 @@ _REJECT_EXC = ("InvalidJWSSignature", "InvalidJWSObject", "JWException",
 
 class SDJWTPythonAdapter(Adapter):
     fmt = "sd-jwt-vc"
+    # Verified by reading SDJWTVerifier.__init__: it accepts only expected_aud and
+    # expected_nonce — there is no KB `iat` freshness parameter of any kind.
+    mechanism_gaps = {"kb_stale_iat": "no-mechanism"}
 
     def __init__(self) -> None:
         try:

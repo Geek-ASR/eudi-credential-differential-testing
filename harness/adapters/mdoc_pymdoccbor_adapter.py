@@ -50,6 +50,15 @@ def _elements(blob: bytes) -> dict:
 
 class MdocPyMdocCborAdapter(Adapter):
     fmt = "mdoc"
+    # untrusted_issuer: behaviourally verified — verify(trusted_root_certs=[Certificate])
+    #   rejects the attacker credential, so chain validation exists but is off by default.
+    # expired_validity: source-verified — the only date logic in mso/verifier.py checks the
+    #   DS certificate (not_valid_before/after_utc); MSO validityInfo is never consulted and
+    #   no parameter enables it.
+    mechanism_gaps = {
+        "untrusted_issuer": "default-off",
+        "expired_validity": "no-mechanism",
+    }
 
     def __init__(self) -> None:
         try:

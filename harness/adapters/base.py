@@ -21,6 +21,14 @@ class Adapter(ABC):
     name: str = "abstract"
     #: which format this adapter verifies
     fmt: str = ""
+    #: Why a given operator is not rejected by this library, when that reason is
+    #: structural rather than a failed check. Maps operator name -> one of:
+    #:   "no-mechanism" : the API exposes no way to perform this check at all
+    #:   "default-off"  : a mechanism exists but is not enabled in the default config
+    #: Anything unannotated that is wrongly accepted counts as a genuine MISSED-CHECK.
+    #: Every entry must be evidence-backed (source read or behaviour verified), never
+    #: assumed — see lab-notebook methodology rules.
+    mechanism_gaps: dict[str, str] = {}
 
     @abstractmethod
     def _verify(self, case: TestCase) -> AdapterResult:

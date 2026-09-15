@@ -36,7 +36,7 @@ def main() -> None:
 
     results = run(cases, adapters)
 
-    print(render_report(cases, results))
+    print(render_report(cases, results, adapters))
 
     RESULTS_DIR.mkdir(exist_ok=True)
     (RESULTS_DIR / "cases.json").write_text(

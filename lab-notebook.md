@@ -376,3 +376,53 @@ each (case, adapter) outcome as `enforced` / `no-mechanism` and report them sepa
 3. DeviceResponse corpus for MD-6/MD-7; remaining SD/MD operators.
 4. Coordinated-disclosure PoCs: #2 (sd-jwt-python), #4/#5 (pymdoccbor), #6 (meeco).
 5. Docker + pinned reproducible artifact.
+
+## 2026-09-16 (cont.) — enforcement taxonomy: the scoreboard becomes a diagnosis
+
+Implemented the fix for the scoring flaw I flagged earlier. Each adapter now declares
+evidence-backed `mechanism_gaps` (operator → `no-mechanism` | `default-off`), and
+outcomes are classified as:
+
+**CLAIM-FORGERY** (attacker content reached the payload — realized impact) >
+**MISSED-CHECK** (library could have checked; genuine defect) >
+**DEFAULT-OFF** (mechanism exists, not on by default — insecure default) >
+**NO-MECHANISM** (API cannot express the check at all).
+
+Precedence rule: *realized impact outranks the explanation*. The mdoc untrusted-issuer
+case is annotated `default-off`, yet still classifies as CLAIM-FORGERY because the forged
+claim actually entered the payload. Severity is driven by consequence, not by excuse.
+
+Two strictness figures are now reported, because one number cannot be fair across APIs
+with different surface areas:
+
+| adapter | default config | mechanism-adjusted | gaps |
+|---|---|---|---|
+| `@sd-jwt/core` 0.20.1 | 17/18 (94%) | 17/18 (94%) | 1 default-off |
+| `sd-jwt-python` 0.10.4 | 15/18 (83%) | **15/17 (88%)** | 1 no-mechanism |
+| `@meeco/sd-jwt` 1.2.4 | 13/18 (72%) | **13/15 (87%)** | 3 no-mechanism |
+| `pymdoccbor` 1.4.0 | 4/6 (67%) | 4/5 (80%) | 1 no-mechanism |
+
+**This materially changes the interpretation.** Under the raw score @meeco looked much
+the weakest (72%); adjusted, it is 87% — it is not sloppier, it simply exposes fewer
+knobs, and only **two** of its misses are genuine defects (KB `typ`, unregistered
+`_sd_alg`). Likewise sd-jwt-python's real defect surface is the **two digest cases**, not
+three. Reporting only the raw number would have defamed a library — precisely the kind of
+unfair result a reviewer should catch, and exactly why this split matters.
+
+**Genuine defect inventory (MISSED-CHECK + CLAIM-FORGERY only) — 5 total:**
+- `pymdoccbor`: untrusted issuer → **CLAIM-FORGERY**
+- `sd-jwt-python`: forge-disclosure-value/nokb, unmatched-disclosure/nokb
+- `@meeco/sd-jwt`: kb-wrong-typ, sd-alg-unregistered
+
+Everything else is an insecure default (1) or a capability gap (5) — still reportable and
+still useful guidance for implementers and for the HAIP/eIDAS profile authors, but a
+different class of claim. The taxonomy itself is a contribution: it converts a pass/fail
+scoreboard into a *diagnosis* of why each verifier failed to reject.
+
+### Next actions
+1. Permanent category-filtered `@auth0/mdl` adapter (make the mdoc divergence reproducible
+   in `run_demo`, not only in probe scripts).
+2. DeviceResponse corpus → MD-6/MD-7 (device auth, SessionTranscript replay).
+3. Remaining operators: SD-8/12/15/16/17, MD-5/9/10/11.
+4. Coordinated-disclosure PoCs for the 5 genuine defects.
+5. Docker + pinned reproducible artifact (`make reproduce`).

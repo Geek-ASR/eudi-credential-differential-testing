@@ -1,10 +1,23 @@
 """Metrics and reporting for the differential-testing results.
 
-Key definitions (see research-design.md §6.3):
-  * silent-accept : expected REJECT but adapter ACCEPTed  -> SECURITY finding
-  * missed-reject : expected REJECT but adapter ERRORed    -> robustness finding
-  * over-strict   : expected ACCEPT but adapter REJECTed   -> interoperability bug
-  * validation-strictness score = correctly-rejected / total MUST-REJECT
+Outcome taxonomy (ordered by severity). The key distinction, added after noticing that a
+raw pass/fail score is misleading, is *why* a library failed to reject something:
+
+  CLAIM-FORGERY : should-reject, accepted, AND attacker-controlled content entered the
+                  verified payload. Realized impact -> reported regardless of cause.
+  MISSED-CHECK  : should-reject, accepted, and the library could have checked it.
+                  A genuine defect.
+  DEFAULT-OFF   : a mechanism exists but is not enabled in the default configuration
+                  (e.g. pymdoccbor's trusted_root_certs) -> an insecure default.
+  NO-MECHANISM  : the API exposes no way to perform the check at all
+                  (e.g. @meeco/sd-jwt has no expected-aud/nonce parameters).
+  error-on-*    : crashed instead of deciding cleanly -> robustness finding.
+  over-strict   : should-accept but rejected -> interoperability bug.
+
+Two strictness figures are reported, because one number cannot be fair across APIs:
+  * default-config strictness = rejected / all MUST-REJECT  (what a user gets out of the box)
+  * mechanism-adjusted        = rejected / (MUST-REJECT - NO-MECHANISM)
+                                (excludes checks the API cannot express)
 """
 from __future__ import annotations
 
@@ -13,51 +26,67 @@ from collections import defaultdict
 from harness.model import (TestCase, AdapterResult, Expectation, Decision,
                            assertion_violated)
 
+FLAGGED = ("CLAIM-FORGERY", "MISSED-CHECK", "DEFAULT-OFF", "NO-MECHANISM",
+           "error-on-reject", "over-strict", "error-on-valid")
+
 
 def index_cases(cases: list[TestCase]) -> dict[str, TestCase]:
     return {c.id: c for c in cases}
 
 
-def classify(case: TestCase, r: AdapterResult) -> str:
-    """Outcome classes, ordered by severity.
-
-      CLAIM-FORGERY  : should-reject, accepted, AND attacker content entered the
-                       verified payload -> CRITICAL security finding.
-      LENIENT-ACCEPT : should-reject, accepted, but attacker content did NOT enter
-                       the payload (bad disclosure silently dropped) -> spec
-                       deviation, medium severity.
-      error-on-reject: crashed instead of cleanly rejecting -> robustness finding.
-      over-strict / error-on-valid : should-accept but rejected/crashed -> interop bug.
-    """
+def classify(case: TestCase, r: AdapterResult,
+             gaps: dict[str, str] | None = None) -> str:
+    gaps = gaps or {}
     exp, dec = case.expected, r.decision
+
     if exp == Expectation.ACCEPT:
         return "ok-accept" if dec == Decision.ACCEPT else (
             "over-strict" if dec == Decision.REJECT else "error-on-valid")
+
     if exp == Expectation.REJECT:
         if dec == Decision.REJECT:
             return "ok-reject"
         if dec == Decision.ACCEPT:
+            # Realized impact outranks the explanation for why the check was absent.
             if assertion_violated(r.payload, case.security_assert):
                 return "CLAIM-FORGERY"
-            return "LENIENT-ACCEPT"
+            gap = gaps.get(case.operator)
+            if gap == "no-mechanism":
+                return "NO-MECHANISM"
+            if gap == "default-off":
+                return "DEFAULT-OFF"
+            return "MISSED-CHECK"
         return "error-on-reject"
+
     return "ambiguous"
 
 
-def strictness_score(cases_by_id, results_for_adapter) -> tuple[int, int]:
-    """Return (correctly_rejected, total_must_reject) for one adapter."""
-    total = correct = 0
-    for r in results_for_adapter:
-        c = cases_by_id[r.case_id]
-        if c.expected == Expectation.REJECT:
-            total += 1
-            if r.decision == Decision.REJECT:
-                correct += 1
-    return correct, total
+def strictness(by_id: dict[str, TestCase], results: list[AdapterResult],
+               gaps: dict[str, str]) -> tuple[int, int, int, int]:
+    """(correctly_rejected, total_must_reject, n_no_mechanism, n_default_off)."""
+    total = correct = no_mech = default_off = 0
+    for r in results:
+        c = by_id[r.case_id]
+        if c.expected != Expectation.REJECT:
+            continue
+        total += 1
+        cls = classify(c, r, gaps)
+        if cls == "ok-reject":
+            correct += 1
+        elif cls == "NO-MECHANISM":
+            no_mech += 1
+        elif cls == "DEFAULT-OFF":
+            default_off += 1
+    return correct, total, no_mech, default_off
 
 
-def render_report(cases: list[TestCase], results: list[AdapterResult]) -> str:
+def render_report(cases: list[TestCase], results: list[AdapterResult],
+                  adapters=None) -> str:
     by_id = index_cases(cases)
+    gaps_by_adapter: dict[str, dict[str, str]] = {
+        a.name: dict(getattr(a, "mechanism_gaps", {}) or {}) for a in (adapters or [])
+    }
+
     by_adapter: dict[str, list[AdapterResult]] = defaultdict(list)
     for r in results:
         by_adapter[r.adapter].append(r)
@@ -66,22 +95,21 @@ def render_report(cases: list[TestCase], results: list[AdapterResult]) -> str:
     lines.append("=" * 78)
     lines.append("DIFFERENTIAL RESULTS  (per case x adapter)")
     lines.append("=" * 78)
-    header = f"{'case':32} {'expected':9} " + " ".join(
-        f"{a.split('@')[0][:18]:18}" for a in by_adapter)
+    header = f"{'case':34} {'expect':7} " + " ".join(
+        f"{a.split('@')[0][:16]:16}" for a in by_adapter)
     lines.append(header)
     lines.append("-" * len(header))
     for c in cases:
-        row = f"{c.id:32} {c.expected.value:9} "
+        row = f"{c.id:34} {c.expected.value:7} "
         for a in by_adapter:
             r = next((x for x in by_adapter[a] if x.case_id == c.id), None)
-            cls = classify(c, r) if r else "-"
-            row += f"{cls:18} "
+            row += f"{(classify(c, r, gaps_by_adapter.get(a)) if r else '-'):16} "
         lines.append(row.rstrip())
 
-    # cross-implementation disagreements (RQ1): cases where adapters differ
+    # RQ1: cross-implementation disagreements (decision-level, per format)
     adapter_names = list(by_adapter)
-    disagreements = []
     if len(adapter_names) > 1:
+        disagreements = []
         for c in cases:
             decs = {}
             for a in adapter_names:
@@ -92,8 +120,8 @@ def render_report(cases: list[TestCase], results: list[AdapterResult]) -> str:
                 disagreements.append((c.id, decs))
         lines.append("")
         lines.append("=" * 78)
-        lines.append(f"CROSS-IMPLEMENTATION DISAGREEMENTS (RQ1): {len(disagreements)}"
-                     f" / {len(cases)} cases")
+        lines.append(f"CROSS-IMPLEMENTATION DISAGREEMENTS (RQ1): "
+                     f"{len(disagreements)} / {len(cases)} cases")
         lines.append("=" * 78)
         for cid, decs in disagreements:
             lines.append(f"  {cid}")
@@ -102,28 +130,28 @@ def render_report(cases: list[TestCase], results: list[AdapterResult]) -> str:
 
     lines.append("")
     lines.append("=" * 78)
-    lines.append("VALIDATION-STRICTNESS SCORE  (correctly rejected / MUST-REJECT)")
+    lines.append("VALIDATION-STRICTNESS  (default config | mechanism-adjusted)")
     lines.append("=" * 78)
     for a, rs in by_adapter.items():
-        correct, total = strictness_score(by_id, rs)
-        pct = (100.0 * correct / total) if total else float("nan")
-        lines.append(f"  {a:28}  {correct}/{total}  ({pct:.0f}%)")
+        correct, total, no_mech, off = strictness(by_id, rs, gaps_by_adapter.get(a, {}))
+        enforceable = total - no_mech
+        d_pct = (100.0 * correct / total) if total else float("nan")
+        m_pct = (100.0 * correct / enforceable) if enforceable else float("nan")
+        lines.append(f"  {a:30} {correct}/{total} ({d_pct:.0f}%) | "
+                     f"{correct}/{enforceable} ({m_pct:.0f}%)"
+                     f"   [no-mechanism: {no_mech}, default-off: {off}]")
 
-    # security findings summary
-    flagged = ("CLAIM-FORGERY", "LENIENT-ACCEPT", "error-on-reject",
-               "over-strict", "error-on-valid")
     findings = []
     for r in results:
         c = by_id[r.case_id]
-        cls = classify(c, r)
-        if cls in flagged:
+        cls = classify(c, r, gaps_by_adapter.get(r.adapter))
+        if cls in FLAGGED:
             findings.append((cls, r.adapter, c.id, c.rule_family, r.reason[:70]))
     lines.append("")
     lines.append("=" * 78)
     lines.append(f"FLAGGED OUTCOMES: {len(findings)}")
     lines.append("=" * 78)
-    for cls, adapter, cid, fam, reason in sorted(findings):
-        lines.append(f"  [{cls:14}] {adapter:24} {cid:30} ({fam})")
-        if reason:
-            lines.append(f"       evidence: {reason}")
+    order = {k: i for i, k in enumerate(FLAGGED)}
+    for cls, adapter, cid, fam, reason in sorted(findings, key=lambda f: (order[f[0]], f[1])):
+        lines.append(f"  [{cls:14}] {adapter:30} {cid:32} ({fam})")
     return "\n".join(lines)

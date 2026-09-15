@@ -50,15 +50,22 @@ results/                       # generated (gitignored)
 Both formats live. **27 cases × 4 real library adapters** (3 SD-JWT-VC + 1 mdoc), plus a
 second mdoc implementation (`@auth0/mdl`) compared via reproducible probe scripts.
 
-| Adapter | Format | Validation-strictness |
-|---|---|---|
-| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | **17/18 (94%)** |
-| `sd-jwt-python` 0.10.4 | SD-JWT-VC | 15/18 (83%) |
-| `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/18 (72%) ⚠ |
-| `pymdoccbor` 1.4.0 | ISO mdoc | 4/6 (67%) |
+| Adapter | Format | Default config | Mechanism-adjusted |
+|---|---|---|---|
+| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | **17/18 (94%)** | **17/18 (94%)** |
+| `sd-jwt-python` 0.10.4 | SD-JWT-VC | 15/18 (83%) | 15/17 (88%) |
+| `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/18 (72%) | 13/15 (87%) |
+| `pymdoccbor` 1.4.0 | ISO mdoc | 4/6 (67%) | 4/5 (80%) |
 
-⚠ strictness currently conflates "checked and got it wrong" with "offers no mechanism";
-being split in the next iteration (see lab notebook).
+Outcomes are diagnosed, not just scored — **CLAIM-FORGERY** (attacker content reached the
+payload) › **MISSED-CHECK** (genuine defect) › **DEFAULT-OFF** (insecure default) ›
+**NO-MECHANISM** (the API cannot express the check). *Default config* is what a user gets
+out of the box; *mechanism-adjusted* excludes checks the API cannot perform, so libraries
+with different surface areas are comparable. Realized impact outranks cause: a
+`default-off` case still counts as CLAIM-FORGERY if forged claims actually got through.
+
+**Genuine defects (5):** `pymdoccbor` untrusted-issuer (forgery); `sd-jwt-python`
+forge-/unmatched-disclosure without KB; `@meeco/sd-jwt` KB `typ` and unregistered `_sd_alg`.
 
 Findings (details, evidence and severities in [`lab-notebook.md`](lab-notebook.md)):
 1. *Method:* key binding masks the `_sd` digest path → the corpus needs KB-absent variants.

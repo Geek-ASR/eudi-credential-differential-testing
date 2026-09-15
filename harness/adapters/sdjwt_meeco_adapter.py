@@ -29,6 +29,17 @@ def _pkg_version() -> str:
 
 class SDJWTMeecoAdapter(Adapter):
     fmt = "sd-jwt-vc"
+    # verifySDJWT(sdjwt, verifier, getHasher, opts) exposes no expected-aud/nonce and no
+    # KB freshness parameter (source-verified in dist/types/verifier.d.ts + types.d.ts),
+    # so these are structural capability gaps, not failed checks.
+    # NOTE: kb_wrong_typ is deliberately NOT listed — KB_JWT_TYPE_HEADER ('kb+jwt') is
+    # defined in constants.js but never referenced in the verify path, so accepting a
+    # wrong `typ` is a genuine omission (MISSED-CHECK), not a missing mechanism.
+    mechanism_gaps = {
+        "wrong_nonce": "no-mechanism",
+        "wrong_aud": "no-mechanism",
+        "kb_stale_iat": "no-mechanism",
+    }
 
     def __init__(self) -> None:
         self.name = f"sd-jwt-meeco@{_pkg_version()}"
