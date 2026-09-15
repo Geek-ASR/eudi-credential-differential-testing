@@ -133,7 +133,12 @@ sd-jwt-python is a **lone outlier (1 of 3)** on unreferenced disclosures: both
 Encoding attacks are neutralised by construction — digests/signatures cover the bytes, so
 only *uncovered* bytes are attackable. The duplicate-JSON-key case was accepted by all
 three SD-JWT libraries with an identical last-wins resolution; stripping the unsigned COSE
-x5chain header was rejected by both mdoc libraries.
+x5chain header was rejected by both mdoc libraries. Device authentication behaves
+correctly: a device-signed DeviceResponse verifies, while a presentation replayed against
+a different SessionTranscript (MD-7) and one signed by a different device key (MD-6) are
+both rejected. Note that the verifier reports the *same* assessment
+(`DEVICE_SIGNATURE_VALIDITY`) for both, since the SessionTranscript is an input to the
+device signature — one check covers both attack shapes.
 
 ### 7.5 RQ4 — JOSE vs COSE
 SD-JWT-VC forces the verifier to supply the issuer key out-of-band, so trust is
@@ -149,10 +154,13 @@ prefer mandatory over optional security parameters.
 
 ## 9. Limitations
 Open-source libraries only; oracle labels encode our reading of the specs (AMBIGUOUS cases
-reported separately); the paywalled ISO 18013-5 Annex D vectors were not used; device
-authentication and SessionTranscript replay (MD-6/MD-7) are **not yet covered**; the
-duplicate-key negative may not hold for parsers with different conventions; results are
-pinned to the versions listed.
+reported separately); the paywalled ISO 18013-5 Annex D vectors were not used. Device
+authentication and SessionTranscript replay (MD-6/MD-7) are **single-implementation**
+coverage: pyMDOC-CBOR performs no device authentication at all (the string `deviceAuth`
+appears in none of its sources), which we treat as a scope property of a library aimed at
+issuance artifacts rather than as a defect. The duplicate-key negative may not hold for
+parsers with different conventions, and we could not obtain a fourth independent SD-JWT
+verifier that owns its full validation chain. Results are pinned to the versions listed.
 
 ## 10. Related work
 Frankencerts / NEZHA / transcert / ARMOR (X.509 differential testing); HTTP Garden;

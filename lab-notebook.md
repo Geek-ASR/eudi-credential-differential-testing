@@ -642,3 +642,47 @@ cross-implementation comparison, and must be reported as such.
 current numbers, the eight defects, the taxonomy, the validity safeguards, negative
 results, and RQ4. Explicitly marked "not submission-ready" with an outstanding-items list,
 so it cannot be mistaken for finished work.
+
+## 2026-09-16 (cont.) — MD-6 / MD-7 reached: device auth + SessionTranscript replay
+
+The last large untested rule area is now covered. Using `@auth0/mdl`'s `DeviceResponse`
+builder we construct a genuine **device-signed DeviceResponse** from our
+pyMDOC-CBOR-issued mdoc (`usingPresentationDefinition` + `usingSessionTranscriptBytes` +
+`authenticateWithSignature` + `sign`), then mutate it. SessionTranscripts are built in
+Python (`cbor2.CBORTag(24, cbor2.dumps([None, None, "session-X"]))`) and handed to both
+builder and verifier, which guarantees they match and keeps the experiment controlled.
+
+**Gate satisfied first:** the valid response verifies with **DEVICE_AUTH 1 passed / 0
+failed** and ISSUER_AUTH 5P/0F.
+
+| case | DEVICE_AUTH | ISSUER_AUTH | failing check |
+|---|---|---|---|
+| valid (transcript A) | 1P / 0F ✓ | 5P / 0F | — |
+| **MD-7** replay: verify against transcript B | 0P / 1F | 5P / 0F | `DEVICE_SIGNATURE_VALIDITY` |
+| **MD-6** signed by a different device key | 0P / 1F | 5P / 0F | `DEVICE_SIGNATURE_VALIDITY` |
+
+Both are **negatives** — @auth0/mdl correctly rejects a replayed presentation and a
+wrong-signer presentation. ISSUER_AUTH stays 5P/0F in all three, which confirms the
+mutations isolate device authentication cleanly instead of contaminating issuer checks.
+
+**Two honest caveats, both to appear in the paper:**
+1. *Single-implementation coverage.* pyMDOC-CBOR mentions `deviceAuth` in **0 source
+   files** — it performs no device authentication at all, so MD-6/MD-7 cannot be a
+   cross-implementation comparison. I am recording this as a **scope** property rather
+   than a defect: its `verify()` targets issuer-signed documents (issuance artifacts), not
+   presentations, so device auth is arguably out of its remit. (Earlier I had noted from a
+   fetched README summary that it "handles deviceAuth"; the direct source grep overrides
+   that — another reminder to prefer source over prose.)
+2. *The two operators are not independently discriminated.* MD-6 and MD-7 both fail on the
+   **same** assessment id, `DEVICE_SIGNATURE_VALIDITY`. That is cryptographically expected
+   — the SessionTranscript is an input to the device signature, so a wrong session and a
+   wrong signer both invalidate it — but it means we must not claim they exercise two
+   distinct enforcement paths. They confirm one check rejects both attack shapes.
+
+*Method note:* for MD-6 I generate a genuine second keypair via `jose.generateKeyPair`
+rather than bit-flipping the private scalar, so the case tests a *valid-but-wrong signer*
+instead of a malformed key.
+
+**Status:** verified by probe (`harness/adapters/node/probe_devresp.mjs`). **Not yet
+integrated into the corpus** — promoting it so MD-6/MD-7 run under `make reproduce` is the
+next step, and Table 1 marks them 🔬 (probe-verified) rather than ✅ until then.
