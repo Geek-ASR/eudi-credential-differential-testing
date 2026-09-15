@@ -124,6 +124,31 @@ allow an embargo (90 days is the norm), and only then publish.
 * **Summary:** `exp` does not appear anywhere in the published dist (0 files); expired
   credentials verify. Same rationale and fix as D-6.
 
+## D-9 / D-10 — pyMDOC-CBOR *and* @auth0/mdl: duplicate `digestID` accepted
+
+* **Components:** `pymdoccbor` 1.4.0 (D-9) and `@auth0/mdl` 3.0.1 (D-10)
+* **Class:** MISSED-CHECK (both)
+* **Summary:** an mdoc in which the **same `IssuerSignedItem` appears twice** under one
+  namespace verifies successfully in both libraries. Because the duplicate carries
+  identical bytes, its MSO `valueDigest` still matches, so the digest check cannot catch
+  it — only an explicit "each `digestID` is consumed at most once" check can.
+  `@auth0/mdl` reports "11 in-scope checks passed" for such a document.
+* **Impact:** medium. No attacker-controlled value is introduced (the payload still
+  carries the legitimate claim), so this is **not** claim forgery. The risk lies in
+  relying parties that count, enumerate, or index disclosed elements, and in the general
+  principle that a verifier should reject structurally ambiguous documents.
+* **Not a digest-check failure:** when the duplicate carries a *different* value
+  (same `digestID`, altered `elementValue`), both libraries correctly reject it
+  (`@auth0/mdl`: `DATA_INTEGRITY/ATTRIBUTE_DIGEST_MATCH`). The gap is specifically
+  duplicate detection.
+* **Cross-format note (useful for maintainers):** every SD-JWT library we tested enforces
+  the analogous rule — presenting the same Disclosure twice is explicitly rejected
+  ("Duplicate disclosure hash …"). The mdoc side has no equivalent check in either
+  independent implementation.
+* **Repro:** harness case `mdoc/duplicate-digest-id`.
+* **Suggested fix:** track consumed `digestID`s per namespace during verification and
+  reject a repeat, mirroring RFC 9901 §7.3's "a digest MUST match at most one disclosure".
+
 ---
 
 ## Not defects — hardening feedback (report separately, lower priority)

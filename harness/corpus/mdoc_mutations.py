@@ -63,6 +63,43 @@ def _tamper_sig(top) -> None:
     ia[3] = bytes(sig)
 
 
+def _items(top):
+    return top["documents"][0]["issuerSigned"]["nameSpaces"]["eu.europa.ec.eudiw.pid.1"]
+
+
+def _idx_of(items, ident: str) -> int:
+    for i, it in enumerate(items):
+        if cbor2.loads(it.value).get("elementIdentifier") == ident:
+            return i
+    return 0
+
+
+def _duplicate_digest_id(top) -> None:
+    """MD-5a: the same IssuerSignedItem presented twice.
+
+    Not neutralised by the digest: the bytes are identical, so the digest still matches.
+    This is the mdoc analogue of SD-7 (duplicate disclosure) and tests whether a verifier
+    notices that one digestID has been consumed twice.
+    """
+    items = _items(top)
+    items.append(items[_idx_of(items, "given_name")])
+
+
+def _conflicting_digest_id(top) -> None:
+    """MD-5b: two items share a digestID but carry different values.
+
+    One copy matches the MSO digest, the forged copy does not. A verifier that takes the
+    last (or first) match without detecting the conflict may surface the forged value, and
+    two verifiers resolving it differently would derive different claims from the same
+    signed credential.
+    """
+    items = _items(top)
+    i = _idx_of(items, "given_name")
+    forged = dict(cbor2.loads(items[i].value))
+    forged["elementValue"] = "FORGED"        # same digestID, different value
+    items.append(cbor2.CBORTag(24, cbor2.dumps(forged)))
+
+
 def _strip_x5chain(top) -> None:
     """MD-10: clear the COSE *unprotected* header holding the DS certificate.
 
@@ -103,6 +140,21 @@ def build_mdoc_corpus(b: MdocBaseline) -> list[TestCase]:
            _mutate(b.encoded_b64, _tamper_sig), Expectation.REJECT,
            "ISO 18013-5 §9.1.2 (MSO COSE_Sign1 MUST verify)",
            "Corrupted issuer signature must fail verification."),
+
+        tc("mdoc/duplicate-digest-id", "value-digest", "duplicate_digest_id",
+           _mutate(b.encoded_b64, _duplicate_digest_id), Expectation.REJECT,
+           "ISO 18013-5 §9.1.2 (each digestID is covered once)",
+           "The same issuer-signed item is presented twice; the digest still matches "
+           "because the bytes are identical, so only an explicit duplicate check catches it.",
+           anchored=True),
+
+        tc("mdoc/conflicting-digest-id", "value-digest", "conflicting_digest_id",
+           _mutate(b.encoded_b64, _conflicting_digest_id), Expectation.REJECT,
+           "ISO 18013-5 §9.1.2 (valueDigests MUST match; digestID must be unambiguous)",
+           "Two items share a digestID with different values; whichever the verifier "
+           "picks, the conflict must be detected rather than silently resolved.",
+           anchored=True,
+           assertion={"forbidden_values": {"given_name": "FORGED"}}),
 
         tc("mdoc/strip-x5chain", "trust-anchor", "strip_x5chain",
            _mutate(b.encoded_b64, _strip_x5chain), Expectation.REJECT,

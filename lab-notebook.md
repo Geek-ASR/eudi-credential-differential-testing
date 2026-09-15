@@ -697,3 +697,42 @@ defects and did not contaminate the rest of the suite.
 *Guard that earned its keep:* `build_devresp_corpus` returns `[]` if the Node builder
 fails, so the three cases would have **silently vanished** rather than erroring. I checked
 the case count explicitly (34, not 31) so a silent failure could not masquerade as a pass.
+
+## 2026-09-16 (cont.) — MD-5: a SHARED mdoc defect, and auth0's first miss
+
+I had initially grouped MD-5 with the encoding rules and assumed it was neutralised by
+construction. That was wrong: duplicating an IssuerSignedItem keeps the **bytes**, so the
+MSO digest still matches and only an explicit duplicate check can catch it. Corpus
+34 → **36 cases**.
+
+| case | pymdoccbor 1.4.0 | @auth0/mdl 3.0.1 |
+|---|---|---|
+| **MD-5a** duplicate digestID (same item twice) | **MISSED-CHECK (accepts)** | **MISSED-CHECK (accepts)** |
+| **MD-5b** conflicting digestID (same ID, different values) | reject ✓ | reject ✓ (`DATA_INTEGRITY/ATTRIBUTE_DIGEST_MATCH`) |
+
+**FINDING — first SHARED mdoc defect, and the first defect in @auth0/mdl.** Both
+independent mdoc implementations accept a credential in which the same issuer-signed item
+appears twice; @auth0/mdl even reports "11 in-scope checks passed". This ends its perfect
+record: **9/10 (90%)**, and pymdoccbor drops to **6/9 (67%) | 6/8 (75%)**.
+
+*Severity is MISSED-CHECK, not forgery.* The returned payload contains the legitimate
+`given_name: 'Alice'` — the duplicate carries identical bytes, so no attacker-controlled
+value can surface. The risk is downstream logic that counts or enumerates disclosed
+elements, not claim injection. MD-5b confirms the digest check itself is sound: as soon as
+the duplicate carries a *different* value, both libraries reject it.
+
+**Sharp RQ4 data point (an ecosystem asymmetry, not a single-library slip).** The analogous
+SD-JWT rule (SD-7, duplicate disclosure) is enforced by **all three** SD-JWT libraries
+("Duplicate disclosure hash …" / "Duplicate Disclosure: the same Disclosure was supplied
+…"), while **neither** independent mdoc library enforces the mdoc equivalent. Duplicate
+detection is thus consistently present in the JOSE stack and consistently absent in the
+COSE stack — evidence across two independent implementations per format, which is far
+stronger than a one-library observation.
+
+**Defect inventory 8 → 10** (counting (library, defect) pairs): adds D-9 pyMDOC-CBOR and
+D-10 @auth0/mdl, both duplicate-digestID.
+
+*Correction logged:* the draft abstract said "eight defects across four independent
+libraries"; the defects actually spanned **three** libraries at that point
+(pyMDOC-CBOR, sd-jwt-python, @meeco). With @auth0/mdl now included it is genuinely four.
+Fixed rather than left to read correctly by accident.
