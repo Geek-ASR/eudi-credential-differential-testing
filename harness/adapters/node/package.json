@@ -1,0 +1,11 @@
+{
+  "name": "sdjwt-node-adapter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Subprocess adapter: verify SD-JWT presentations with @sd-jwt/core",
+  "dependencies": {
+    "@sd-jwt/core": "^0.20.1",
+    "jose": "^6.2.12"
+  }
+}

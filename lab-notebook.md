@@ -76,3 +76,35 @@ Current state: sd-jwt-python scores **11/13 (85%)** strictness; the 2 misses are
 LENIENT-ACCEPT in the KB-absent digest path. To confirm/deny before any disclosure:
 re-test once we have ≥1 more implementation (cross-impl divergence) and check whether
 other libs reject cleanly (which would confirm sd-jwt-python is the outlier).
+
+## 2026-09-15 (cont.) — Second implementation + CONFIRMED cross-impl divergence
+
+Added a **Node/TypeScript adapter** for `@sd-jwt/core` (SD-JWT JS) v0.20.1 as a
+subprocess adapter (`adapters/node/verify.js` speaks the harness JSON protocol; issuer
+sig verified with `jose` + issuer JWK, KB verified against `cnf.jwk`). Cross-language
+interop confirmed: the TS lib verifies Python-issued credentials for both KB and no-KB
+baselines and returns the correct disclosed claims.
+
+**FINDING #2 CONFIRMED as a cross-implementation divergence (RQ1).** On the two
+KB-absent digest cases the libraries disagree:
+
+| case | sd-jwt-python 0.10.4 | @sd-jwt/core 0.20.1 |
+|------|----------------------|---------------------|
+| forge-disclosure-value/nokb | **accept** (silent drop) | **reject** |
+| unmatched-disclosure/nokb   | **accept** (silent drop) | **reject** |
+
+The TS lib rejects with the *correct* reason: `SDJWTException: Unreferenced
+disclosure(s) detected` = RFC 9901 §7.3. So sd-jwt-python is the **outlier**: it fails
+to reject unreferenced/forged disclosures when no KB is present. Strictness:
+python **11/13 (85%)**, sd-jwt-js **13/13 (100%)**. Disagreement rate **2/15**.
+
+This is a clean, defensible, correctly-reasoned divergence — exactly the RQ1/RQ2 signal
+the study is designed to produce. Severity remains MEDIUM (lenient parsing / spec
+deviation; no claim forgery). It is now a candidate for coordinated disclosure to the
+sd-jwt-python maintainers once corroborated with a third implementation and a minimal PoC.
+
+### Next actions
+1. Add a 3rd implementation (Java/Authlete or Rust) to triangulate the divergence.
+2. Implement more operators (SD-3 alg confusion, SD-4 `_sd_alg` downgrade, SD-12 sd_hash
+   tamper, SD-13 cnf/key swap, SD-15/16 encoding) — expand the corpus breadth.
+3. Docker for pinned reproducible artifact; then the mdoc track.

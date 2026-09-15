@@ -12,6 +12,7 @@ import pathlib
 from harness.corpus.sdjwt_baseline import make_baseline, make_baseline_no_kb
 from harness.corpus.sdjwt_mutations import build_corpus
 from harness.adapters.sdjwt_python_adapter import SDJWTPythonAdapter
+from harness.adapters.sdjwt_node_adapter import SDJWTNodeAdapter
 from harness.runner import run
 from harness.analysis import render_report
 
@@ -23,7 +24,7 @@ def main() -> None:
     nokb = make_baseline_no_kb()
     cases = build_corpus(kb, nokb)
 
-    adapters = [SDJWTPythonAdapter()]  # more adapters (rust/java/ts) plug in here
+    adapters = [SDJWTPythonAdapter(), SDJWTNodeAdapter()]  # rust/java/go plug in here
 
     results = run(cases, adapters)
 

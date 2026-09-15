@@ -1,6 +1,7 @@
+*.pyc
+.DS_Store
 .venv/
 __pycache__/
-*.pyc
-results/*.json
+node_modules/
 results/*.csv
-.DS_Store
+results/*.json

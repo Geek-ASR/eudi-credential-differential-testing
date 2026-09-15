@@ -78,6 +78,28 @@ def render_report(cases: list[TestCase], results: list[AdapterResult]) -> str:
             row += f"{cls:18} "
         lines.append(row.rstrip())
 
+    # cross-implementation disagreements (RQ1): cases where adapters differ
+    adapter_names = list(by_adapter)
+    disagreements = []
+    if len(adapter_names) > 1:
+        for c in cases:
+            decs = {}
+            for a in adapter_names:
+                r = next((x for x in by_adapter[a] if x.case_id == c.id), None)
+                if r:
+                    decs[a] = r.decision.value
+            if len(set(decs.values())) > 1:
+                disagreements.append((c.id, decs))
+        lines.append("")
+        lines.append("=" * 78)
+        lines.append(f"CROSS-IMPLEMENTATION DISAGREEMENTS (RQ1): {len(disagreements)}"
+                     f" / {len(cases)} cases")
+        lines.append("=" * 78)
+        for cid, decs in disagreements:
+            lines.append(f"  {cid}")
+            for a, d in decs.items():
+                lines.append(f"       {a:30} -> {d}")
+
     lines.append("")
     lines.append("=" * 78)
     lines.append("VALIDATION-STRICTNESS SCORE  (correctly rejected / MUST-REJECT)")
