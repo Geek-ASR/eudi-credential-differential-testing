@@ -47,15 +47,21 @@ results/                       # generated (gitignored)
 ```
 
 ## Status
-Both formats live. **27 cases × 4 real library adapters** (3 SD-JWT-VC + 1 mdoc), plus a
-second mdoc implementation (`@auth0/mdl`) compared via reproducible probe scripts.
+Both formats live. **27 cases × 5 real library adapters** (3 SD-JWT-VC + 2 mdoc), each an
+independent implementation (provenance-checked — derivatives are excluded from agreement
+statistics).
 
 | Adapter | Format | Default config | Mechanism-adjusted |
 |---|---|---|---|
-| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | **17/18 (94%)** | **17/18 (94%)** |
+| `@auth0/mdl` 3.0.1 (Node) | ISO mdoc | **5/5 (100%)** | **5/5 (100%)** |
+| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | 17/18 (94%) | 17/18 (94%) |
 | `sd-jwt-python` 0.10.4 | SD-JWT-VC | 15/18 (83%) | 15/17 (88%) |
 | `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/18 (72%) | 13/15 (87%) |
 | `pymdoccbor` 1.4.0 | ISO mdoc | 4/6 (67%) | 4/5 (80%) |
+
+Configurations an API cannot express are *skipped*, not scored: `@auth0/mdl` cannot
+construct a verifier without trust anchors, so the anchor-less case is unrepresentable
+for it — which is itself the point (see RQ4 below).
 
 Outcomes are diagnosed, not just scored — **CLAIM-FORGERY** (attacker content reached the
 payload) › **MISSED-CHECK** (genuine defect) › **DEFAULT-OFF** (insecure default) ›

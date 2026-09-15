@@ -426,3 +426,57 @@ scoreboard into a *diagnosis* of why each verifier failed to reject.
 3. Remaining operators: SD-8/12/15/16/17, MD-5/9/10/11.
 4. Coordinated-disclosure PoCs for the 5 genuine defects.
 5. Docker + pinned reproducible artifact (`make reproduce`).
+
+## 2026-09-16 (cont.) — @auth0/mdl permanent in-harness; mdoc comparison reproducible
+
+The mdoc cross-implementation result no longer lives in throwaway probe scripts. Added
+`verify_mdoc_auth0.js` + `MdocAuth0Adapter`, and rebuilt `mdoc_baseline.py` to issue
+under a proper **IACA root CA → DS chain** (the fixture defect that previously made
+@auth0/mdl reject even the legitimate credential).
+
+**New modelling primitive: `skip_operators` — "unrepresentable", distinct from pass/fail.**
+@auth0/mdl's `Verifier` constructor *requires* `issuersRootCertificates`, so an
+anchor-less configuration cannot be expressed in that API at all. Scoring it as a pass or
+a fail would both be wrong, so such (case, adapter) pairs are skipped outright. Trust
+anchors are now always *carried* in `verify_params`, with a separate `use_anchor` flag
+saying whether the configuration under test enables them — pyMDOC-CBOR defaults to
+anchor-less (which is Finding #4), while @auth0/mdl always anchors.
+
+*Bug caught by the gate, again.* First integration returned `error` on all five mdoc
+cases even though the same script had just worked standalone. Cause was my plumbing, not
+the library: `_params()` only supplied anchors for the anchored case, so auth0 correctly
+reported "unrepresentable" everywhere. Because `mdoc/valid-baseline` came back
+`error-on-valid`, auth0's numbers were inadmissible until fixed — the valid-baseline gate
+did its job for the third time this project.
+
+**Final mdoc comparison (both gates satisfied, fully reproducible via `run_demo`):**
+
+| case | pymdoccbor 1.4.0 | @auth0/mdl 3.0.1 |
+|---|---|---|
+| valid-baseline | accept ✓ | accept ✓ |
+| forge-data-element | reject ✓ | reject ✓ |
+| inject-element | reject ✓ | reject ✓ |
+| tamper-mso-signature | reject ✓ | reject ✓ |
+| expired-validity | **NO-MECHANISM (accepts)** | **reject ✓** |
+| untrusted-issuer (anchor-less default) | **CLAIM-FORGERY** | *unrepresentable — skipped* |
+| untrusted-issuer (anchored) | reject ✓ | reject ✓ |
+
+Strictness: **@auth0/mdl 5/5 (100%)**, zero gaps, versus **pymdoccbor 4/6 (67%) | 4/5
+(80%)**. Flagged outcomes fell 16 → 11 once the plumbing was fixed (the five auth0
+"errors" were mine). Genuine-defect inventory unchanged at **5**.
+
+**RQ4, now fully evidenced.** Both mdoc findings are library-specific, and the mechanism
+is an API-design difference rather than a format property: mdoc's in-band DS certificate
+*permits* anchor-less verification, and pyMDOC-CBOR takes that option by default, while
+@auth0/mdl makes anchors mandatory and chain validation opt-**out**. SD-JWT-VC cannot
+exhibit the failure at all because the verifier must supply the issuer key out-of-band.
+**The format enables the failure mode; the API decides whether it happens** — a design
+recommendation, not a league table.
+
+### Next actions
+1. DeviceResponse corpus → MD-6/MD-7 (device auth, SessionTranscript replay), the main
+   mdoc rules still untested.
+2. Remaining operators: SD-8/12/15/16/17, MD-5/9/10/11.
+3. Coordinated-disclosure PoCs for the 5 genuine defects.
+4. Docker + pinned reproducible artifact (`make reproduce`), Zenodo DOI.
+5. Start drafting: Table 1 + methodology are largely written from this notebook.

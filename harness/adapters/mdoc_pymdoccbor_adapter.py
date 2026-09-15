@@ -69,8 +69,12 @@ class MdocPyMdocCborAdapter(Adapter):
 
     def _verify(self, case: TestCase) -> AdapterResult:
         blob = base64.b64decode(case.presentation)
-        roots_b64 = case.verify_params.get("trusted_roots_b64") or []
-        roots = [load_der_x509_certificate(base64.b64decode(r)) for r in roots_b64]
+        p = case.verify_params
+        # Chain validation only when the configuration under test enables it; the
+        # anchor-less path is pyMDOC-CBOR's own default and is what Finding #4 measures.
+        roots = []
+        if p.get("use_anchor") and p.get("trust_anchor_b64"):
+            roots = [load_der_x509_certificate(base64.b64decode(p["trust_anchor_b64"]))]
 
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):

@@ -26,7 +26,18 @@ def _mutate(blob_b64: str, fn) -> str:
 
 
 def _params(b: MdocBaseline, anchored: bool = False) -> dict:
-    return {"trusted_roots_b64": [b.trust_anchor_b64] if anchored else None}
+    """Verifier parameters for an mdoc case.
+
+    The legitimate trust anchor is *always* carried, while `use_anchor` states whether
+    the verifier configuration under test enables chain validation. The distinction
+    matters because the two libraries differ structurally:
+      * pyMDOC-CBOR verifies anchor-less by default (`use_anchor=False`) — that default
+        is itself the finding;
+      * @auth0/mdl cannot construct a Verifier without trust anchors at all, so it
+        always uses the anchor, and the anchor-less case is skipped for it as
+        unrepresentable rather than scored.
+    """
+    return {"trust_anchor_b64": b.trust_anchor_b64, "use_anchor": anchored}
 
 
 # ---- structural mutations ---------------------------------------------------

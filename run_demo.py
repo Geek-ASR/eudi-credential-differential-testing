@@ -18,6 +18,7 @@ from harness.adapters.sdjwt_python_adapter import SDJWTPythonAdapter
 from harness.adapters.sdjwt_node_adapter import SDJWTNodeAdapter
 from harness.adapters.sdjwt_meeco_adapter import SDJWTMeecoAdapter
 from harness.adapters.mdoc_pymdoccbor_adapter import MdocPyMdocCborAdapter
+from harness.adapters.mdoc_auth0_adapter import MdocAuth0Adapter
 from harness.runner import run
 from harness.analysis import render_report
 
@@ -32,7 +33,7 @@ def main() -> None:
 
     # The runner dispatches each case only to adapters matching its format.
     adapters = [SDJWTPythonAdapter(), SDJWTNodeAdapter(), SDJWTMeecoAdapter(),
-                MdocPyMdocCborAdapter()]
+                MdocPyMdocCborAdapter(), MdocAuth0Adapter()]
 
     results = run(cases, adapters)
 

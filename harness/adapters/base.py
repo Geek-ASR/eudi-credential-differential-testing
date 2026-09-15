@@ -29,6 +29,11 @@ class Adapter(ABC):
     #: Every entry must be evidence-backed (source read or behaviour verified), never
     #: assumed — see lab-notebook methodology rules.
     mechanism_gaps: dict[str, str] = {}
+    #: Operators whose *configuration* cannot be expressed in this library's API at all
+    #: (e.g. @auth0/mdl cannot verify without trust anchors, so an "anchor-less default"
+    #: case is unrepresentable). Such (case, adapter) pairs are skipped entirely rather
+    #: than scored — neither a pass nor a fail — to avoid inventing a result.
+    skip_operators: frozenset[str] = frozenset()
 
     @abstractmethod
     def _verify(self, case: TestCase) -> AdapterResult:

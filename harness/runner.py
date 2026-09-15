@@ -11,5 +11,8 @@ def run(cases: list[TestCase], adapters: list[Adapter]) -> list[AdapterResult]:
         for adapter in adapters:
             if adapter.fmt and adapter.fmt != case.fmt:
                 continue
+            # Configurations the library's API cannot express are skipped, not scored.
+            if case.operator in getattr(adapter, "skip_operators", frozenset()):
+                continue
             results.append(adapter.verify(case))
     return results
