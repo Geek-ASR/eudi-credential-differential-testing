@@ -200,10 +200,179 @@ pymdoccbor is **stricter** than sd-jwt-python on digest binding (it rejects both
 **weaker** on trust-anchor and validity. That asymmetry is a genuinely publishable RQ4
 result rather than a "which library is better" scoreboard.
 
+## 2026-09-16 (cont.) — Implementation lineage caveat + auth0/mdl API asymmetry
+
+**METHODOLOGICAL FINDING (affects validity of every cross-impl claim): "independent"
+implementations often are not.** `@animo-id/mdoc`'s README states it is *"based on"*
+[auth0/mdl](https://github.com/auth0-lab/mdl) (README line 226), and its export surface
+is near-identical to `@auth0/mdl`. Treating the two as independent data points would
+invite correlated-bug error: a shared-ancestry defect would look like independent
+confirmation. **Rule adopted for this study: every implementation is provenance-checked
+(repo, README attribution, export-surface similarity) and labelled `independent` or
+`derivative-of-X`; only independent implementations count toward agreement/divergence
+statistics, derivatives are reported separately** (they are still interesting — do they
+inherit or fix the parent's defects?). This provenance analysis of the VC implementation
+ecosystem is itself a contribution; naive "N implementations agree" claims are unsound.
+Current mdoc pair: **pymdoccbor (Python) vs @auth0/mdl (TS) = independent**;
+`@animo-id/mdoc` = derivative of @auth0/mdl.
+
+**API-level evidence (not yet a measured result) that Findings #4/#5 are
+library-specific rather than format-inherent.** Reading `@auth0/mdl`'s types:
+- `Verifier` **constructor requires** `issuersRootCertificates: string[]` — you cannot
+  even construct a verifier without declaring IACA trust anchors.
+- `verify(..., { disableCertificateChainValidation?: boolean })` — chain validation is
+  **on by default** and must be *explicitly disabled* (opt-**out**).
+- Its assessment IDs include `ISSUER_AUTH.MsoValidityAtVerificationTime` — MSO validity
+  *is* checked, plus `DEVICE_AUTH.*` (DeviceSignature/Mac, SessionTranscript) and
+  `DATA_INTEGRITY.AttributeDigestMatch`.
+This is the exact mirror image of pymdoccbor's defaults (trust anchors off-by-default;
+MSO validityInfo never checked). **Hypothesis to confirm by measurement:** the same rules
+(MD-2, MD-3) are enforced by @auth0/mdl and not by pymdoccbor → divergence, and the COSE
+in-band-trust design *admits* the footgun while a mandatory-anchor API closes it. Sharpens
+RQ4: the format enables the failure mode, the API decides whether it happens.
+
 ### Next actions
-1. Triangulate SD-JWT leniency with a 3rd implementation (Authlete Java).
+1. Triangulate SD-JWT leniency with a 3rd implementation (@meeco/sd-jwt — independent of
+   `@sd-jwt/*`; note `@hopae/sd-jwt` shares @sd-jwt's lineage so it does NOT count).
 2. Add a 2nd **mdoc** implementation (e.g. `animo/mdoc` TS) — are #4/#5 library-specific
    or ecosystem-wide? This is the highest-value next step for the mdoc half.
 3. Remaining operators: SD-8/12/15/16/17; MD-5/6/7/9/10/11 (esp. MD-6/MD-7 device auth +
    SessionTranscript replay, and MD-9 CBOR canonicality).
 4. Docker + pinned reproducible artifact.
+
+## 2026-09-16 (cont.) — Finding #2 TRIANGULATED; auth0/mdl comparison inconclusive
+
+**FINDING #2 CONFIRMED BY A THIRD, INDEPENDENT IMPLEMENTATION.** Added `@meeco/sd-jwt`
+1.2.4 (separate codebase from the `@sd-jwt/*` lineage; `@hopae/sd-jwt` was rejected as a
+candidate because it shares @sd-jwt's ancestry). On the KB-absent corpus it scores
+**5/5 MUST-REJECT** and accepts the valid baseline:
+
+| case (KB-absent) | sd-jwt-python | @sd-jwt/core | @meeco/sd-jwt |
+|---|---|---|---|
+| valid-baseline | accept ✓ | accept ✓ | accept ✓ |
+| forge-disclosure-value | **accept** | reject ✓ | **reject** ✓ |
+| unmatched-disclosure | **accept** | reject ✓ | **reject** ✓ |
+| duplicate-disclosure | reject ✓ | reject ✓ | reject ✓ |
+| issuer-alg-none | reject ✓ | reject ✓ | reject ✓ |
+| tampered-issuer-signature | reject ✓ | reject ✓ | reject ✓ |
+
+meeco's rejection reason — *"One or more Disclosures were not referenced by digest"* —
+matches @sd-jwt/core's *"Unreferenced disclosure(s) detected"*, i.e. both independently
+implement RFC 9901 §7.3. **sd-jwt-python is therefore a lone outlier (1 of 3).** That is
+strong enough for coordinated disclosure. Wiring validated by a diagnostic: meeco's
+`verifier` callback receives the full 3-segment JWT, so the rejections are genuine, not
+an artifact of a mis-wired signature check.
+
+*Side observation (capability gap, not a failed check):* `verifySDJWT` takes no
+expected-`aud`/`nonce` parameters and delegates KB entirely to an optional callback, so
+@meeco/sd-jwt performs no audience/nonce/freshness matching itself. Reported as a
+capability gap — the caller must do it.
+
+**auth0/mdl comparison: INCONCLUSIVE — explicitly NOT a finding.** The first probe
+rejected *all three* mdoc blobs, but the reasons expose a fixture defect, not library
+behaviour: legit → *"One of intermediate certificates is not a CA certificate"*,
+attacker/expired → *"No valid certificate paths found"*. pymdoccbor's demo `cert_info`
+produces a self-signed leaf that is not CA-capable, so @auth0/mdl's mandatory chain
+validation fails universally — **including on the legitimate baseline**. Discipline
+applied (same as the hand-crafted KB): *until the valid baseline is accepted, no
+conclusion may be drawn about MD-2/MD-3 in that library.* Prerequisite now in progress:
+issue mdocs under a proper IACA root CA → DS certificate chain (correct
+basicConstraints/keyUsage) via `MdocCborIssuer.new(x509_chain=...)`, then re-run.
+
+## 2026-09-16 (cont.) — mdoc comparison RESOLVED: #4 and #5 are library-specific
+
+Built proper IACA root CA → DS chains (correct `basicConstraints`/`keyUsage`, DS key
+derived from the COSE signing key) and re-issued three blobs: **legit** (legit chain),
+**attacker** (separate attacker root, forged claims), **expired** (legit chain, MSO
+`validUntil` 2021).
+
+**Lifecycle mismatch discovered — and mitigated (threat to validity, must appear in the
+paper).** The two mdoc libraries verify *different artifacts*: `pymdoccbor.verify()`
+validates an **issuer-signed document** (issuance artifact), while
+`@auth0/mdl.Verifier.verify()` validates a full **DeviceResponse** (presentation
+artifact) and therefore demands DeviceAuth + SessionTranscript — it failed with *"The
+document is not signed by the device."* A naive head-to-head on the same blob is **not
+apples-to-apples**. Mitigation: use auth0's `onCheck` callback to collect per-check
+assessments and compare **only the `ISSUER_AUTH` and `DATA_INTEGRITY` categories**,
+treating `DEVICE_AUTH` as out of scope for an issuance-artifact corpus. Device-auth /
+SessionTranscript replay (MD-6/MD-7) needs a proper DeviceResponse corpus — future work.
+
+**Gate satisfied first** (the rule I imposed after the earlier inconclusive run):
+`legit` → **9 checks passed, 0 failed** across ISSUER_AUTH+DATA_INTEGRITY.
+
+| blob | pymdoccbor 1.4.0 (default) | @auth0/mdl 3.0.1 (anchored) |
+|---|---|---|
+| legit | accept ✓ | all issuer-auth/data-integrity checks pass ✓ |
+| attacker (untrusted issuer, forged claims) | **accept — CLAIM-FORGERY** | **FAILED** `ISSUER_AUTH/ISSUER_CERTIFICATE_VALIDITY` ("No valid certificate paths found") |
+| expired (MSO validUntil 2021) | **accept** | **FAILED** `ISSUER_AUTH/MSO_VALIDITY_AT_VERIFICATION_TIME` |
+
+**Conclusion: Findings #4 and #5 are library-specific divergences, not properties of the
+mdoc format.** @auth0/mdl enforces both rules that pyMDOC-CBOR does not. This sharpens
+RQ4 considerably: the COSE/in-band-trust design *admits* the trust-anchor footgun, but a
+mandatory-anchor API (auth0 requires `issuersRootCertificates` in the constructor and
+makes chain validation opt-**out**) closes it, while an optional-anchor API
+(pymdoccbor's `trusted_root_certs=None` default) leaves it open. **The format enables the
+failure mode; the API design decides whether it occurs.** That is a much stronger claim
+than "library X is worse than library Y", and it generalises to a design recommendation.
+
+*Self-correction logged:* the `@meeco/sd-jwt` adapter was imported into `run_demo.py` but
+never appended to the `adapters` list, so it silently did not run in one iteration —
+caught by noticing it was absent from the strictness table. Fixed.
+
+### Next actions
+1. Make the auth0/mdl comparison **permanent**: a category-filtered mdoc adapter in the
+   harness (not just a probe), so the mdoc divergences are reproducible via `run_demo`.
+2. Build a real **DeviceResponse** corpus to reach MD-6/MD-7 (device auth, SessionTranscript replay).
+3. Coordinated disclosure prep: minimal PoCs for Finding #2 (sd-jwt-python) and #4/#5 (pymdoccbor).
+4. Remaining operators; Docker + pinned artifact.
+
+## 2026-09-16 (cont.) — meeco admissible; Finding #6; oracle self-correction
+
+**Harness bug found and fixed (gate discipline paying off).** With `opts.kb` passed
+unconditionally, `@meeco/sd-jwt` rejected the *valid* KB-absent baseline with "No holder
+public key in SD-JWT". By my own rule — *no conclusions from an adapter whose valid
+baseline fails* — all meeco KB-absent numbers were inadmissible. Fixed by supplying the
+KB verifier only when the case expects holder binding. Both valid baselines now pass, so
+meeco's results are admissible.
+
+**ORACLE SELF-CORRECTION (severity was overstated — important for credibility).** The
+`sd_alg_unknown` case was flagged **CLAIM-FORGERY** because I had written
+`security_assert={"forbidden_values": {"given_name": "Alice"}}`. But "Alice" is the
+*legitimate issuer's own claim*, not attacker-injected content — the assertion was simply
+wrong. The actual defect is a verifier silently falling back to SHA-256 under an
+unregistered `_sd_alg`: a spec deviation, i.e. **LENIENT-ACCEPT**. Assertion removed;
+the case now classifies correctly. **Only one CLAIM-FORGERY remains in the whole study**
+(mdoc untrusted-issuer), which is the one that genuinely admits attacker content.
+Lesson recorded for the paper's methodology: a content oracle is only as good as its
+assertions — assert on *attacker-controlled* values, never on legitimate ones.
+
+**FINDING #6 (@meeco/sd-jwt key-binding omissions).** Evidenced from source, not inferred
+from a failed grep: `KB_JWT_TYPE_HEADER = 'kb+jwt'` is defined and exported but appears
+**only in `constants.js`** — it is never referenced in the verification path.
+`verifier.js` only invokes `opts.kb.verifier(keyBindingJWT, holderPublicKey)`. Hence:
+- KB `typ` is **never enforced** (`kb-wrong-typ` accepted; both other libs reject) — a
+  genuine omission of SD-14;
+- `aud`/`nonce` are **not offered at all** (`verifySDJWT` has no such parameters) — a
+  *capability gap*, so `kb-wrong-aud`/`kb-wrong-nonce` acceptance is "no mechanism
+  exists", not "check performed incorrectly".
+
+**Final SD-JWT/mdoc numbers this session (27 cases × 4 adapters):**
+
+| adapter | strictness | notes |
+|---|---|---|
+| `@sd-jwt/core` 0.20.1 | **17/18 (94%)** | only miss: KB `iat` freshness (opt-in) |
+| `sd-jwt-python` 0.10.4 | 15/18 (83%) | lone outlier on unreferenced disclosures |
+| `@meeco/sd-jwt` 1.2.4 | 13/18 (72%) | ⚠ mixes real omissions with capability gaps |
+| `pymdoccbor` 1.4.0 | 4/6 (67%) | trust anchor + MSO validity off/absent |
+
+⚠ **Scoring caveat (must be fixed before publication):** validation-strictness currently
+conflates "the library checked and got it wrong" with "the library offers no mechanism".
+meeco's 72% is therefore not directly comparable to the others. Next iteration: annotate
+each (case, adapter) outcome as `enforced` / `no-mechanism` and report them separately.
+
+### Next actions
+1. Add `enforced` vs `no-mechanism` annotation so strictness is comparable across APIs.
+2. Make the auth0/mdl comparison permanent (category-filtered mdoc adapter in-harness).
+3. DeviceResponse corpus for MD-6/MD-7; remaining SD/MD operators.
+4. Coordinated-disclosure PoCs: #2 (sd-jwt-python), #4/#5 (pymdoccbor), #6 (meeco).
+5. Docker + pinned reproducible artifact.

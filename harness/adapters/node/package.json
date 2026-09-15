@@ -5,6 +5,9 @@
   "type": "module",
   "description": "Subprocess adapter: verify SD-JWT presentations with @sd-jwt/core",
   "dependencies": {
+    "@animo-id/mdoc": "^0.5.2",
+    "@auth0/mdl": "^3.0.1",
+    "@meeco/sd-jwt": "^1.2.4",
     "@sd-jwt/core": "^0.20.1",
     "jose": "^6.2.12"
   }

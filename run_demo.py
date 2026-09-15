@@ -16,6 +16,7 @@ from harness.corpus.mdoc_baseline import make_mdoc_baseline
 from harness.corpus.mdoc_mutations import build_mdoc_corpus
 from harness.adapters.sdjwt_python_adapter import SDJWTPythonAdapter
 from harness.adapters.sdjwt_node_adapter import SDJWTNodeAdapter
+from harness.adapters.sdjwt_meeco_adapter import SDJWTMeecoAdapter
 from harness.adapters.mdoc_pymdoccbor_adapter import MdocPyMdocCborAdapter
 from harness.runner import run
 from harness.analysis import render_report
@@ -30,7 +31,8 @@ def main() -> None:
     cases += build_mdoc_corpus(make_mdoc_baseline())
 
     # The runner dispatches each case only to adapters matching its format.
-    adapters = [SDJWTPythonAdapter(), SDJWTNodeAdapter(), MdocPyMdocCborAdapter()]
+    adapters = [SDJWTPythonAdapter(), SDJWTNodeAdapter(), SDJWTMeecoAdapter(),
+                MdocPyMdocCborAdapter()]
 
     results = run(cases, adapters)
 

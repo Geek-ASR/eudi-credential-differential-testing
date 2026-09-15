@@ -174,7 +174,12 @@ def gen_sd_alg_unknown() -> TestCase:
         spec_ref="RFC 9901 §4.1.1 (`_sd_alg` MUST be a registered hash name)",
         rationale="Unregistered `_sd_alg`; a verifier that silently defaults to "
                   "SHA-256 rather than rejecting is not spec-compliant.",
-        security_assert={"forbidden_values": {"given_name": "Alice"}},
+        # Deliberately NO security_assert. The disclosed value here ("Alice") is the
+        # legitimate issuer's own claim, not attacker-injected content, so asserting on
+        # it would mislabel a spec deviation as CLAIM-FORGERY and overstate severity.
+        # The defect is the silent fallback to SHA-256 => correctly LENIENT-ACCEPT.
+        # A true forgery variant (attacker-chosen weak hash + colliding disclosure) is
+        # future work; see Table 1 SD-4 `sd_alg_weak`.
     )
 
 

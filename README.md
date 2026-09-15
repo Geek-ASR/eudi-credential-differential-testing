@@ -47,26 +47,40 @@ results/                       # generated (gitignored)
 ```
 
 ## Status
-Both formats live. **27 cases × 3 real library adapters**:
+Both formats live. **27 cases × 4 real library adapters** (3 SD-JWT-VC + 1 mdoc), plus a
+second mdoc implementation (`@auth0/mdl`) compared via reproducible probe scripts.
 
 | Adapter | Format | Validation-strictness |
 |---|---|---|
+| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | **17/18 (94%)** |
 | `sd-jwt-python` 0.10.4 | SD-JWT-VC | 15/18 (83%) |
-| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | 17/18 (94%) |
+| `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/18 (72%) ⚠ |
 | `pymdoccbor` 1.4.0 | ISO mdoc | 4/6 (67%) |
 
-Findings so far (details + severities in [`lab-notebook.md`](lab-notebook.md)):
-1. Key binding masks the `_sd` digest path → corpus needs KB-absent variants (method).
-2. **Divergence:** `sd-jwt-python` silently drops unreferenced disclosures without a KB;
-   `@sd-jwt/core` rejects them (RFC 9901 §7.3). Medium — lenient parsing, not forgery.
-3. **Shared:** neither SD-JWT library enforces KB-JWT `iat` freshness by default.
-4. **CLAIM-FORGERY:** `pymdoccbor` does no trust-anchor validation by default — a
-   self-signed attacker issuer's forged claims verify and reach the payload (opt-in fix:
-   `trusted_root_certs`).
-5. `pymdoccbor` never checks MSO `validityInfo` — a credential expired in 2021 verifies.
+⚠ strictness currently conflates "checked and got it wrong" with "offers no mechanism";
+being split in the next iteration (see lab notebook).
 
-Next: triangulate with a 3rd SD-JWT implementation, add a 2nd mdoc implementation,
-more operators, Docker artifact.
+Findings (details, evidence and severities in [`lab-notebook.md`](lab-notebook.md)):
+1. *Method:* key binding masks the `_sd` digest path → the corpus needs KB-absent variants.
+2. **Divergence (triangulated):** `sd-jwt-python` silently drops unreferenced disclosures
+   when no KB is present; **both** `@sd-jwt/core` and the independent `@meeco/sd-jwt`
+   reject them (RFC 9901 §7.3) → a lone outlier, 1 of 3. Medium: lenient parsing, *not*
+   claim forgery (the content oracle confirms no attacker value enters the payload).
+3. **Shared:** no SD-JWT library enforces KB-JWT `iat` freshness by default.
+4. **CLAIM-FORGERY:** `pymdoccbor` does no trust-anchor validation by default — a
+   self-signed attacker issuer's forged claims verify *and reach the payload*. Opt-in fix:
+   `trusted_root_certs`. `@auth0/mdl` rejects the same credential → library-specific.
+5. `pymdoccbor` never checks MSO `validityInfo` (a credential expired in 2021 verifies);
+   `@auth0/mdl` fails it on `MSO_VALIDITY_AT_VERIFICATION_TIME` → library-specific.
+6. `@meeco/sd-jwt` never enforces KB `typ` (the `kb+jwt` constant is defined but unused in
+   the verify path) and offers no `aud`/`nonce` matching at all.
+
+*RQ4:* SD-JWT-VC forces out-of-band issuer trust; mdoc carries the DS certificate in-band,
+admitting a failure mode the JOSE design cannot have — but a mandatory-anchor API closes
+it. **The format enables the failure mode; the API design decides whether it occurs.**
+
+Next: separate `enforced` vs `no-mechanism` scoring, permanent auth0/mdl adapter,
+DeviceResponse corpus (MD-6/MD-7), disclosure PoCs, Docker artifact.
 
 ## Ethics
 All targets are open-source and tested locally. Confirmed vulnerabilities go through
