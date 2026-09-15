@@ -49,6 +49,8 @@ async function main() {
   const options = {};
   if (req.nonce) options.keyBindingNonce = req.nonce;
   if (req.aud) options.expectedKeyBindingAudience = req.aud;
+  if (req.keyBindingMaxAgeSeconds) options.keyBindingMaxAgeSeconds = req.keyBindingMaxAgeSeconds;
+  if (req.requiredClaimKeys) options.requiredClaimKeys = req.requiredClaimKeys;
 
   try {
     const res = await sdjwt.verify(req.presentation, options);

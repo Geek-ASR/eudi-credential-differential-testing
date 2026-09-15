@@ -12,8 +12,8 @@ Legend: ✅ implemented · 🔜 planned · fmt = SD (SD-JWT-VC) / MD (mdoc)
 |----|----------------------|----------|----------------------|-------|
 | SD-1 | Verify issuer JWS signature | RFC 9901 §7.1 | `tamper_issuer_signature` | ✅ |
 | SD-2 | Reject `alg: none` / unsecured JWS | RFC 9901 §7.1, RFC 8725 | `alg_none` | ✅ |
-| SD-3 | Reject alg confusion (RS↔HS), alg not in allow-list | RFC 8725 | `alg_confusion_rs_hs` | 🔜 |
-| SD-4 | `_sd_alg` is a registered, strong hash (not none/weak) | RFC 9901 §4.1.1 | `sd_alg_none`, `sd_alg_weak` (issuer-side) | 🔜 |
+| SD-3 | Reject alg confusion (RS↔HS), alg not in allow-list | RFC 8725 | `alg_confusion_rs_hs` | ✅ |
+| SD-4 | `_sd_alg` is a registered, strong hash (not none/weak) | RFC 9901 §4.1.1 | `sd_alg_none`, `sd_alg_weak` (issuer-side) | ✅ |
 | SD-5 | Recompute each disclosure digest; MUST match `_sd` | RFC 9901 §7.3 | `forge_disclosure_value` | ✅ |
 | SD-6 | Every presented disclosure MUST match some digest | RFC 9901 §7.3 | `unmatched_disclosure` | ✅ |
 | SD-7 | A digest MUST match **at most one** disclosure | RFC 9901 §7.3 | `duplicate_disclosure` | ✅ |
@@ -22,8 +22,8 @@ Legend: ✅ implemented · 🔜 planned · fmt = SD (SD-JWT-VC) / MD (mdoc)
 | SD-10 | KB-JWT `nonce` MUST match verifier's | RFC 9901 §8 | `wrong_nonce` | ✅ |
 | SD-11 | KB-JWT `aud` MUST match verifier | RFC 9901 §8 | `wrong_aud` | ✅ |
 | SD-12 | KB-JWT `sd_hash` MUST cover presented SD-JWT | RFC 9901 §8 | `tamper_after_kb` | 🔜 |
-| SD-13 | KB-JWT signed by key in `cnf`; no key substitution | RFC 9901 §8 | `kb_wrong_key`, `cnf_swap` | 🔜 |
-| SD-14 | KB-JWT `typ: kb+jwt`; `iat` within window | RFC 9901 §8 | `kb_wrong_typ`, `kb_stale_iat` | 🔜 |
+| SD-13 | KB-JWT signed by key in `cnf`; no key substitution | RFC 9901 §8 | `kb_wrong_key`, `cnf_swap` | ✅ |
+| SD-14 | KB-JWT `typ: kb+jwt`; `iat` within window | RFC 9901 §8 | `kb_wrong_typ`, `kb_stale_iat` | ✅ |
 | SD-15 | Canonical base64url (reject padding/whitespace) | RFC 7515 | `b64_padding`, `b64_whitespace` | 🔜 |
 | SD-16 | JSON duplicate-key handling in disclosures | RFC 8259 | `disclosure_dupe_key` | 🔜 |
 | SD-17 | `exp`/`nbf` validity enforced | RFC 9901 §7 | `expired`, `not_yet_valid` | 🔜 |

@@ -105,6 +105,46 @@ sd-jwt-python maintainers once corroborated with a third implementation and a mi
 
 ### Next actions
 1. Add a 3rd implementation (Java/Authlete or Rust) to triangulate the divergence.
-2. Implement more operators (SD-3 alg confusion, SD-4 `_sd_alg` downgrade, SD-12 sd_hash
-   tamper, SD-13 cnf/key swap, SD-15/16 encoding) — expand the corpus breadth.
+2. Implement more operators — expand the corpus breadth. (partially done below)
 3. Docker for pinned reproducible artifact; then the mdoc track.
+
+## 2026-09-15 (cont.) — Advanced operators: corpus 15 → 20; Finding #3
+
+Added `sdjwt_advanced.py` with 5 operators needing custom issuance/re-signing
+(hand-built KB-JWTs + issuer re-sign helpers, all validated: a correctly-crafted KB is
+accepted by both libs). New coverage: SD-3 (alg confusion HS256), SD-4 (unregistered
+`_sd_alg`), SD-13 (cnf/rogue-key), SD-14 (`kb_wrong_typ`, `kb_stale_iat`).
+
+Results (20 cases, 2 adapters): strictness **python 15/18 (83%)**, **sd-jwt-js 17/18
+(94%)**; cross-impl disagreements still **2/20** (the Finding #2 pair).
+
+Clean NEGATIVES (both reject, correct reasons — good coverage, shows both robust):
+- SD-13 cnf-key-mismatch → both reject (KB sig not from cnf key).
+- SD-14 kb-wrong-typ → both reject.
+- SD-3 alg-confusion-HS256 → both reject (neither misuses the public key as HMAC secret).
+- SD-4 sd-alg-unregistered → both reject; Python "Invalid hash algorithm", Node
+  "Invalid _sd_alg: sha-256-totally-made-up". Both explicitly validate `_sd_alg`.
+
+**FINDING #3 (shared insecure default + capability gap; LOW–MEDIUM):** By **default**
+neither library enforces KB-JWT `iat` freshness — a **one-year-old** KB is accepted
+(`kb-stale-iat` → LENIENT-ACCEPT on both). Fairness-verified precisely:
+- `@sd-jwt/core`: accepts by default, but **rejects when `keyBindingMaxAgeSeconds` is
+  set** ("Key Binding JWT is too old") → enforcement is **opt-in**.
+- `sd-jwt-python`: `SDJWTVerifier` exposes **no freshness parameter** → **cannot** enforce
+  KB `iat` freshness at all → a capability gap that widens the replay window.
+Spec note: RFC 9901 §8 treats KB `iat` checking as required-with-an-acceptable-window;
+we label REJECT and discuss the SHOULD/MUST nuance in the writeup. (I first mis-tested
+this because verify.js didn't forward the max-age option; fixed verify.js to pass
+`keyBindingMaxAgeSeconds`/`requiredClaimKeys`, then re-verified.)
+
+**Two complementary result types now in hand:** (a) a DIVERGENCE (Finding #2:
+python-lenient vs js-strict on unmatched disclosures, no KB), and (b) a SHARED weakness
+(Finding #3: KB freshness off by default in both). Plus broad negatives showing where
+both libraries are solid. This mix is exactly what a rigorous RQ1–RQ3 story needs.
+
+### Next actions (updated)
+1. Triangulate with a 3rd implementation (Authlete Java) — is python's leniency unique?
+2. Start the **mdoc / CBOR-COSE** track (pyMDOC-CBOR adapter + MD-* operators) — needed
+   for the paper's both-formats thesis and the JOSE-vs-COSE comparison (RQ4).
+3. Remaining SD operators: SD-8 decoy, SD-12 sd_hash-tamper, SD-15/16 encoding, SD-17 exp/nbf.
+4. Docker + pinned reproducible artifact (`make reproduce`).
