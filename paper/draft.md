@@ -407,8 +407,8 @@ verifier that owns its full validation chain. Results are pinned to the versions
 **Differential testing of security-critical parsers.** Frankencerts [Frankencerts]
 establishes the method we inherit: synthesise structurally valid but semantically hostile
 inputs, present them to independent implementations, and treat disagreement as a bug
-oracle. NEZHA [NEZHA] generalises it beyond any single domain, and transcert [transcert]
-directs mutation by code coverage, reporting 71 unique X.509 validation differences. HTTP
+oracle. NEZHA [NEZHA] generalises it beyond any single domain, and Nie et al. [transcert]
+direct mutation by code coverage, reporting 71 unique X.509 validation differences. HTTP
 Garden [HTTPGarden] applies differential fuzzing to HTTP/1.1 request streams, and
 Cryptofuzz [Cryptofuzz] — a tool rather than a study — compares primitive implementations
 operation by operation.

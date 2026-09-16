@@ -86,9 +86,14 @@ hostile inputs, present to independent implementations, treat disagreement as a 
 Domain-Independent Differential Testing.* IEEE Symposium on Security and Privacy (S&P),
 2017, pp. 615–632.
 
-**[transcert]** *Coverage-directed Differential Testing of X.509 Certificate Validation in
-SSL/TLS Implementations.* ACM Transactions on Software Engineering and Methodology (TOSEM),
-2022. DOI 10.1145/3510416.
+**[transcert]** P. Nie, C. Wan, J. Zhu, Z. Lin, Y. Chen, Z. Su. *Coverage-directed
+Differential Testing of X.509 Certificate Validation in SSL/TLS Implementations.* ACM
+Transactions on Software Engineering and Methodology (TOSEM), vol. 32, no. 1, pp. 1–32,
+2023. DOI 10.1145/3510416.
+→ Year note: Crossref records the issue as **2023**; Semantic Scholar records **2022**,
+the online-first date. Cite 2023 (issue placement) unless the target venue prefers
+online-first dating. Author list corroborated by two independent authoritative records
+(Crossref and the Semantic Scholar API) after the ACM DL page returned HTTP 403.
 → **A journal paper, not S&P-lineage.** Coverage-directed mutation seeded from real
 Internet certificates. Reports 71 unique validation differences — by its own comparison,
 12× frankencert, 1.4× NEZHA, 7× RFCcert.
@@ -123,16 +128,19 @@ why our MD-9/MD-11 entries are marked *n/a*: encoding attacks collapse into dige
 for these formats.
 
 **[HauckWIM]** F. Hauck. *Formal Security Analysis of OpenID for Verifiable Credentials.*
-Master's thesis, University of Stuttgart, Institute of Information Security (supervisors
-D. Fett, P. Hosseyni; examiner R. Küsters), co-supervised with Verimi GmbH. Uses the Web
-Infrastructure Model (WIM). Received by the OpenID Foundation.
-→ **Preliminary and not peer-reviewed** by the OIDF's own description; based on the **May
-2023** versions of OID4VP and OID4VCI. No new vulnerabilities identified.
+**Master's thesis, University of Stuttgart**, Institute of Information Security, completed
+**2023** (released by the OpenID Foundation 2024-01-18). Supervisors D. Fett and
+P. Hosseyni; examiner R. Küsters; supported by Verimi GmbH through the IDunion project.
+Uses the Web Infrastructure Model (WIM).
+→ **Preliminary and explicitly not peer-reviewed**, by the OIDF's own description; based on
+the **May 2023** versions of OID4VP and OID4VCI. No new vulnerabilities identified.
 
 **[Zischg]** M. Zischg. *Formal Analysis of the OpenID for Verifiable Credential Issuance
-Protocol.* Student thesis, ETH Zurich, Information Security Group. Uses the **Tamarin**
-prover to prove two core security properties.
-→ A **different formalism** from [HauckWIM]; the two should not be conflated.
+Protocol.* **Semester project, ETH Zurich**, Information Security Group, **2025**. Uses the
+**Tamarin** prover to prove two core security properties of OID4VCI.
+→ A **semester project, not a thesis or peer-reviewed paper** — state the document type
+when citing. Uses a **different formalism** from [HauckWIM]; the two should not be
+conflated into a single "Stuttgart/ETH" line of work.
 
 ## Implementation-level testing of token formats
 
@@ -144,8 +152,10 @@ MCTS/UCT-Rand; 43 implementations across 10 languages; 31 previously unknown
 vulnerabilities, 20 assigned CVEs. Covers **neither SD-JWT-VC nor ISO 18013-5**. See §10
 for the target/method/purpose differentiation.
 
-**[Chai]** *Chai: Agentic Discovery of Cryptographic Misuse Vulnerabilities.*
-arXiv:2606.26933.
+**[Chai]** C. Villa, S. Kim, A. Chu, A. Shakevsky, R. A. Popa. *Chai: Agentic Discovery of
+Cryptographic Misuse Vulnerabilities.* arXiv:2606.26933, submitted **2026-06-25**.
+→ **Preprint only — no peer-reviewed venue listed**, and three months old at the time of
+writing. Weight it accordingly: it is concurrent work rather than established prior art.
 → **An LLM-agent system, not conventional differential testing.** Its differential stage
 harnesses X.509, JWT and SAML libraries seeded with high-severity CVEs, then propagates
 library-level flaws across a dependency graph. Reports 100+ vulnerabilities including
@@ -171,12 +181,23 @@ study it is dated explicitly.
 
 ---
 
-## Still to confirm before submission
+## Residual caveats
 
-- **[transcert]** author list not captured; TOSEM record gives it. Fill before submission.
-- **[Chai]** author list and venue status (arXiv only, or accepted somewhere) not captured.
-- **[HauckWIM]**, **[Zischg]** — thesis years not captured; both are theses, so a reviewer
-  will expect institution and year.
-- **[ISO18013-5]** — clause numbering is quoted second-hand by necessity (paywalled). The
-  three corroborating sources are named in §7.5; keep that provenance visible rather than
-  citing the standard as if consulted directly.
+All bibliographic gaps identified during the citation pass are now closed. Two caveats
+remain, and neither is closeable by further lookup:
+
+- **[ISO18013-5] is quoted second-hand, by necessity.** The standard is paywalled, so §9.3's
+  numbered procedure is reproduced here from three independent public sources that quote it
+  (pyMDOC-CBOR's `docs/DIAGN-VALIDATE.md`, walt.id's verifier documentation, and UIDAI's
+  Aadhaar mdoc specification), corroborated by `@owf/mdoc`'s own source citing "18013-5
+  9.3.1 step 4" at the equivalent check. **Keep that provenance visible in §7.5** rather
+  than citing the standard as if consulted directly — a reviewer with access will check,
+  and the honest framing is stronger than the alternative. Purchasing the standard would
+  close this, at a cost the project's ₹0 constraint excludes.
+- **[transcert] year ambiguity** — Crossref 2023 (issue), Semantic Scholar 2022
+  (online-first). Noted in the entry; pick per the target venue's convention.
+
+**Pre-submission check:** re-verify the [SD-JWT-VC] draft revision and every package version
+in the table below immediately before submission. Both moved during this study —
+`draft-ietf-oauth-sd-jwt-vc` is at revision 19 and still in IESG processing, and `@owf/mdoc`
+published 0.8.0 mid-study, changing two results.
