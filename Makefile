@@ -10,7 +10,7 @@ PY   := $(VENV)/bin/python
 PIP  := $(VENV)/bin/pip
 NODE_DIR := harness/adapters/node
 
-.PHONY: setup reproduce poc clean
+.PHONY: setup reproduce poc verify-stability clean
 
 setup:
 	python3 -m venv $(VENV)
@@ -27,6 +27,10 @@ poc:
 	@echo
 	@echo "== D-3: sd-jwt-python silently drops unreferenced disclosures =="
 	-$(PY) disclosure/poc_sdjwt_python_unmatched_disclosure.py
+
+verify-stability:
+	@echo "Running the suite twice and comparing decisions..."
+	$(PY) tools/check_stability.py
 
 clean:
 	rm -f results/*.json

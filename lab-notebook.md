@@ -736,3 +736,30 @@ D-10 @auth0/mdl, both duplicate-digestID.
 libraries"; the defects actually spanned **three** libraries at that point
 (pyMDOC-CBOR, sd-jwt-python, @meeco). With @auth0/mdl now included it is genuinely four.
 Fixed rather than left to read correctly by accident.
+
+## 2026-09-16 (cont.) — auditing my own reproducibility claim
+
+Checked whether the artifact does what `research-design.md` §9 promised. It did not.
+
+Measured over two independent runs:
+- **Decisions: 0 differing of 91** (case, adapter) pairs → every conclusion is stable.
+- **Bytes: 0/36** presentations identical → nothing is byte-reproducible.
+
+The design doc claimed a *"deterministic corpus (seeded)"* and a `manifest.lock`. Neither
+exists: every run mints fresh EC keys, salts and certificates, and pinning is actually done
+by `requirements.txt` + `package-lock.json`. Two ways to resolve it:
+1. *Force byte-determinism* — would require overriding the RNG inside jwcrypto,
+   sd-jwt-python and `cryptography`. Fragile, invasive, and a standing maintenance
+   liability for a property nothing in the paper actually needs.
+2. *Claim what is true and make it checkable* — chosen.
+
+So §9 and the draft's artifact section now state plainly that the corpus is **not**
+byte-reproducible while **all conclusions are**, and `make verify-stability` runs the suite
+twice and diffs the decision mapping so a reviewer can verify the claim instead of
+trusting it. `tools/check_stability.py` exits non-zero if any decision moves.
+
+This is the third self-audit that changed a claim (after the mislabelled CLAIM-FORGERY and
+the abstract's library count). Worth stating in the methodology: the value of a
+differential harness is only as good as the honesty of what it asserts about itself. An
+overclaimed reproducibility statement is exactly the kind of thing an artifact-evaluation
+committee checks first.

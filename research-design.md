@@ -149,10 +149,24 @@ Target ≥5 SD-JWT-VC verifiers and ≥4 mdoc verifiers for statistically meanin
 ---
 
 ## 9. Reproducibility plan (a differentiator for reviewers)
-- Everything behind `docker compose`; a single `make reproduce` regenerates every table/figure from raw results.
-- `manifest.lock` pins all library versions/commits + image digests.
-- Public repo + archived Zenodo snapshot; aim for an **Artifacts Available/Evaluated** badge.
-- Deterministic corpus (seeded); raw per-case results shipped as data.
+*Updated to match what the implementation actually does — the original plan overclaimed.*
+- `make reproduce` regenerates every result from scratch; `make poc` runs the disclosure
+  proofs-of-concept; `make setup` builds the environment.
+- **Versions are pinned by `requirements.txt` (Python) and `package-lock.json` (Node).**
+  The originally planned `manifest.lock` was never created and is not needed — those two
+  files already serve that purpose.
+- **The corpus is NOT byte-reproducible, and we do not claim it is.** Every run mints
+  fresh EC keys, salts and certificates, so all 36 presentations differ between runs
+  (measured: 0/36 byte-identical). Forcing byte-determinism would mean overriding the RNG
+  inside jwcrypto, sd-jwt-python and `cryptography`, which is fragile and would itself
+  become a maintenance liability.
+- **What is reproducible is every conclusion.** `make verify-stability` runs the suite
+  twice and compares the (case, adapter) → decision mapping; measured **0 differing of 91
+  pairs**. Reviewers can confirm this themselves rather than take it on trust.
+- Raw per-case results are shipped as data (`results/cases.json`, `results/results.json`).
+- **Not yet done:** Dockerfile (no Docker host available during development; an untested
+  container file would contradict the verify-before-claiming rule used throughout) and the
+  archived Zenodo snapshot.
 
 ## 10. Ethics & responsible disclosure
 - All targets are open-source; we test our own deployments locally — no third-party systems touched.

@@ -180,8 +180,18 @@ Cryptofuzz; EverCBOR (CCS'25, CBOR/COSE parsing); OpenID4VP/OID4VCI formal analy
 not SD-JWT/mdoc).
 
 ## 11. Artifact availability
-Harness, corpus, oracle and PoCs; `make reproduce` regenerates every table.
-**TODO:** Dockerfile once a Docker host is available; Zenodo DOI.
+Harness, corpus, oracle and PoCs. `make reproduce` regenerates every table; `make poc`
+runs the disclosure proofs-of-concept; `make verify-stability` substantiates the
+reproducibility claim below.
+
+We distinguish two senses of reproducibility. The corpus is **not byte-reproducible**:
+each run mints fresh keys, salts and certificates, so all 36 presentations differ between
+runs (0/36 byte-identical). Every **conclusion** is reproducible: running the suite twice
+yields identical accept/reject decisions on all 91 (case, adapter) pairs. We report the
+weaker byte-level property honestly rather than forcing determinism by overriding the RNG
+of three cryptographic libraries, and provide `make verify-stability` so reviewers can
+check the stronger claim themselves. **TODO:** Dockerfile once a Docker host is available;
+Zenodo DOI.
 
 ---
 ### Outstanding before submission
