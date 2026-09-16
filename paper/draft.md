@@ -14,7 +14,7 @@ of devices, secured by two mandated formats: SD-JWT-VC (JSON/JOSE) and ISO/IEC 1
 mdoc (CBOR/COSE). Their security rests almost entirely on *verifiers* enforcing a long
 list of subtle validation rules. We present the first systematic differential and
 adversarial security evaluation of the open-source libraries implementing these formats.
-We contribute (i) a systematisation of 29 security-relevant validation rules across both
+We contribute (i) a systematisation of 30 security-relevant validation rules across both
 formats, (ii) a reproducible, containerisable differential-testing harness with a labelled
 adversarial corpus of 39 cases spanning issuance artifacts and device-signed
 presentations, (iii) an *enforcement taxonomy* that diagnoses **why** a
@@ -51,9 +51,13 @@ device security, transport security, side channels.
 
 ## 4. Systematisation of validation rules (Table 1)
 
-See `paper/validation-rules.md` — 18 SD-JWT-VC rules and 11 mdoc rules, each with a spec
-citation and mapped mutation operators. Two entries are deliberately marked *n/a*:
-SD-8 (decoy digests) requires a SHA-256 preimage and is infeasible by construction.
+See `paper/validation-rules.md` — 18 SD-JWT-VC rules and 12 mdoc rules, each with a spec
+citation and mapped mutation operators. **Four** entries are deliberately marked *n/a*
+rather than left open as future work: SD-8 (decoy digests) would require a SHA-256
+preimage, while SD-15, MD-9 and MD-11 are encoding attacks neutralised by construction —
+every disclosure byte is covered by its `_sd` digest and every `IssuerSignedItem` by an MSO
+`valueDigest`, so any re-encoding collapses into SD-5/MD-4 rather than forming a distinct
+attack. Their absence is a property of the formats, not a gap in our coverage.
 
 ## 5. Methodology
 
