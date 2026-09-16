@@ -32,20 +32,40 @@ the decisive factor is API design rather than format choice.
 
 ## 1. Introduction
 
-- Stakes: eIDAS 2.0 obliges member states to offer wallets in 2026; SD-JWT-VC and mdoc are
-  named in CIR (EU) 2026/1731. A verifier bug that accepts a forged credential is an
+- Stakes: eIDAS 2.0 [eIDAS] obliges member states to offer wallets in 2026. Commission
+  Implementing Regulation (EU) 2026/1731 [CIR2026-1731] amends the four core EUDI Wallet
+  implementing acts — (EU) 2024/2977, 2024/2979, 2024/2980 and 2024/2982 — and makes IETF
+  SD-JWT VC [RFC9901, SD-JWT-VC] and ISO/IEC 18013-5 mdoc [ISO18013-5] the **two mandatory
+  credential formats**, with technical specifications in a new Annex II. These are not two
+  options among many: they are the formats every European wallet and every relying party
+  must handle. A verifier bug that accepts a forged credential is therefore an
   identity-fraud primitive at population scale.
 - Security lives in the verifier: digest binding, holder binding, algorithm policy,
   freshness, trust anchors, canonical encoding.
-- Conformance ≠ security: the OpenID Foundation's HAIP conformance suite states the
+- Conformance ≠ security: the OpenID Foundation's HAIP conformance suite [HAIP] states the
   credential formats are *"not exhaustively tested"*.
 - Contributions (i)–(iv) above; artifact available.
 
 ## 2. Background
 
-SD-JWT-VC structure (`_sd` digests, disclosures, `_sd_alg`, KB-JWT, `cnf`); mdoc structure
-(MSO, `valueDigests`, COSE_Sign1 `issuerAuth`, x5chain in the *unprotected* header,
-DeviceAuth, SessionTranscript); the EUDI/eIDAS context.
+SD-JWT [RFC9901] layers selective disclosure over a JSON Web Signature [RFC7515] carrying a
+JSON payload [RFC8259]: salted claim values are hashed into `_sd` digests under a declared
+`_sd_alg`, revealed as Disclosures, and optionally bound to a holder key via a KB-JWT and a
+`cnf` claim. SD-JWT-VC [SD-JWT-VC] profiles this for verifiable credentials, adding the
+credential-type claim `vct`. Algorithm-policy pitfalls inherited from the JOSE family — the
+`none` algorithm, RS/HS confusion — are catalogued in the JWT best-current-practice
+[RFC8725].
+
+ISO mdoc [ISO18013-5] takes an entirely different encoding path: CBOR [RFC8949] serialised
+data elements, each digested into a Mobile Security Object whose `valueDigests` map is
+signed as a COSE_Sign1 `issuerAuth` [RFC9052], with the issuer's X.509 chain carried in the
+COSE **unprotected** header. Device binding is asserted separately through `DeviceAuth` over
+a `SessionTranscript`. The two formats therefore share no encoding, no signature envelope
+and no library ecosystem — which is what makes a cross-format comparison informative rather
+than a restatement of one stack's properties.
+
+Both are mandated for the EUDI Wallet [eIDAS, CIR2026-1731] and profiled together by
+[HAIP] and the [ARF].
 
 ## 3. Threat model
 
@@ -348,7 +368,7 @@ expose only the signed copy (D-11). Prefer mandatory parameters over optional on
 single strongest predictor of correct behaviour in our data is whether the API *forces* a
 security decision, as `@auth0/mdl` does by requiring trust anchors in its constructor.
 
-**For profile authors (HAIP, eIDAS ARF).** Two obligations are currently left implicit and
+**For profile authors ([HAIP], eIDAS [ARF]).** Two obligations are currently left implicit and
 are met by no library we tested: credential-type enforcement (`vct` / `docType`) and
 key-binding freshness. Both require a caller-supplied expected value, so no library can
 reasonably default them — which is precisely why a profile, rather than a library, must
@@ -384,24 +404,59 @@ verifier that owns its full validation chain. Results are pinned to the versions
 
 ## 10. Related work
 
-**Differential testing of security-critical parsers.** Frankencerts, NEZHA, transcert and
-ARMOR establish the method for X.509: generate structurally valid but semantically hostile
+**Differential testing of security-critical parsers.** Frankencerts [Frankencerts]
+establishes the method we inherit: synthesise structurally valid but semantically hostile
 inputs, present them to independent implementations, and treat disagreement as a bug
-oracle. HTTP Garden applies the same logic to request parsing and Cryptofuzz to primitive
-implementations. We inherit the differential oracle and extend it in two ways the X.509
-setting does not require: a **content oracle** that inspects what the verifier hands its
-caller rather than only its accept/reject verdict, and an **enforcement taxonomy** that
-distinguishes a missing mechanism from a mechanism left off by default (§5.3). The former
-is what separates claim forgery from lenient parsing in our results — a distinction that a
-verdict-only oracle cannot make, and one that changed the severity of two findings here.
+oracle. NEZHA [NEZHA] generalises it beyond any single domain, and transcert [transcert]
+directs mutation by code coverage, reporting 71 unique X.509 validation differences. HTTP
+Garden [HTTPGarden] applies differential fuzzing to HTTP/1.1 request streams, and
+Cryptofuzz [Cryptofuzz] — a tool rather than a study — compares primitive implementations
+operation by operation.
 
-**Credential and token formats.** EverCBOR (CCS'25) examines CBOR/COSE parsing, adjacent to
-our mdoc track but at the encoding layer; our MD-9/MD-11 entries explain why encoding
-attacks collapse into digest-coverage failures for these formats specifically. `Chai`
-covers X.509, JWT and SAML but not SD-JWT-VC or mdoc.
+We inherit the differential oracle and extend it in two ways the X.509 setting does not
+require. A **content oracle** inspects what the verifier hands its caller rather than only
+its accept/reject verdict; and an **enforcement taxonomy** distinguishes a missing mechanism
+from a mechanism left off by default (§5.3). The first is what separates claim forgery from
+lenient parsing in our results — a distinction a verdict-only oracle cannot draw, and one
+that decided the severity of two findings here. It also matters in the opposite direction:
+it is what let us establish that a library's lenient acceptance does *not* deliver
+attacker-chosen values (D-3), which we report as medium rather than as forgery.
+
+**Verified implementations as an alternative oracle.** ARMOR [ARMOR] takes the complementary
+route for X.509: a machine-checked implementation of RFC 5280 chain validation, against
+which eleven implementations are then differentially tested. Where a verified reference
+exists, disagreement has a ground truth rather than a majority vote. No such artifact exists
+for SD-JWT-VC or mdoc, which is why our oracle is anchored to per-clause specification
+citations (§4) instead — and why we must report AMBIGUOUS cases separately rather than
+resolving them.
+
+**Formal verification of the encoding layer.** Ramananandro et al. [EverCBOR] apply
+separation logic to CBOR, CDDL and COSE, producing verified parsers and serialisers. That
+work is adjacent to our mdoc track but sits one layer below it: it establishes that bytes
+are parsed correctly, whereas we test whether a correctly parsed structure is *validated*.
+The two are complementary, and the boundary is visible in our Table 1 — MD-9 and MD-11 are
+marked *n/a* precisely because encoding attacks collapse into digest-coverage failures for
+these formats, so the encoding layer is not where mdoc verifiers fail.
+
+**Protocol-level formal analysis.** Hauck [HauckWIM] analyses OID4VCI and OID4VP in the Web
+Infrastructure Model, and Zischg [Zischg] proves two core properties of OID4VCI in Tamarin.
+Both are theses rather than peer-reviewed publications; the OpenID Foundation describes the
+former as preliminary and based on the May 2023 protocol versions, and it identified no new
+vulnerabilities. Such analyses prove properties of protocols **on the assumption that
+implementations enforce what the specifications require**. Our results measure that
+assumption directly and find it false in twelve places across five libraries. The
+relationship is complementary, not competitive: a protocol proof is only as strong as the
+verifier behaviour it presumes.
+
+**Agentic vulnerability discovery.** `Chai` [Chai] harnesses X.509, JWT and SAML libraries
+and uses an LLM agent to propagate library-level flaws across a cryptographic dependency
+graph. It overlaps our JOSE surface and reports JWT fail-open and algorithm-confusion
+issues, but does not address selective disclosure or mdoc. Its method is orthogonal to ours:
+it scales breadth across a dependency graph, where we trade breadth for clause-level
+attribution.
 
 **Closest prior work: JWT implementation testing.** *Token Time Bomb: Evaluating JWT
-Implementations for Vulnerability Discovery* (NDSS 2026) is the nearest neighbour and the
+Implementations for Vulnerability Discovery* [TokenTimeBomb] is the nearest neighbour and the
 strongest demonstration that implementation-level testing finds what conformance suites
 miss. Its JWTeemo builds an FBNF grammar of JWT structure and searches it with MCTS/UCT-Rand,
 running ~100,000 cases against 43 implementations across 10 languages, yielding 9,383
