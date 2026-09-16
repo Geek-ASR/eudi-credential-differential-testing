@@ -39,6 +39,9 @@ class SDJWTMeecoAdapter(Adapter):
         "wrong_nonce": "no-mechanism",
         "wrong_aud": "no-mechanism",
         "kb_stale_iat": "no-mechanism",
+        # 'vct' appears in 0 files across the published dist — no credential-type check
+        # is offered, and choosing an acceptable type needs a caller-supplied value.
+        "vct_mismatch": "no-mechanism",
     }
 
     def __init__(self) -> None:

@@ -818,3 +818,42 @@ the SD-8 treatment. MD-10 is ✅ via `strip_x5chain`.
 Side-effect check: flagged outcomes 14 → 17, accounted for exactly by duplicate-digestID
 (×2 libraries) and envelope-docType (×1). No other case moved, so the adapter
 reclassification changed only what it was meant to.
+
+## 2026-09-16 (cont.) — SD-18: measuring a claim I had only reasoned about
+
+In draft §7.5 I had written that "SD-JWT-VC has no comparable duplicated-unsigned surface"
+— asserted from structure, never measured. That is exactly the kind of claim this project
+exists to distrust, so I tested it. Corpus 38 → **39 cases**.
+
+First I checked whether a credential-type check is even offered. It is not, anywhere:
+`@sd-jwt/core`'s `VerifierOptions` has ten fields and none concerns type (`requiredClaimKeys`
+can force `vct` to be *present*, never constrain its *value*); `@meeco/sd-jwt` mentions
+`vct` in **0 files**; `sd-jwt-python` has no `vct` handling. Under the fairness rule this is
+a **capability gap**, not a defect — choosing an acceptable credential type needs a
+caller-supplied value, exactly like `aud`/`nonce`. All three adapters annotate it
+`no-mechanism`.
+
+**Result:** a validly-signed credential asserting `vct: "urn:attacker:fake:1"` is
+**accepted by all three** SD-JWT libraries, which surface `vct` in the returned payload for
+the caller to inspect. Classified NO-MECHANISM ×3.
+
+**What this settles for RQ4.** The two formats fail differently on credential type:
+- **mdoc** duplicates `docType` into an *unsigned* envelope, enabling the D-11
+  contradiction — signed and unsigned copies disagree and one library trusts the wrong one.
+- **SD-JWT-VC** keeps `vct` under the issuer signature, so that contradiction is
+  structurally impossible; the residual risk is different in kind — **no library enforces
+  the type at all**, uniformly delegating it to the relying party.
+So the §7.5 sentence was directionally right but incomplete: the absence of an unsigned
+duplicate is not the absence of a type-confusion risk, it just relocates it from
+"verifier trusts the wrong copy" to "verifier checks nothing". Draft updated to say the
+measured thing rather than the reasoned one.
+
+**Taxonomy behaved correctly, and confirmed a distinction worth keeping.** Adding one
+MUST-REJECT case that every library structurally cannot check moved the **default-config**
+denominators (16/21, 19/21, 13/21) while leaving **mechanism-adjusted** untouched
+(16/19, 19/20, 13/17). That invariance is precisely why two columns exist: a library is not
+penalised in the adjusted figure for lacking an API nobody offers. (My own prediction that
+denominators would be "unchanged" was imprecise — only the adjusted column is invariant.)
+
+Side-effect check: mdoc flagged entries still 5; flagged total 17 → 20, accounted for
+exactly by the three new NO-MECHANISM entries.

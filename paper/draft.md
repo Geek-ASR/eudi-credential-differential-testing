@@ -16,7 +16,7 @@ list of subtle validation rules. We present the first systematic differential an
 adversarial security evaluation of the open-source libraries implementing these formats.
 We contribute (i) a systematisation of 29 security-relevant validation rules across both
 formats, (ii) a reproducible, containerisable differential-testing harness with a labelled
-adversarial corpus of 38 cases spanning issuance artifacts and device-signed
+adversarial corpus of 39 cases spanning issuance artifacts and device-signed
 presentations, (iii) an *enforcement taxonomy* that diagnoses **why** a
 verifier failed to reject rather than merely scoring pass/fail, and (iv) eleven
 evidence-backed defects across four independent libraries, including one complete issuer
@@ -109,17 +109,23 @@ was available. **Stated as a limitation, not omitted.**
 
 ## 7. Results
 
-### 7.1 Strictness (38 cases)
+### 7.1 Strictness (39 cases)
 
 | Adapter | Default config | Mechanism-adjusted |
 |---|---|---|
-| `@sd-jwt/core` 0.20.1 | **19/20 (95%)** | **19/20 (95%)** |
+| `@sd-jwt/core` 0.20.1 | 19/21 (90%) | **19/20 (95%)** |
 | `@auth0/mdl` 3.0.1 | 10/11 (91%) | 10/11 (91%) |
-| `sd-jwt-python` 0.10.4 | 16/20 (80%) | 16/19 (84%) |
-| `@meeco/sd-jwt` 1.2.4 | 13/20 (65%) | 13/17 (76%) |
+| `sd-jwt-python` 0.10.4 | 16/21 (76%) | 16/19 (84%) |
+| `@meeco/sd-jwt` 1.2.4 | 13/21 (62%) | 13/17 (76%) |
 | `pymdoccbor` 1.4.0 | 6/10 (60%) | 6/9 (67%) |
 
-### 7.2 Ten evidence-backed defects
+The two columns diverge most where an API simply cannot express a check. Adding one case
+that no SD-JWT library can perform (credential-type enforcement, §7.5) lowers every
+default-config score while leaving the mechanism-adjusted scores untouched — which is the
+intended behaviour, since a library should not be penalised for lacking an API that no
+implementation in the ecosystem offers.
+
+### 7.2 Eleven evidence-backed defects
 D-1 pymdoccbor untrusted issuer (**CLAIM-FORGERY**) · D-2 pymdoccbor MSO validity ·
 D-3/D-4 sd-jwt-python unreferenced disclosures (forge + inject, no KB) ·
 D-6 sd-jwt-python `exp` (literal `# TODO: Check exp/nbf/iat` at `verifier.py:66`) ·
@@ -169,10 +175,37 @@ issuer signature or a digest. Structurally, the COSE encoding's richer envelope 
 flexibility at the cost of more unsigned territory that every verifier must remember to
 reconcile.
 
+That structural difference does not make SD-JWT-VC safe on credential type; it relocates
+the risk, and we measured this rather than inferring it. `vct` sits inside the signed
+payload, so no signed/unsigned contradiction is possible — but **no SD-JWT library we
+tested offers an expected-`vct` parameter at all** (`@sd-jwt/core`'s `VerifierOptions`
+contains no type field; `@meeco/sd-jwt` never mentions `vct`; `sd-jwt-python` has no
+handling), and all three accept a validly-signed credential asserting an unrelated type,
+surfacing `vct` for the caller to inspect. The failure modes are therefore complementary:
+mdoc risks a verifier **trusting the wrong copy** of a duplicated field, while SD-JWT-VC
+risks a verifier **checking no copy at all**. Both ultimately delegate credential-type
+enforcement to the relying party — something profile authors (HAIP, the eIDAS ARF) should
+state explicitly rather than leave implicit.
+
 ## 8. Discussion and recommendations
-Fail closed on absent trust anchors; enforce `exp`/`validityInfo` unconditionally; bind
-key-binding proofs to the presented content (`sd_hash`); reject unreferenced disclosures;
-prefer mandatory over optional security parameters.
+
+**For implementers.** Fail closed when trust anchors are absent rather than warning and
+proceeding (D-1). Enforce `exp`/`nbf` and MSO `validityInfo` unconditionally — both are
+computable from the credential alone and need no caller input (D-2, D-6, D-8). Bind the
+key-binding proof to the content actually presented by recomputing `sd_hash` (D-7). Reject
+unreferenced disclosures (D-3/D-4) and repeated ones; the mdoc side needs the same
+uniqueness check for `digestID` that RFC 9901 §7.3 already mandates for disclosures
+(D-9/D-10). Where a field appears both signed and unsigned, either reconcile the two or
+expose only the signed copy (D-11). Prefer mandatory parameters over optional ones: the
+single strongest predictor of correct behaviour in our data is whether the API *forces* a
+security decision, as `@auth0/mdl` does by requiring trust anchors in its constructor.
+
+**For profile authors (HAIP, eIDAS ARF).** Two obligations are currently left implicit and
+are met by no library we tested: credential-type enforcement (`vct` / `docType`) and
+key-binding freshness. Both require a caller-supplied expected value, so no library can
+reasonably default them — which is precisely why a profile, rather than a library, must
+mandate them. Stating them explicitly would close the largest remaining gap between what
+the specifications assume a verifier does and what deployed verifiers actually do.
 
 ## 9. Limitations
 Open-source libraries only; oracle labels encode our reading of the specs (AMBIGUOUS cases

@@ -31,7 +31,11 @@ class SDJWTNodeAdapter(Adapter):
     # Behaviourally verified: with keyBindingMaxAgeSeconds set, @sd-jwt/core rejects a
     # stale KB ("Key Binding JWT is too old"); it accepts one when the option is absent.
     # So freshness is enforceable but off unless the caller opts in.
-    mechanism_gaps = {"kb_stale_iat": "default-off"}
+    # vct_mismatch: VerifierOptions has ten fields and none concerns credential type
+    # (verified in dist/index.d.ts); `requiredClaimKeys` can force `vct` to be *present*
+    # but cannot constrain its *value*. Capability gap, not a failed check.
+    mechanism_gaps = {"kb_stale_iat": "default-off",
+                      "vct_mismatch": "no-mechanism"}
 
     def __init__(self) -> None:
         self.name = f"sd-jwt-js(@sd-jwt/core)@{_pkg_version()}"

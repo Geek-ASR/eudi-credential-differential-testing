@@ -54,18 +54,23 @@ results/                       # generated (gitignored)
 ```
 
 ## Status
-Both formats live. **38 cases × 5 real library adapters** (3 SD-JWT-VC + 2 mdoc), each an
+Both formats live. **39 cases × 5 real library adapters** (3 SD-JWT-VC + 2 mdoc), each an
 independent implementation (provenance-checked — derivatives are excluded from agreement
 statistics). Coverage spans issuance artifacts *and* device-signed presentations
 (device authentication + SessionTranscript replay).
 
 | Adapter | Format | Default config | Mechanism-adjusted |
 |---|---|---|---|
-| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | **19/20 (95%)** | **19/20 (95%)** |
+| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | 19/21 (90%) | **19/20 (95%)** |
 | `@auth0/mdl` 3.0.1 (Node) | ISO mdoc | 10/11 (91%) | 10/11 (91%) |
-| `sd-jwt-python` 0.10.4 | SD-JWT-VC | 16/20 (80%) | 16/19 (84%) |
-| `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/20 (65%) | 13/17 (76%) |
+| `sd-jwt-python` 0.10.4 | SD-JWT-VC | 16/21 (76%) | 16/19 (84%) |
+| `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/21 (62%) | 13/17 (76%) |
 | `pymdoccbor` 1.4.0 | ISO mdoc | 6/10 (60%) | 6/9 (67%) |
+
+**No SD-JWT library enforces credential type:** all three accept a validly-signed
+credential asserting an unexpected `vct`, and none offers an expected-`vct` parameter — a
+uniform capability gap, which is why every default-config score drops while the
+mechanism-adjusted scores hold.
 
 Configurations an API cannot express are *skipped*, not scored: `@auth0/mdl` cannot
 construct a verifier without trust anchors, so the anchor-less case is unrepresentable

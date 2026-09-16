@@ -33,7 +33,11 @@ class SDJWTPythonAdapter(Adapter):
     fmt = "sd-jwt-vc"
     # Verified by reading SDJWTVerifier.__init__: it accepts only expected_aud and
     # expected_nonce — there is no KB `iat` freshness parameter of any kind.
-    mechanism_gaps = {"kb_stale_iat": "no-mechanism"}
+    # vct_mismatch: SDJWTVerifier exposes no expected-credential-type parameter, and
+    # choosing an acceptable type requires a caller-supplied value (like aud/nonce), so
+    # this is a capability gap rather than a failed check.
+    mechanism_gaps = {"kb_stale_iat": "no-mechanism",
+                      "vct_mismatch": "no-mechanism"}
 
     def __init__(self) -> None:
         try:

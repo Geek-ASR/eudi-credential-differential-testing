@@ -236,6 +236,42 @@ def gen_expired_credential() -> TestCase:
     )
 
 
+def gen_vct_mismatch() -> TestCase:
+    """SD-18: a validly-signed credential asserting an unexpected `vct` (credential type).
+
+    This exists to *measure* rather than assume the cross-format claim in the paper: mdoc
+    repeats `docType` in an unsigned envelope, which enables the D-11 contradiction, while
+    SD-JWT-VC carries `vct` inside the signed payload, so no unsigned duplicate exists to
+    contradict it. The residual SD-JWT risk is therefore different in kind — not
+    "signed vs unsigned disagree", but "nobody checks the type at all".
+
+    None of the three libraries exposes an expected-`vct` parameter (verified in their
+    type definitions), so under our fairness rule this is a **capability gap**: deciding
+    which credential type is acceptable needs a caller-supplied value, exactly like
+    `aud`/`nonce`. The adapters annotate it `no-mechanism`, so it is reported as a gap
+    rather than scored as a defect.
+    """
+    ik = jwk.JWK.generate(kty="EC", crv="P-256")
+    hk = jwk.JWK.generate(kty="EC", crv="P-256")
+    ipub = jwk.JWK.from_json(ik.export_public())
+    claims = {"iss": "https://issuer.eudi.example",
+              "vct": "urn:attacker:fake:1",          # not the PID type the RP asked for
+              SDObj("given_name"): "Alice", SDObj("age_over_18"): True}
+    issuer = SDJWTIssuer(claims, ik, holder_key=hk, sign_alg="ES256")
+    hol = SDJWTHolder(issuer.sd_jwt_issuance)
+    hol.create_presentation({"given_name": True}, nonce=NONCE, aud=AUD,
+                            holder_key=hk, sign_alg="ES256")
+    return TestCase(
+        id="sdjwt/vct-mismatch", fmt="sd-jwt-vc",
+        rule_family="credential-type", operator="vct_mismatch",
+        presentation=hol.sd_jwt_presentation, verify_params=_params(ipub),
+        expected=Expectation.REJECT,
+        spec_ref="SD-JWT-VC draft §3.2.2.2 (`vct` identifies the credential type)",
+        rationale="Credential asserts a type the relying party did not request. The "
+                  "signature is valid, so only an explicit type check can catch it.",
+    )
+
+
 def gen_disclosure_duplicate_json_key() -> TestCase:
     """SD-16: a disclosure whose VALUE is a JSON object containing a duplicate key.
 
@@ -294,6 +330,7 @@ GENERATORS = [
     gen_drop_disclosure_after_kb,
     gen_expired_credential,
     gen_disclosure_duplicate_json_key,
+    gen_vct_mismatch,
 ]
 
 
