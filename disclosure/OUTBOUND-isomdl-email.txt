@@ -1,0 +1,145 @@
+To:      simon.bihel@spruceid.com
+Subject: isomdl 0.2.0 on crates.io has no value-digest binding — your fixes in #132/#133 are unreleased
+
+--- body below this line ---
+
+Hi Simon,
+
+I'm writing about a security issue in the published isomdl crate. You have already
+fixed it — both fixes are merged on main, but neither has been released, so
+"cargo add isomdl" today still installs the vulnerable code. The ask here is a
+release, not a bug report.
+
+On the route: spruceid/isomdl has no SECURITY.md, the spruceid/.github org
+repository has none, spruceid.com/.well-known/security.txt returns 404, and GitHub
+private vulnerability reporting is disabled on the repository. I'm therefore using
+the address from your own commits in that repository. Apologies if this isn't the
+right channel — if there's a better one, I'm glad to switch.
+
+
+SUMMARY
+
+isomdl 0.2.0, currently the latest version on crates.io, verifies the COSE_Sign1
+signature over the MSO but never binds the disclosed IssuerSignedItem values to the
+MSO's valueDigests, and never checks ValidityInfo. A holder can alter element
+values, or add elements that were never issued, while reusing the genuine issuer
+signature — and the forged values are returned to the relying party.
+
+PR #132 ("Fix digest verification") and PR #133 ("Fix MSO validity period
+verification") were both merged on 2026-07-14 and resolve this. Neither has shipped.
+
+
+AFFECTED VERSION
+
+  Affected:      isomdl 0.2.0, published 2025-10-09 — latest published version,
+                 not yanked
+  Also on crates.io: isomdl 0.1.0 (2022-03-29)
+  Fixed in:      main, commits 3b31f1b (#132) and fcb49d15 (#133), merged 2026-07-14
+  Released fix:  none — no release or tag since isomdl/v0.2.0
+  Exposure:      ~11 months since the vulnerable release; ~2 months since the
+                 fixes merged
+
+
+ISSUE 1 — NO VALUE-DIGEST BINDING (data-element authenticity bypass)
+
+issuer_authentication() in the released crate verifies only the issuer's signature
+over the MSO. It never recomputes the digest of a returned IssuerSignedItem and
+compares it against the corresponding entry in valueDigests — step 3 of the
+ISO/IEC 18013-5 section 9.3 validation procedure.
+
+Observed against the released crate, each with the genuine, unmodified issuer
+signature:
+
+  - An altered element value verifies and is returned: age_over_18 changed from a
+    boolean to the string "FORGED". A relying party gating on an age assertion
+    would consume that value.
+  - An injected element that appears nowhere in the MSO verifies and is returned:
+    is_admin: true under digestID 99.
+  - Where an element is duplicated with a conflicting value, the attacker's copy is
+    the one surfaced (given_name: "FORGED").
+
+These were measured with a content oracle — the test reads back what the verifier
+hands the caller — rather than inferred from the absence of a check.
+
+Evidence in the released code, at tag isomdl/v0.2.0:
+
+  - verify_value_digests does not exist; authentication/mdoc.rs is 97 lines there
+    against 493 on main.
+  - issuer_authentication returns Result<(), Error>, not Result<Mso, Error>.
+  - The Error enum has no digest-mismatch variant.
+  - reader.rs, presentation/mod.rs, device.rs, mso.rs and authentication/mod.rs
+    contain zero occurrences of value_digests.get or digest_algorithm.digest.
+
+Confirmation that the merged fix resolves it: a build pinned to fcb49d15 rejects
+the same inputs, with 'digest mismatch for element "age_over_18"' and
+'MSO has no digest for digestID DigestId(99)'. Remediation is verified, not assumed.
+
+
+ISSUE 2 — ValidityInfo NEVER CHECKED
+
+An mdoc whose MSO ValidityInfo.validUntil lies in the past (tested with 2021)
+verifies successfully against the released crate. There is no check_mso_validity and
+no validity-window logic on the issuer-authentication path, so an expired or
+not-yet-valid credential is indistinguishable from a current one.
+
+Pinned to fcb49d15, the same input is correctly rejected with "MSO is expired".
+
+
+IMPACT
+
+Issue 1 is claim forgery rather than lenient parsing: attacker-chosen values reach
+the relying party carrying a valid issuer signature, so an application cannot detect
+the substitution downstream. Any deployment using 0.2.0 to verify mdocs — mDL, EUDI
+PID or otherwise — accepts credential contents the issuer never attested. Issue 2
+removes the expiry guarantee. The crate has 4,846 all-time downloads.
+
+
+REMEDIATION
+
+  1. Publish a release from main. This needs no new code — both fixes are merged
+     and verified. It is the single change that protects users.
+  2. Consider yanking 0.2.0. Yanking doesn't break existing lockfiles but stops new
+     dependents from selecting a version with no value-digest binding.
+  3. Consider a RustSec advisory. No advisory currently exists for isomdl in either
+     the RustSec advisory database or OSV, so cargo audit cannot warn anyone. An
+     advisory with a patched range would reach downstream users who don't track the
+     repository.
+  4. Enable a private security channel — GitHub private vulnerability reporting, or
+     a SECURITY.md — so the next reporter doesn't have to derive an address from git
+     metadata.
+
+
+REPRODUCTION
+
+The findings come from a differential-testing study of EUDI credential-format
+libraries. The reproduction cases are mdoc/forge-data-element, mdoc/inject-element
+and mdoc/expired-validity, run against both the released crate and a build pinned to
+fcb49d15, so released-versus-fixed behaviour is measured side by side. I'm happy to
+share a self-contained proof of concept privately on request, ahead of any
+publication.
+
+
+DISCLOSURE INTENT
+
+I'd like to agree a timeline rather than impose one. My proposal, which I'm happy to
+adjust:
+
+  - The underlying defect is already public in the #132 diff, so a long embargo
+    protects nobody. The meaningful variable is how quickly a fixed release reaches
+    users.
+  - I'd prefer to hold any public write-up until a release is published, or for 30
+    days from this report, whichever comes first — 30 rather than the customary 90
+    because there is no fix to develop, only to publish.
+  - If no release appears in that window, I intend to request a RustSec advisory for
+    0.2.0 so that cargo audit users are warned. I would rather do that with you than
+    around you.
+
+This work will be described in an academic paper on credential-format verifier
+behaviour. Findings are reported to maintainers before publication, and I'm glad to
+share the relevant text with you in advance and to correct anything you consider
+inaccurate.
+
+Thanks for the fixes — they're good ones, and I'd like to see them reach users.
+
+Aditya Rekhe
+adityarekhe1030@gmail.com

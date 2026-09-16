@@ -1,8 +1,17 @@
 # isomdl 0.2.0 — published crate omits value-digest binding and MSO validity checks
 
-**Status: DRAFT — NOT SENT.**
+**Status: APPROVED TO SEND 2026-09-16 — SEND ATTEMPTED, BLOCKED, NOT DELIVERED.**
 Prepared 2026-09-16. Facts re-verified against crates.io, the repository and the
 RustSec/OSV advisory databases on that date.
+
+> **Delivery log.** 2026-09-16: sending to `simon.bihel@spruceid.com` was authorised and
+> attempted through the Gmail connector. Both `send_message` and `create_draft` were
+> refused for **insufficient OAuth scope** — the connector holds read-level access only,
+> while sending requires `gmail.send` and drafting requires `gmail.compose` /
+> `gmail.drafts`. **No message was delivered and no draft was created.** The exact wire
+> text is preserved at `OUTBOUND-isomdl-email.txt` (To + Subject + body, paste-ready).
+> Pending either re-authorisation of the connector with send scope, or manual send.
+> The 30-day window below starts on the date of actual delivery, not this date.
 
 - **Recipient:** Simon Bihel (`sbihel`) — crates.io owner of `isomdl`, author and merger
   of both fixes referenced below. Cc: `wyc`, `github:spruceid:standards`.
