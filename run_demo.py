@@ -20,10 +20,24 @@ from harness.adapters.sdjwt_node_adapter import SDJWTNodeAdapter
 from harness.adapters.sdjwt_meeco_adapter import SDJWTMeecoAdapter
 from harness.adapters.mdoc_pymdoccbor_adapter import MdocPyMdocCborAdapter
 from harness.adapters.mdoc_auth0_adapter import MdocAuth0Adapter
+from harness.adapters.mdoc_owf_adapter import MdocOwfAdapter
+from harness.adapters.mdoc_isomdl_adapter import MdocIsomdlAdapter
 from harness.runner import run
 from harness.analysis import render_report
 
 RESULTS_DIR = pathlib.Path("results")
+
+
+def build_adapters() -> list:
+    """The adapter roster, in one place.
+
+    `tools/check_stability.py` imports this so the stability check classifies results with
+    exactly the same adapters — and therefore the same `mechanism_gaps` — as the report.
+    Duplicating the list there would let the two drift silently.
+    """
+    return [SDJWTPythonAdapter(), SDJWTNodeAdapter(), SDJWTMeecoAdapter(),
+            MdocPyMdocCborAdapter(), MdocAuth0Adapter(), MdocOwfAdapter(),
+            MdocIsomdlAdapter()]
 
 
 def main() -> None:
@@ -35,8 +49,7 @@ def main() -> None:
     cases += build_devresp_corpus(mdoc_baseline)
 
     # The runner dispatches each case only to adapters matching its format.
-    adapters = [SDJWTPythonAdapter(), SDJWTNodeAdapter(), SDJWTMeecoAdapter(),
-                MdocPyMdocCborAdapter(), MdocAuth0Adapter()]
+    adapters = build_adapters()
 
     results = run(cases, adapters)
 

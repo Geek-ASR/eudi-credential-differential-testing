@@ -8,7 +8,13 @@
     "@animo-id/mdoc": "^0.5.2",
     "@auth0/mdl": "^3.0.1",
     "@meeco/sd-jwt": "^1.2.4",
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "@owf/mdoc": "^0.7.0",
+    "@peculiar/x509": "^2.1.0",
     "@sd-jwt/core": "^0.20.1",
-    "jose": "^6.2.12"
+    "jose": "^6.2.12",
+    "owf-mdoc-alpha": "npm:@owf/mdoc@^0.8.0-alpha-20260916103525",
+    "reflect-metadata": "^0.2.2"
   }
 }

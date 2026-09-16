@@ -156,13 +156,24 @@ Target ≥5 SD-JWT-VC verifiers and ≥4 mdoc verifiers for statistically meanin
   The originally planned `manifest.lock` was never created and is not needed — those two
   files already serve that purpose.
 - **The corpus is NOT byte-reproducible, and we do not claim it is.** Every run mints
-  fresh EC keys, salts and certificates, so all 36 presentations differ between runs
-  (measured: 0/36 byte-identical). Forcing byte-determinism would mean overriding the RNG
+  fresh EC keys, salts and certificates, so all 40 presentations differ between runs
+  (measured: 0/40 byte-identical). Forcing byte-determinism would mean overriding the RNG
   inside jwcrypto, sd-jwt-python and `cryptography`, which is fragile and would itself
   become a maintenance liability.
 - **What is reproducible is every conclusion.** `make verify-stability` runs the suite
-  twice and compares the (case, adapter) → decision mapping; measured **0 differing of 91
-  pairs**. Reviewers can confirm this themselves rather than take it on trust.
+  twice and compares the (case, adapter) → decision mapping **and the (case, adapter) →
+  severity-classification mapping**; measured **0 differing decisions and 0 differing
+  classifications of 122 pairs**. Reviewers can confirm this rather than take it on trust.
+- **What that check does NOT certify — decision-stability is not classification-stability.**
+  `tools/check_stability.py` compares accept/reject *decisions* only. A mutation operator
+  that targets an element by list position while the case's content oracle names a specific
+  claim can therefore produce a stable decision but an unstable **severity label**,
+  oscillating between CLAIM-FORGERY and MISSED-CHECK as issuance reorders elements. This
+  happened: `forge_data_element` mutated `items[0]`, and the check still reported 0/118
+  differing. It stayed hidden because every other mdoc library rejects that input and so
+  returns no payload to assert on. Fixed by targeting the element by name; recorded here
+  because it bounds what the reproducibility claim covers. Closing it properly requires
+  the stability check to compare *classifications*, not just decisions.
 - Raw per-case results are shipped as data (`results/cases.json`, `results/results.json`).
 - **Not yet done:** Dockerfile (no Docker host available during development; an untested
   container file would contradict the verify-before-claiming rule used throughout) and the

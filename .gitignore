@@ -5,3 +5,9 @@ __pycache__/
 node_modules/
 results/*.csv
 results/*.json
+target/
+
+# Topic-selection working notes (literature shortlists from the
+# exploratory phase). Not part of the study artifact.
+research-topics.md
+research-topics-v2.md

@@ -37,14 +37,16 @@ Legend: ✅ in the corpus · 🔬 verified by probe, corpus integration pending 
 | MD-2 | Issuer `x5chain` validates to an IACA trust anchor | ISO 18013-5 §9.1.2 | `bad_x5chain`, `untrusted_iaca` | ✅ |
 | MD-3 | `ValidityInfo` enforced (validFrom/Until, signed) | ISO 18013-5 §9.1.2 | `mso_expired`, `mso_notyet` | ✅ |
 | MD-4 | Each `IssuerSignedItem` digest matches MSO `valueDigests` | ISO 18013-5 §9.1.2 | `forge_data_element` | ✅ |
-| MD-5 | Reject `digestID` reuse / mismatch | ISO 18013-5 §9.1.2 | `digestid_collision` | ✅ |
+| MD-5a | Repeated (byte-identical) `IssuerSignedItem` | **No normative basis** — ISO §9.3's five-step procedure has no uniqueness step, and a byte-identical repeat *satisfies* step 3. Relabelled REJECT → **AMBIGUOUS**; cf. RFC 9901 §7.3, which *does* mandate it for SD-JWT | `duplicate_digest_id` (reported, not scored) | ✅ |
+| MD-5c | Two digest-valid items sharing an `elementIdentifier` under distinct `digestID`s | No normative basis found; isolates the identifier invariant that MD-5a conflates with `digestID` repetition. **Result: all four implementations accept; resolution is last-wins, so the second value reaches the caller** | `duplicate_element_identifier` (issuer-side fixture) | ✅ |
+| MD-5b | Reject two items sharing a `digestID` with *different* values | ISO 18013-5 §9.1.2.5 / §9.3 step 3 (each returned item's digest MUST equal the MSO digest) | `conflicting_digest_id` | ✅ |
 | MD-6 | `DeviceAuth` (sig/MAC) verifies vs MSO device key | ISO 18013-5 §9.1.3 | `device_wrong_key` | ✅ |
 | MD-7 | `SessionTranscript` binds response to THIS session | ISO 18013-5 §9.1.5 | `replay_cross_session` | ✅ |
 | MD-8 | Reject added/tampered data elements not in MSO | ISO 18013-5 §8.3 | `inject_element` | ✅ |
 | MD-9 | CBOR canonical / non-malleable (dup keys, indefinite-len) | RFC 8949 §4.2; cf. EverCBOR | *n/a — each `IssuerSignedItem` is covered by an MSO `valueDigest`, so any re-encoding collapses into MD-4* | — |
 | MD-10 | COSE protected vs unprotected header consistency | RFC 9052 | `strip_x5chain` (the unprotected header is the one genuinely unsigned region) | ✅ |
 | MD-11 | Integer/length bounds (no overflow/OOB) | RFC 8949 | *n/a — same digest coverage as MD-9; malformed lengths break the digest first* | — |
-| MD-12 | Response-envelope fields consistent with the signed MSO | ISO 18013-5 §8.3 *(exact clause not verifiable — ISO text paywalled)* | `duplicate_document`, `doctype_mismatch` | ✅ |
+| MD-12 | Response-envelope fields consistent with the signed MSO | **ISO 18013-5 §9.3 validation procedure, step 4**: "Verify that the DocType in the MSO matches the relevant DocType in the Documents structure" (cited as *9.3.1 step 4* by `@owf/mdoc`) | `duplicate_document`, `doctype_mismatch` | ✅ |
 
 ## Oracle labelling notes
 - Every REJECT label is anchored to a spec clause above; AMBIGUOUS cases (spec unclear)

@@ -16,11 +16,16 @@ list of subtle validation rules. We present the first systematic differential an
 adversarial security evaluation of the open-source libraries implementing these formats.
 We contribute (i) a systematisation of 30 security-relevant validation rules across both
 formats, (ii) a reproducible, containerisable differential-testing harness with a labelled
-adversarial corpus of 39 cases spanning issuance artifacts and device-signed
+adversarial corpus of 40 cases spanning issuance artifacts and device-signed
 presentations, (iii) an *enforcement taxonomy* that diagnoses **why** a
-verifier failed to reject rather than merely scoring pass/fail, and (iv) eleven
-evidence-backed defects across four independent libraries, including one complete issuer
-authenticity bypass in which forged claims reach the relying party. We find that neither
+verifier failed to reject rather than merely scoring pass/fail, and (iv) twelve
+evidence-backed defects across five libraries — two of which deliver attacker-controlled
+claims to the relying party (a complete issuer-authenticity bypass, and a released crate
+performing no data-element digest binding at all) — together with a **specification-level
+asymmetry** between the two EU-mandated formats: RFC 9901 requires that a digest match at
+most one disclosure and every SD-JWT library enforces it, whereas ISO 18013-5 states no
+equivalent requirement and no mdoc implementation, across three independent lineages,
+enforces one. We find that neither
 securing stack is uniformly safer: weaknesses cluster in *different* rule families, and
 the decisive factor is API design rather than format choice.
 
@@ -101,8 +106,18 @@ unparameterised.
 | `sd-jwt-python` 0.10.4 | SD-JWT-VC | Python | yes |
 | `@meeco/sd-jwt` 1.2.4 | SD-JWT-VC | TS | yes (distinct from @sd-jwt/*) |
 | `pymdoccbor` 1.4.0 | mdoc | Python | yes |
-| `@auth0/mdl` 3.0.1 | mdoc | TS | yes |
+| `@auth0/mdl` 3.0.1 | mdoc | TS | yes — but **archived/deprecated** |
+| `@owf/mdoc` 0.7.0 | mdoc | TS | successor to `@auth0/mdl` (shared lineage) |
+| `isomdl` 0.2.0 | mdoc | Rust | **yes — independent third lineage (SpruceID)** |
 | ~~`@animo-id/mdoc`~~ | mdoc | TS | **no — derivative of @auth0/mdl** |
+
+`auth0-lab/mdl` is archived; its README directs users to
+`openwallet-foundation-labs/mdoc-ts` (npm `@owf/mdoc`). We therefore test the successor as
+well, so the mdoc findings cannot be dismissed as artifacts of an abandoned codebase.
+Because the successor descends from `@auth0/mdl`, we do **not** count it as independent
+confirmation of auth0's behaviour; it is included to establish *currency* and to track
+remediation, and the independent-implementation pair for mdoc remains
+pyMDOC-CBOR vs the auth0/owf lineage.
 
 We evaluated and **rejected** Authlete's Java `sd-jwt` as a fourth SD-JWT data point: it
 is a building-block library that delegates JWS verification to Nimbus, so wrapping it
@@ -113,13 +128,15 @@ was available. **Stated as a limitation, not omitted.**
 
 ## 7. Results
 
-### 7.1 Strictness (39 cases)
+### 7.1 Strictness (40 cases)
 
 | Adapter | Default config | Mechanism-adjusted |
 |---|---|---|
 | `@sd-jwt/core` 0.20.1 | 19/21 (90%) | **19/20 (95%)** |
 | `@auth0/mdl` 3.0.1 | 10/11 (91%) | 10/11 (91%) |
+| `@owf/mdoc` 0.7.0 | 7/9 (78%) | 7/9 (78%) |
 | `sd-jwt-python` 0.10.4 | 16/21 (76%) | 16/19 (84%) |
+| `isomdl` 0.2.0 | 2/7 (29%) | 2/7 (29%) |
 | `@meeco/sd-jwt` 1.2.4 | 13/21 (62%) | 13/17 (76%) |
 | `pymdoccbor` 1.4.0 | 6/10 (60%) | 6/9 (67%) |
 
@@ -129,7 +146,7 @@ default-config score while leaving the mechanism-adjusted scores untouched — w
 intended behaviour, since a library should not be penalised for lacking an API that no
 implementation in the ecosystem offers.
 
-### 7.2 Eleven evidence-backed defects
+### 7.2 Twelve evidence-backed defects
 Numbering follows `disclosure/REPORTS.md`, which is authoritative because those are the
 advisories sent to maintainers.
 
@@ -146,9 +163,40 @@ advisories sent to maintainers.
 | D-9 | pyMDOC-CBOR | duplicate `digestID` accepted | MISSED-CHECK |
 | D-10 | @auth0/mdl | duplicate `digestID` accepted | MISSED-CHECK |
 | D-11 | pyMDOC-CBOR | unsigned-envelope `docType` contradicting the signed MSO | MISSED-CHECK |
+| D-12 | @owf/mdoc | duplicate `digestID` accepted | MISSED-CHECK |
+| D-13 | @owf/mdoc | unsigned-envelope `docType` contradicting the signed MSO | MISSED-CHECK |
+| D-15 | isomdl | released crate performs no value-digest binding | **CLAIM-FORGERY** |
+| D-16 | isomdl | MSO `validityInfo` never checked | MISSED-CHECK |
+| ~~D-9/D-10/D-12/D-14~~ | *(four libraries)* | ~~duplicate `digestID`~~ — **withdrawn**, reclassified as a specification gap (§7.5) | — |
 
-D-9/D-10 are the same defect in two independent implementations, and D-11 is rejected by
-@auth0/mdl — so the mdoc findings are not attributable to a single codebase.
+IDs count (library, defect) pairs and are **retired in place, never renumbered**, so
+cross-references in earlier advisories stay valid. Four IDs were withdrawn during review:
+duplicate-`digestID` acceptance turns out to be *conformant* under ISO 18013-5 §9.3, so it
+is a specification gap rather than four library defects (§7.5). One consequence is worth
+stating plainly: **`@auth0/mdl` ends the study with no defects at all** — the archived
+library is the strictest mdoc implementation we tested.
+
+D-11/D-13 are rejected only by that same archived `@auth0/mdl`: on the envelope-`docType`
+check the deprecated library is stricter than its maintained replacement.
+
+D-15 is the study's second claim-forgery. `isomdl` 0.2.0 — the only crate ever published,
+from 2025-10-09 — verifies the COSE_Sign1 over the MSO and nothing else, so an altered
+`age_over_18`, an injected `is_admin`, and a conflicting `given_name` all verify and are
+delivered to the relying party. Upstream repaired this on `main` in July 2026 ("Fix digest
+verification", +241 lines) and has **not released it**; a build pinned to that commit
+rejects every one of those inputs. The defect is therefore not a design disagreement but an
+unshipped fix, and the remediation is publication rather than engineering.
+
+**Released code, not `main`.** Reading `mdoc-ts`'s `main` branch suggested both defects
+were already fixed. They are not: those changes sit beside 20 unreleased `.changeset`
+files and appear in no published version. `@owf/mdoc` 0.7.0 (npm `latest`) accepts both
+inputs; the unreleased `0.8.0-alpha` rejects the duplicate
+("Namespace … must not include multiple elements with the same element identifier") but
+still accepts the envelope mismatch, because its new docType check sits in
+`DeviceResponse.verify()` behind an unguarded device-auth call that an issuer-signed
+artifact cannot reach (`DeviceResponse.decode()` fails with "Error decoding DeviceSigned").
+We report status against published artifacts and treat source reading as a hypothesis to
+be tested, never as evidence of remediation.
 
 ### 7.3 Cross-implementation divergence (RQ1)
 sd-jwt-python is a **lone outlier (1 of 3)** on unreferenced disclosures: both
@@ -172,14 +220,59 @@ anchor-less verification — pyMDOC-CBOR takes that option by default (yielding 
 @auth0/mdl makes anchors mandatory and chain validation opt-*out*. **The format enables
 the failure mode; the API decides whether it occurs.**
 
-A second, sharper asymmetry concerns **duplicate detection**. All three SD-JWT libraries
-reject a repeated Disclosure (RFC 9901 §7.3 states a digest matches at most one
-disclosure), whereas **neither** independent mdoc library rejects a repeated
-`IssuerSignedItem` (D-9/D-10) — the duplicate's bytes are identical, so the MSO digest
-still matches and only an explicit check would catch it. Because this holds across two
-independent implementations *per format*, it is an ecosystem-level property rather than a
-single-library slip, and it suggests the mdoc specification would benefit from stating the
-uniqueness requirement as explicitly as RFC 9901 does.
+A second, sharper asymmetry concerns **duplicate detection**, and it is the clearest
+*specification-level* result in this study. RFC 9901 §7.3 states that a digest "MUST match
+at most one disclosure", and **all three** SD-JWT libraries enforce it. ISO 18013-5 states
+no equivalent: its §9.3 validation procedure enumerates five steps — validate the DS
+certificate, verify the `IssuerAuth` signature, recompute each returned item's digest and
+check equality against the MSO, verify the MSO `DocType` matches the `Documents` structure,
+and validate `ValidityInfo` — none of which constrains repetition. A byte-identical
+duplicate **satisfies step 3**, because its digest does equal the corresponding MSO digest.
+And **no mdoc implementation we tested rejects one.**
+
+We report this as a specification gap rather than as four library defects, and the
+correction is worth stating because we initially got it wrong. Our oracle labelled the case
+MUST-REJECT citing a clause we had never verified, and filed four advisories against
+maintainers who were in fact behaving conformantly; those IDs (D-9/D-10/D-12/D-14) are
+withdrawn. Three independent sources that enumerate the ISO procedure — pyMDOC-CBOR's
+`docs/DIAGN-VALIDATE.md`, which reproduces it verbatim; walt.id's verifier documentation;
+and UIDAI's Aadhaar mdoc specification — contain no uniqueness step between them.
+
+The evidential force comes from *where* the uniformity sits. `@owf/mdoc` descends from
+`@auth0/mdl`, so those two alone would evidence currency rather than independence; adding
+SpruceID's Rust `isomdl` gives a genuinely independent third lineage, and the behaviour is
+identical across all three, in three languages, by three teams.
+
+The decisive observation is that isomdl accepts it *even where the rest of its checking is
+sound*. At a pinned `main` commit (post-"Fix digest verification"), isomdl correctly
+rejects forged element values, injected elements, conflicting `digestID`s and expired
+MSOs — 7 of 8 scored cases — and still admits the byte-identical duplicate. Its
+`verify_value_digests` iterates presented items, looks each up via
+`expected_digests.get(&digest_id)`, and keeps **no record of which `digestID`s have been
+consumed**; `IssuerNamespaces` is a `Vec`, so repeats are structurally permitted. The same
+omission thus arises independently in three codebases, in three languages, written by three
+teams — behaviour tracking the *specification* rather than any codebase, which is what
+distinguishes a specification-level gap from a coding slip, and makes the case that ISO
+18013-5 should state the uniqueness requirement as explicitly as RFC 9901 §7.3 does for
+disclosures. The CDDL corroborates the mechanism: `DigestIDs = { + DigestID => Digest }` is
+a map on the MSO side, so uniqueness holds there structurally, whereas the presented side
+is an array, permitting repeats exactly where the verifier must decide.
+
+One construct-validity limit bounds the claim. Our repeat duplicates `digestID` **and**
+`elementIdentifier` simultaneously, so it cannot alone say which invariant a library fails
+to enforce; and a pure `digestID`-only duplicate that still passes digest binding is
+impossible by construction, since matching the MSO digest requires identical bytes. We
+therefore added a complementary issuer-side case (MD-5c) in which two *digest-valid* items
+share an `elementIdentifier` under distinct `digestID`s, which separates the two
+invariants. **All four mdoc implementations accept it**, and each that reports a payload
+surfaces the *second* value — `given_name: "Mallory"` rather than the legitimate
+`"Alice"` — so resolution is last-wins and the later commitment reaches the relying party.
+The gap therefore spans both invariants, not merely the conflated repeat: neither
+`digestID` nor `elementIdentifier` uniqueness is enforced anywhere in the released
+ecosystem. The one counter-example is
+instructive: the fix exists in `@owf/mdoc`'s *unreleased* `0.8.0-alpha`, so the gap
+between the two ecosystems is currently one of release engineering as much as of
+specification.
 
 A third asymmetry follows from where each format puts *unsigned* data. mdoc's response
 envelope repeats `docType` outside the signed MSO, creating the classic "unsigned field
@@ -224,7 +317,24 @@ the specifications assume a verifier does and what deployed verifiers actually d
 
 ## 9. Limitations
 Open-source libraries only; oracle labels encode our reading of the specs (AMBIGUOUS cases
-reported separately); the paywalled ISO 18013-5 Annex D vectors were not used. Device
+reported separately); the paywalled ISO 18013-5 Annex D vectors were not used.
+
+**Decision-stability does not imply classification-stability.** Our reproducibility check
+compared accept/reject decisions only, and reported 0 differing of 118 pairs while a latent
+defect in one mutation operator was live: `forge_data_element` altered the element at list
+position 0, but issuance does not preserve element order, so the case's content oracle —
+which names a specific claim — matched only when the two coincided. The *decision* was
+always stable; the *severity label* oscillated between CLAIM-FORGERY and MISSED-CHECK. It
+stayed invisible because every other mdoc library rejects that input and therefore returns
+no payload to assert on; isomdl 0.2.0 was the first to accept it. Fixed by targeting the
+element by name. We report it because it bounds what our stability check certifies, and
+because a harness that grades other implementations should disclose its own defects.
+
+**isomdl caveats.** Its X.509 chain validation lives in a separate asynchronous
+`ValidationRuleset` API that our adapter does not drive, so trust-anchor cases are skipped
+rather than scored — wiring it would measure our integration rather than the library.
+Its `IssuerSigned` carries no envelope `docType`, so the credential-type-confusion case is
+structurally unrepresentable at that layer rather than failed. Device
 authentication and SessionTranscript replay (MD-6/MD-7) are **single-implementation**
 coverage: pyMDOC-CBOR performs no device authentication at all (the string `deviceAuth`
 appears in none of its sources), which we treat as a scope property of a library aimed at
@@ -244,9 +354,10 @@ runs the disclosure proofs-of-concept; `make verify-stability` substantiates the
 reproducibility claim below.
 
 We distinguish two senses of reproducibility. The corpus is **not byte-reproducible**:
-each run mints fresh keys, salts and certificates, so all 36 presentations differ between
-runs (0/36 byte-identical). Every **conclusion** is reproducible: running the suite twice
-yields identical accept/reject decisions on all 91 (case, adapter) pairs. We report the
+each run mints fresh keys, salts and certificates, so all 40 presentations differ between
+runs (0/40 byte-identical). Every **conclusion** is reproducible: running the suite twice
+yields identical accept/reject decisions **and identical severity classifications** on all
+122 (case, adapter) pairs. We report the
 weaker byte-level property honestly rather than forcing determinism by overriding the RNG
 of three cryptographic libraries, and provide `make verify-stability` so reviewers can
 check the stronger claim themselves. **TODO:** Dockerfile once a Docker host is available;

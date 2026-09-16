@@ -20,7 +20,7 @@ commercial tools/paid datasets. (AI, if any, runs locally and is never load-bear
 
 ## Setup (₹0, local)
 ```bash
-make setup        # Python venv + Node deps for the subprocess adapters
+make setup        # Python venv + Node deps + Rust adapters (cargo build --locked)
 ```
 
 ## Reproduce every result
@@ -32,8 +32,9 @@ make verify-stability  # runs the suite twice and diffs the decisions
 
 Two senses of reproducibility, reported separately because only one of them holds:
 the corpus is **not byte-reproducible** (each run mints fresh keys, salts and
-certificates — 0/36 presentations identical between runs), while every **conclusion** is
-(0 differing decisions across all 91 case×adapter pairs). `make verify-stability` lets you
+certificates — 0/40 presentations identical between runs), while every **conclusion** is
+(0 differing decisions *and* 0 differing severity classifications across all 122
+case×adapter pairs). `make verify-stability` lets you
 check the second claim rather than take it on trust.
 Outputs a per-case × per-adapter decision table, validation-strictness scores, flagged
 outcomes (silent-accepts / crashes / over-strict), and writes `results/*.json`.
@@ -54,7 +55,7 @@ results/                       # generated (gitignored)
 ```
 
 ## Status
-Both formats live. **39 cases × 5 real library adapters** (3 SD-JWT-VC + 2 mdoc), each an
+Both formats live. **40 cases × 7 real library adapters** (3 SD-JWT-VC + 4 mdoc), each an
 independent implementation (provenance-checked — derivatives are excluded from agreement
 statistics). Coverage spans issuance artifacts *and* device-signed presentations
 (device authentication + SessionTranscript replay).
@@ -65,7 +66,9 @@ statistics). Coverage spans issuance artifacts *and* device-signed presentations
 | `@auth0/mdl` 3.0.1 (Node) | ISO mdoc | 10/11 (91%) | 10/11 (91%) |
 | `sd-jwt-python` 0.10.4 | SD-JWT-VC | 16/21 (76%) | 16/19 (84%) |
 | `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/21 (62%) | 13/17 (76%) |
+| `@owf/mdoc` 0.7.0 (Node) | ISO mdoc | 7/9 (78%) | 7/9 (78%) |
 | `pymdoccbor` 1.4.0 | ISO mdoc | 6/10 (60%) | 6/9 (67%) |
+| `isomdl` 0.2.0 (Rust) | ISO mdoc | 2/7 (29%) | 2/7 (29%) |
 
 **No SD-JWT library enforces credential type:** all three accept a validly-signed
 credential asserting an unexpected `vct`, and none offers an expected-`vct` parameter — a
@@ -83,15 +86,41 @@ out of the box; *mechanism-adjusted* excludes checks the API cannot perform, so 
 with different surface areas are comparable. Realized impact outranks cause: a
 `default-off` case still counts as CLAIM-FORGERY if forged claims actually got through.
 
-**Genuine defects (11) across four libraries:** `pymdoccbor` untrusted-issuer (forgery),
-MSO validity, duplicate `digestID`, unsigned-envelope `docType` (credential-type
-confusion); `sd-jwt-python` forge-/unmatched-disclosure without KB and `exp` (an explicit
-`# TODO: Check exp/nbf/iat` sits at `verifier.py:66`); `@meeco/sd-jwt` KB `typ`,
-unregistered `_sd_alg`, KB `sd_hash`, and `exp`; `@auth0/mdl` duplicate `digestID`.
+**Genuine defects (12) across five libraries:** `pymdoccbor` untrusted-issuer (forgery),
+MSO validity, unsigned-envelope `docType` (credential-type confusion); `sd-jwt-python`
+forge-/unmatched-disclosure without KB and `exp` (an explicit `# TODO: Check exp/nbf/iat`
+sits at `verifier.py:66`); `@meeco/sd-jwt` KB `typ`, unregistered `_sd_alg`, KB `sd_hash`,
+and `exp`; `@owf/mdoc` unsigned-envelope `docType`; `isomdl` **no value-digest binding at
+all** (forgery) and MSO validity. IDs count (library, defect) pairs and are retired in
+place, never renumbered.
 
-Duplicate detection is the sharpest cross-format result: **all three** SD-JWT libraries
-reject a repeated disclosure, while **neither** mdoc library rejects a repeated
-issuer-signed item — an asymmetry visible across two independent implementations per format.
+Four IDs (D-9/D-10/D-12/D-14, duplicate `digestID`) were **withdrawn during review**:
+accepting a byte-identical duplicate is *conformant* under ISO 18013-5 §9.3, so it is a
+specification gap, not a library defect. `@auth0/mdl` therefore ends with **no defects at
+all** — the archived library is the strictest mdoc implementation tested.
+
+**Two of the sixteen are CLAIM-FORGERY** — attacker content reaches the relying party:
+`pymdoccbor`'s untrusted-issuer default, and `isomdl` 0.2.0, whose released crate performs
+no value-digest binding, so an altered `age_over_18`, an injected `is_admin`, and a
+conflicting `given_name` all verify and are surfaced. Upstream fixed this in `main`
+(commits "Fix digest verification" / "Fix MSO validity period verification") but **has
+never published a release** — `cargo add isomdl` still yields the vulnerable code.
+
+Duplicate detection is the sharpest cross-format result, and it is a **specification**
+finding rather than an implementation one. RFC 9901 §7.3 requires that a digest match at
+most one disclosure, and **all three** SD-JWT libraries enforce it. ISO 18013-5's §9.3
+validation procedure states no equivalent requirement — a byte-identical duplicate
+*satisfies* its step 3 — and **no mdoc implementation enforces one**, across **three
+independent lineages** (pyMDOC-CBOR; the `@auth0/mdl`→`@owf/mdoc` line; SpruceID's Rust
+`isomdl`), in three languages, by three teams.
+
+That uniformity tracks the specification, not the codebase, which is what distinguishes a
+spec gap from a coding slip: `isomdl` accepts the duplicate even at a pinned `main` commit
+that is otherwise strict, correctly rejecting forged values, injected elements, conflicting
+`digestID`s and expired MSOs. Its `verify_value_digests` looks each item up by `digestID`
+and keeps no consumed-ID set. The CDDL corroborates the mechanism: `DigestIDs` is a **map**
+on the MSO side, so uniqueness holds there structurally, while the presented side is an
+**array**, permitting repeats exactly where verification must decide.
 
 A check computable **from the token alone** (`exp`, `sd_hash`, `typ`, `_sd_alg`, digests)
 needs no API surface, so skipping it is a defect; a check needing **caller-supplied**
@@ -119,8 +148,10 @@ Findings (details, evidence and severities in [`lab-notebook.md`](lab-notebook.m
 admitting a failure mode the JOSE design cannot have — but a mandatory-anchor API closes
 it. **The format enables the failure mode; the API design decides whether it occurs.**
 
-Next: separate `enforced` vs `no-mechanism` scoring, permanent auth0/mdl adapter,
-DeviceResponse corpus (MD-6/MD-7), disclosure PoCs, Docker artifact.
+Next: coordinated disclosure (12 defects across five libraries, nothing sent yet — two are
+claim-forgery and one, `isomdl` D-15, is a published crate whose fix exists upstream but
+has never been released), plus a specification-gap report to ISO/IEC JTC1/SC17/WG10 for the
+duplicate-`digestID` asymmetry; a fourth independent SD-JWT verifier; Docker; Zenodo DOI.
 
 ## Ethics
 All targets are open-source and tested locally. Confirmed vulnerabilities go through

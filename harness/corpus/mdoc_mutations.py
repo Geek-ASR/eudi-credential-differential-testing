@@ -43,10 +43,21 @@ def _params(b: MdocBaseline, anchored: bool = False) -> dict:
 # ---- structural mutations ---------------------------------------------------
 
 def _forge(top) -> None:
+    """MD-4: alter a disclosed element's value so its digest no longer matches the MSO.
+
+    Targets `age_over_18` **by name**, not by list position. The original version mutated
+    `items[0]`, but issuance does not preserve element order: three regenerations produced
+    items[0] = family_name, age_over_18, age_over_18. Since the case's content oracle
+    asserts on `age_over_18`, a positional target made the *severity* classification
+    depend on corpus ordering — CLAIM-FORGERY when the two coincided, MISSED-CHECK when
+    they did not. Latent until isomdl 0.2.0 became the first implementation to accept this
+    input and therefore produce a payload at all. See lab-notebook 2026-09-16.
+    """
     items = top["documents"][0]["issuerSigned"]["nameSpaces"]["eu.europa.ec.eudiw.pid.1"]
-    item = cbor2.loads(items[0].value)
+    i = _idx_of(items, "age_over_18")
+    item = cbor2.loads(items[i].value)
     item["elementValue"] = "FORGED"
-    items[0] = cbor2.CBORTag(24, cbor2.dumps(item))
+    items[i] = cbor2.CBORTag(24, cbor2.dumps(item))
 
 
 def _inject(top) -> None:
@@ -75,11 +86,18 @@ def _idx_of(items, ident: str) -> int:
 
 
 def _duplicate_digest_id(top) -> None:
-    """MD-5a: the same IssuerSignedItem presented twice.
+    """MD-5a: the same IssuerSignedItem presented twice (verbatim repeat).
 
-    Not neutralised by the digest: the bytes are identical, so the digest still matches.
-    This is the mdoc analogue of SD-7 (duplicate disclosure) and tests whether a verifier
-    notices that one digestID has been consumed twice.
+    Not neutralised by the digest: the bytes are identical, so the digest still matches
+    and the item SATISFIES ISO §9.3 step 3. Labelled AMBIGUOUS — see the test case for the
+    spec analysis; no ISO clause requires uniqueness of presented items.
+
+    Note this repeat duplicates `digestID` AND `elementIdentifier` simultaneously, so it
+    cannot by itself say which invariant a library enforces. A pure digestID-only
+    duplicate that still passes digest binding is impossible by construction: to match the
+    MSO digest the bytes must be identical, which necessarily repeats the identifier too.
+    The complementary case is MD-5c (`duplicate_element_identifier`), where the ISSUER
+    mints two digest-valid items sharing an elementIdentifier under distinct digestIDs.
     """
     items = _items(top)
     items.append(items[_idx_of(items, "given_name")])
@@ -175,28 +193,67 @@ def build_mdoc_corpus(b: MdocBaseline) -> list[TestCase]:
 
         tc("mdoc/envelope-doctype-mismatch", "envelope", "doctype_mismatch",
            _mutate(b.encoded_b64, _doctype_mismatch), Expectation.REJECT,
-           "ISO 18013-5 §8.3 — BASIS NOTE: the exact clause is not verifiable (ISO text is "
-           "paywalled). This REJECT label rests on the security principle that signed data "
-           "outranks unsigned data, corroborated by an independent implementation: "
-           "@auth0/mdl refuses with 'The issuerAuth docType must be ...'. Flagged as a "
-           "judgement call so a reviewer can disagree.",
+           "ISO 18013-5 §9.3 validation procedure, STEP 4: \"Verify that the DocType in "
+           "the MSO matches the relevant DocType in the Documents structure.\" Basis "
+           "upgraded 2026-09-16: an earlier label called this a judgement call because the "
+           "ISO text is paywalled. The numbered procedure is reproduced verbatim in "
+           "pyMDOC-CBOR's docs/DIAGN-VALIDATE.md, independently enumerated by walt.id's "
+           "verifier documentation (\"Verify the doc_type\"), and cited as \"9.3.1 step 4\" "
+           "in @owf/mdoc's own source at the exact check. This is a conformance "
+           "requirement, not an inference from \"signed data outranks unsigned\".",
            "Unsigned envelope docType contradicts the signed MSO docType. A verifier that "
            "accepts it lets a relying party be told it holds a different credential type "
            "than the issuer actually signed (credential-type confusion).",
            anchored=True),
 
         tc("mdoc/duplicate-digest-id", "value-digest", "duplicate_digest_id",
-           _mutate(b.encoded_b64, _duplicate_digest_id), Expectation.REJECT,
-           "ISO 18013-5 §9.1.2 (each digestID is covered once)",
-           "The same issuer-signed item is presented twice; the digest still matches "
-           "because the bytes are identical, so only an explicit duplicate check catches it.",
+           _mutate(b.encoded_b64, _duplicate_digest_id), Expectation.AMBIGUOUS,
+           "ISO 18013-5 §9.3 — NO NORMATIVE BASIS FOUND. The §9.3 validation procedure "
+           "has five steps (certificate; IssuerAuth signature; per-item digest equality; "
+           "DocType match; ValidityInfo) and imposes NO uniqueness requirement on "
+           "presented items. A byte-identical duplicate SATISFIES step 3, because its "
+           "digest does equal the corresponding MSO digest. Corroborated by three "
+           "independent sources that enumerate the procedure (pyMDOC-CBOR's "
+           "docs/DIAGN-VALIDATE.md quoting the standard verbatim; walt.id's verifier "
+           "documentation; UIDAI's Aadhaar mdoc specification) — none mentions "
+           "duplicates. Contrast RFC 9901 §7.3, which DOES mandate it for SD-JWT ("
+           "\"a digest MUST match at most one disclosure\"). Relabelled REJECT -> "
+           "AMBIGUOUS on 2026-09-16; the earlier label cited a clause we never verified.",
+           "The same issuer-signed item is presented twice. Reported as observed "
+           "behaviour, not scored: accepting it appears to be CONFORMANT, so uniform "
+           "acceptance across implementations is evidence of a specification gap rather "
+           "than of implementation defects. This case is the mdoc side of the RQ4 "
+           "SD-JWT-vs-mdoc asymmetry.",
            anchored=True),
+
+        tc("mdoc/duplicate-element-identifier", "value-digest",
+           "duplicate_element_identifier",
+           b.dup_identifier_b64, Expectation.AMBIGUOUS,
+           "ISO 18013-5 §9.3 — NO NORMATIVE BASIS FOUND, as for MD-5a. Both items are "
+           "digest-valid, so both SATISFY step 3; nothing in the five-step procedure "
+           "constrains repetition of an elementIdentifier. Reported, not scored.",
+           "MD-5c: the issuer commits to `given_name` TWICE under distinct digestIDs with "
+           "different values ('Alice' and 'Mallory'), so both copies verify against the "
+           "MSO. This separates the two invariants MD-5a conflates: a verbatim repeat "
+           "duplicates digestID AND elementIdentifier at once, and a digestID-only "
+           "duplicate that still passes digest binding is impossible by construction. "
+           "Only an explicit identifier-uniqueness check can reject this — the invariant "
+           "@owf/mdoc's unreleased alpha added. Which value a verifier surfaces to the "
+           "relying party is the observable of interest.",
+           anchored=True,
+           assertion={"forbidden_values": {"given_name": "Mallory"}}),
 
         tc("mdoc/conflicting-digest-id", "value-digest", "conflicting_digest_id",
            _mutate(b.encoded_b64, _conflicting_digest_id), Expectation.REJECT,
-           "ISO 18013-5 §9.1.2 (valueDigests MUST match; digestID must be unambiguous)",
-           "Two items share a digestID with different values; whichever the verifier "
-           "picks, the conflict must be detected rather than silently resolved.",
+           "ISO 18013-5 §9.3 step 3 / §9.1.2.5: each returned IssuerSignedItem's "
+           "recomputed digest MUST equal the corresponding MSO digest. The second copy "
+           "carries altered bytes, so its digest cannot match — this is a plain step-3 "
+           "violation and needs no uniqueness requirement to justify the REJECT label. "
+           "(The earlier wording \"digestID must be unambiguous\" was dropped: no such "
+           "clause was ever verified.)",
+           "Two items share a digestID with different values. The forged copy fails digest "
+           "equality outright; a verifier that instead resolves the conflict silently may "
+           "surface the attacker's value.",
            anchored=True,
            assertion={"forbidden_values": {"given_name": "FORGED"}}),
 

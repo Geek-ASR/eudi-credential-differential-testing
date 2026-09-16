@@ -857,3 +857,180 @@ denominators would be "unchanged" was imprecise — only the adjusted column is 
 
 Side-effect check: mdoc flagged entries still 5; flagged total 17 → 20, accounted for
 exactly by the three new NO-MECHANISM entries.
+
+## 2026-09-16 (cont.) — @owf/mdoc: the successor, and the worst mistake so far
+
+`@auth0/mdl` is **archived**. Its README: "Development has moved to ...
+openwallet-foundation-labs/mdoc-ts" (npm `@owf/mdoc`). That threatened D-10: a reviewer can
+dismiss a defect in an abandoned library. So: test the successor.
+
+**The mistake.** I read `mdoc-ts`'s `main` branch, found an explicit duplicate-element check
+in `issuer-signed.ts` and an envelope-`docType` cross-check in `device-response.ts`, and
+told the user *both defects are fixed in the successor*. **That was wrong.** Those checks
+sit beside 20 unreleased `.changeset/*.md` files — changesets exist precisely to describe
+changes that have **not shipped**. Verified three ways: at tag `v0.7.0` the strings are
+absent from both source files; the installed 0.7.0 bundle has 0 occurrences of
+"multiple elements" and "must match the docType"; npm `latest` is 0.7.0 while the fixes
+appear only under the `alpha` tag. **Rule, stated for the paper's methodology: source
+reading on a default branch is a hypothesis about a future release, never evidence about a
+shipped artifact. Status claims must be measured against the published package.** This is
+the fourth self-audit that reversed a claim, and the first where I had already told the
+user the wrong thing.
+
+**Measured (both versions, same corpus, valid-baseline gate passed for each — 11/11 checks
+for 0.7.0, 12/12 for the alpha):**
+
+| case | `@owf/mdoc` 0.7.0 (npm latest) | 0.8.0-alpha (unreleased) |
+|---|---|---|
+| duplicate-digest-id | **accept** (defect present) | **reject** — "must not include multiple elements with the same element identifier" |
+| envelope-doctype-mismatch | **accept** (defect present) | **accept** (fix unreachable, see below) |
+| forge / inject / tamper / conflicting / strip-x5chain / expired / untrusted-anchored | reject | reject |
+
+So **D-9/D-10 survives in the maintained successor's current release** (new ID D-12), which
+is the opposite of what source reading suggested, and is a *stronger* result: the duplicate
+defect now spans all three released mdoc implementations. D-11 likewise recurs (D-13), and
+only the **archived** `@auth0/mdl` rejects it — the deprecated library is stricter than its
+replacement on that check.
+
+**Why the alpha's docType fix does not help.** It lives in `DeviceResponse.verify()` *after*
+an unguarded `document.deviceSigned.deviceAuth.verify(...)`. Our issuance artifacts carry no
+`deviceSigned`, and `DeviceResponse.decode()` refuses them outright ("Error decoding
+DeviceSigned: Expected map, received undefined") — probed in both versions rather than
+inferred. The check therefore applies only to device-signed presentations. Recorded as an
+API-reachability finding, not as a missing check.
+
+**Two adapter bugs caught by the gates, one of them serious.**
+1. *Decision logic (serious).* `strip-x5chain` returned ACCEPT on "1 in-scope check passed":
+   verification threw (`CoseCertificateNotFoundError`) after one passing check, and my code
+   treated any non-empty assessment list as a clean result. That is the **same class of bug
+   as the @auth0/mdl adapter bug that once hid D-11** — an aborted verification recorded as
+   an acceptance. Fixed: a throw with no FAILED assessment is a refusal, and `thrown` is now
+   reported as evidence. Both versions now correctly reject.
+2. *Anchor semantics.* The valid baseline initially REJECTED under 0.7.0 because
+   `use_anchor=False` maps to `disableCertificateChainValidation:true`, and 0.7.0 **still**
+   emits a FAILED "Unable to determine a trusted issuance chain" when validation is
+   disabled — so its anchor-less mode rejects even valid credentials. That is degenerate,
+   not a security result; the alpha changes it (changeset `optional-trusted-issuance-chain`).
+   Resolved the way `@auth0/mdl` already is: anchored verification is this API's default, so
+   the adapter always supplies the anchor and `untrusted_issuer` is **skipped as
+   unrepresentable-as-default**, not scored.
+
+**Scoring choice.** The strictness table scores **released** versions only — an unreleased
+alpha is not something any user runs. The 0.8.0-alpha therefore appears as a remediation
+measurement in prose, not as a scored adapter row.
+
+**Counts.** Adapters 5 → **6**; (case, adapter) pairs 98 → **109** (15 mdoc cases − 3
+device-auth − 1 unrepresentable = 11 new rows, exactly as predicted); flagged outcomes
+20 → **22**; defects 11 → **13** (D-12, D-13), counting (library, defect) pairs. Stability
+re-verified: **0 differing decisions of 109**, `make reproduce` and `make verify-stability`
+both exit 0. `owf-mdoc@0.7.0` scores **7/9 (78%)** on both columns — no mechanism gaps, so
+both misses are genuine MISSED-CHECKs.
+
+## 2026-09-16 (cont.) — isomdl: the third lineage, and a latent oracle bug it exposed
+
+Goal: `@owf/mdoc` descends from `@auth0/mdl`, so duplicate-acceptance rested on only **two
+independent lineages** and §7.5 could not claim an ecosystem property. `spruceid/isomdl`
+(Rust) is a genuinely independent third. Built as a subprocess adapter speaking the same
+JSON protocol as the Node shims — no methodology change.
+
+**Release-vs-`main` again, and worse than last time.** crates.io `isomdl` 0.2.0 is from
+**2025-10-09**; `main` is 20 commits ahead, HEAD `fcb49d15` (2026-07-14). The released crate
+has **no value-digest binding at all**: `authentication/mdoc.rs` is 97 lines at the tag vs
+493 on `main`, `issuer_authentication` returns `Result<(), Error>` not `Result<Mso, Error>`,
+there is no `verify_value_digests`, no `check_mso_validity`, and the 0.2.0 `Error` enum has
+no digest-mismatch variant. Upstream commit titles concede it: "Fix digest verification"
+(#132, +241 lines) and "Fix MSO validity period verification" (#133). **Neither is
+published.** So both revisions were tested: released 0.2.0 (scored) and pinned `fcb49d15`
+(pre-release comparison), mirroring the 0.7.0-vs-0.8.0-alpha treatment. Pinned by immutable
+commit, not `branch = "main"`, so the artifact stays reproducible.
+
+**Measured (valid-baseline gate passed for both: released accepts, pinned accepts).**
+
+| case | released 0.2.0 | pinned fcb49d15 |
+|---|---|---|
+| duplicate-digest-id | **accept** | **accept** |
+| conflicting-digest-id | **accept** (forgery) | reject — digest mismatch |
+| forge-data-element | **accept** (forgery) | reject — digest mismatch |
+| inject-element | **accept** (forgery) | reject — no digest for digestID 99 |
+| expired-validity | **accept** | reject — "MSO is expired" |
+| tamper-mso-signature / strip-x5chain | reject | reject |
+
+**The RQ4 answer.** isomdl accepts the duplicate at **both** revisions — including one that
+is otherwise strict, correctly rejecting forging, injection, conflicting IDs and expiry.
+`verify_value_digests` looks each presented item up with `expected_digests.get(&digest_id)`
+and keeps **no consumed-ID set**; `IssuerNamespaces` is a `NonEmptyVec`, so repeats are
+structurally permitted. Duplicate acceptance therefore holds across **three independent
+lineages**, and the §7.5 hedge can be retired.
+
+**Content oracle, and a severity correction against myself.** isomdl 0.2.0 is the second
+CLAIM-FORGERY library (after pyMDOC-CBOR D-1): injected `is_admin: true` and a conflicting
+`given_name: "FORGED"` reach the caller. But the duplicate returns only legitimate values,
+so D-14 is **MISSED-CHECK**, not forgery — the same distinction I got wrong once before.
+
+**Latent corpus defect exposed (predates this experiment).** `_forge` mutated `items[0]`
+while the case asserts on `age_over_18`. Issuance does not preserve element order — three
+regenerations gave items[0] = family_name, age_over_18, age_over_18 — so the *severity* of
+`mdoc/forge-data-element` was a coin flip across runs. It never surfaced because every
+other mdoc library rejects that input and so never produces a payload; isomdl is the first
+to accept it. Fixed to target by name via `_idx_of`. The sibling operators were already
+name-targeted (`_duplicate_digest_id`, `_conflicting_digest_id`) or fixed (`_inject`), so
+the duplicate results are unaffected and no previously published number changes.
+
+**Methodology limitation now on record:** `check_stability.py` compares *decisions* only,
+so it passed 118/118 while this severity nondeterminism was live. Decision-stability does
+not imply classification-stability.
+
+## 2026-09-16 (cont.) — freeze tasks, and withdrawing my own headline
+
+Four tasks to close the experimental phase. Two produced self-corrections that matter more
+than the tasks themselves.
+
+**1. The duplicate-`digestID` headline was overstated, and is withdrawn.** Our oracle
+labelled `mdoc/duplicate-digest-id` MUST-REJECT citing "ISO 18013-5 §9.1.2 (each digestID
+is covered once)" — a clause I paraphrased and never verified. The §9.3 validation
+procedure has **five steps** (DS certificate; `IssuerAuth` signature; per-item digest
+equality; `DocType` match; `ValidityInfo`) and imposes **no uniqueness requirement**. A
+byte-identical duplicate *satisfies* step 3. Three independent sources that enumerate the
+procedure agree — pyMDOC-CBOR's `docs/DIAGN-VALIDATE.md` (verbatim), walt.id's verifier
+docs (8 steps), UIDAI's Aadhaar mdoc spec — none mentions duplicates. My justification had
+cited RFC 9901 §7.3, which governs a *different format*.
+→ Relabelled REJECT → **AMBIGUOUS**. D-9/D-10/D-12/D-14 **withdrawn as defects** and
+reclassified as a specification gap addressed to SC17/WG10, not to maintainers who are
+behaving conformantly. Defects **16 → 12 across five libraries**. IDs retired in place, not
+renumbered. Consequence worth stating: **`@auth0/mdl` now has no defects at all** and
+scores **10/10 (100%)** — the archived library is the strictest mdoc implementation tested.
+Conversely the ISO quote *strengthened* D-11/D-13: step 4 mandates the envelope-`docType`
+check verbatim, so the old "paywalled, judgement call" caveat is gone.
+
+**2. MD-5c, and a fixture bug that nearly became a false finding.** MD-5a duplicates
+`digestID` **and** `elementIdentifier` at once, so it cannot say which invariant fails. A
+pure `digestID`-only duplicate that still passes digest binding is impossible by
+construction (matching the MSO digest requires identical bytes). So the separating case has
+to come from the **issuer**: two digest-valid items sharing an identifier under distinct
+`digestID`s, built by driving `MsoIssuer` directly and injecting a paired
+`disclosure_map`/`hash_map` entry before signing.
+
+First run: `@owf/mdoc` **rejected** it while the other three accepted — which looked
+exactly like identifier-uniqueness enforcement. It was not. The reason string read *"Error
+decoding DeviceKey ✖ Expected key '1' to be defined"*: I had replicated
+`MdocCborIssuer.new()` but skipped its conversion of the device key into a COSE map
+`{1: kty, -1: crv, -2: x, -3: y}`, passing the raw `PKEY` dict instead. The other three
+never inspect `deviceKey` on this path, so only one adapter dissented — and a single
+dissent is exactly what reads as a finding. **Reason strings caught it; the decision alone
+would have misled.** After the fix: all four accept, and every library that returns a
+payload surfaces `given_name: "Mallory"` — last-wins. Neither invariant is enforced
+anywhere in the released ecosystem.
+
+**3. Stability now compares classifications, not just decisions.** `check_stability.py`
+imports `run_demo.build_adapters()` (extracted for the purpose, so the roster cannot drift)
+and rebuilds `gaps_by_adapter` exactly as `render_report` does, then compares both the
+decision map and the `classify()` label map across runs. Verified beforehand that
+`results.json` persists `payload`, so CLAIM-FORGERY reproduces from the artifact rather
+than silently degrading to MISSED-CHECK.
+
+**4. Frozen state.** 7 adapters · **40 cases** · **122 (case, adapter) pairs** ·
+**23 flagged** · **12 defects across five libraries**, two of them CLAIM-FORGERY (D-1, D-15).
+Strictness: auth0-mdl 10/10, `@sd-jwt/core` 19/21 (95% adjusted), owf-mdoc 7/8,
+sd-jwt-python 16/21, sd-jwt-meeco 13/21, pymdoccbor 6/9, isomdl 2/6. `make reproduce`,
+`make poc`, `make verify-stability` all exit 0; **0 decisions differing, 0 classifications
+differing**, 0/40 byte-identical.

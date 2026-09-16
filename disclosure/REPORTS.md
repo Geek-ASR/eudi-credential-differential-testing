@@ -1,8 +1,24 @@
 # Coordinated Disclosure — draft reports
 
-Five **genuine defects** (MISSED-CHECK or CLAIM-FORGERY) found by the differential
-harness. Insecure defaults and capability gaps are listed separately at the end: they are
-worth reporting as hardening feedback but are not defects in the same sense.
+**Twelve genuine defects** (MISSED-CHECK or CLAIM-FORGERY) across **five libraries**,
+found by the differential harness. IDs count **(library, defect) pairs**, so one shared
+defect appearing in several implementations carries several IDs.
+
+Two of the twelve are **CLAIM-FORGERY** — attacker-controlled values verified and
+delivered to the relying party: D-1 (pyMDOC-CBOR, untrusted issuer) and D-15 (isomdl,
+no value-digest binding in the released crate).
+
+> **WITHDRAWN 2026-09-16 — D-9, D-10, D-12, D-14 (duplicate `digestID`).** These were
+> reported as defects on the basis of a clause we never verified. ISO 18013-5's §9.3
+> validation procedure has five steps and imposes **no uniqueness requirement** on
+> presented items; a byte-identical duplicate *satisfies* step 3, because its digest does
+> equal the corresponding MSO digest. Accepting it therefore appears to be **conformant**,
+> and these four are not library defects. They are reclassified as a **specification gap**
+> and reported to the standards body rather than to maintainers — see the section below.
+> IDs are retired in place, not renumbered, so existing cross-references stay valid.
+> **`@auth0/mdl` consequently has no defects at all** in this study. Insecure defaults and capability gaps are listed separately at
+the end: they are worth reporting as hardening feedback but are not defects in the same
+sense.
 
 **Status: drafts — nothing has been sent yet.** Before contacting any maintainer:
 re-verify against the latest release, confirm the PoC runs from a clean checkout, and
@@ -124,15 +140,55 @@ allow an embargo (90 days is the norm), and only then publish.
 * **Summary:** `exp` does not appear anywhere in the published dist (0 files); expired
   credentials verify. Same rationale and fix as D-6.
 
-## D-9 / D-10 — pyMDOC-CBOR *and* @auth0/mdl: duplicate `digestID` accepted
+## ~~D-9 / D-10 / D-12 / D-14~~ — WITHDRAWN as defects; reclassified as a SPECIFICATION GAP
 
-* **Components:** `pymdoccbor` 1.4.0 (D-9) and `@auth0/mdl` 3.0.1 (D-10)
-* **Class:** MISSED-CHECK (both)
+> **Do not send this as a vulnerability report.** The analysis below stands as a finding
+> about ISO/IEC 18013-5 itself, and belongs to the standards body (ISO/IEC JTC1/SC17/WG10)
+> and to profile authors (eIDAS ARF, OpenID HAIP) — not to library maintainers, who are
+> behaving conformantly. The measurement is unchanged; only its interpretation is.
+>
+> **Why withdrawn.** The §9.3 validation procedure enumerates five steps — validate the DS
+> certificate; verify the IssuerAuth signature; recompute each returned item's digest and
+> check equality against the MSO; verify the MSO `DocType` matches the `Documents`
+> structure; validate `ValidityInfo`. None imposes uniqueness on presented items, and a
+> byte-identical duplicate satisfies step 3. Three independent sources that enumerate the
+> procedure agree: pyMDOC-CBOR's `docs/DIAGN-VALIDATE.md` (quotes the standard verbatim),
+> walt.id's verifier documentation (8 steps), and UIDAI's Aadhaar mdoc specification —
+> none mentions duplicates. Our original justification cited RFC 9901 §7.3, which governs
+> a *different format*.
+>
+> **The finding that survives, and is stronger.** RFC 9901 §7.3 states that a digest "MUST
+> match at most one disclosure", and **all three** SD-JWT libraries enforce it. ISO
+> 18013-5 states no equivalent, and **no mdoc implementation enforces it — across three
+> independent lineages** (pyMDOC-CBOR; the `@auth0/mdl`→`@owf/mdoc` line; SpruceID's Rust
+> `isomdl`), in three languages, by three teams. Uniform behaviour tracking the
+> specification, not the codebase, is what distinguishes a specification gap from a
+> coding slip. The CDDL corroborates the mechanism: `DigestIDs = { + DigestID => Digest }`
+> is a map on the MSO side, so uniqueness holds there structurally, while the presented
+> side is an array, permitting repeats precisely where verification must decide.
+>
+> **Recommendation to SC17/WG10:** state a uniqueness requirement for presented
+> `IssuerSignedItem`s as explicitly as RFC 9901 §7.3 does for disclosures.
+
+### Retained for the record — original measurement (interpretation superseded above)
+
+* **Components:** `pymdoccbor` 1.4.0 (D-9), `@auth0/mdl` 3.0.1 (D-10),
+  **`@owf/mdoc` 0.7.0 (D-12)**, and **`isomdl` 0.2.0 (D-14)** — SpruceID's Rust
+  implementation, a genuinely independent third lineage.
+* **Class:** MISSED-CHECK (all four)
 * **Summary:** an mdoc in which the **same `IssuerSignedItem` appears twice** under one
-  namespace verifies successfully in both libraries. Because the duplicate carries
-  identical bytes, its MSO `valueDigest` still matches, so the digest check cannot catch
-  it — only an explicit "each `digestID` is consumed at most once" check can.
+  namespace verifies successfully in every implementation tested. Because the duplicate
+  carries identical bytes, its MSO `valueDigest` still matches, so the digest check cannot
+  catch it — only an explicit "each `digestID` is consumed at most once" check can.
   `@auth0/mdl` reports "11 in-scope checks passed" for such a document.
+* **Third-lineage confirmation (the decisive datum):** `isomdl` accepts the duplicate at
+  **both** revisions tested — including a pinned `main` commit (`fcb49d15`) that is
+  otherwise strict, correctly rejecting forged values, injected elements, conflicting
+  `digestID`s and expired MSOs. Its `verify_value_digests` iterates the presented items
+  and looks each up with `expected_digests.get(&digest_id)`, keeping **no record of which
+  `digestID`s have been consumed**; `IssuerNamespaces` is a `NonEmptyVec`, which permits
+  repeats structurally. Because `@owf/mdoc` descends from `@auth0/mdl`, isomdl is what
+  raises this from two independent lineages to **three**.
 * **Impact:** medium. No attacker-controlled value is introduced (the payload still
   carries the legitimate claim), so this is **not** claim forgery. The risk lies in
   relying parties that count, enumerate, or index disclosed elements, and in the general
@@ -143,15 +199,41 @@ allow an embargo (90 days is the norm), and only then publish.
   duplicate detection.
 * **Cross-format note (useful for maintainers):** every SD-JWT library we tested enforces
   the analogous rule — presenting the same Disclosure twice is explicitly rejected
-  ("Duplicate disclosure hash …"). The mdoc side has no equivalent check in either
-  independent implementation.
+  ("Duplicate disclosure hash …"). No mdoc implementation we tested has an equivalent
+  check, across three independent lineages.
+* **Where to report this (important):** `auth0-lab/mdl` is **archived and deprecated** —
+  its README directs users to `openwallet-foundation-labs/mdoc-ts` (npm `@owf/mdoc`).
+  D-10 therefore has no upstream fix path and should be reported to the successor, under
+  the OpenWallet Foundation policy (GitHub draft advisory; ack ≤2 business days; embargo
+  ≤90 days; GitHub is the CNA, so this route can yield a CVE).
+* **Status in the successor (measured 2026-09-16, not inferred):** `@owf/mdoc` 0.7.0
+  **accepts** the duplicate — the defect survives in the maintained successor's current
+  release. It is **fixed in the unreleased `0.8.0-alpha`**, which rejects with
+  "Namespace … must not include multiple elements with the same element identifier".
+  Note the fix keys on `elementIdentifier`, not `digestID`.
+  *Methodological caveat we record against ourselves:* reading the project's `main`
+  branch suggested the defect was already fixed. It is not — those changes sit beside 20
+  unreleased `.changeset` files. Only running the corpus against the published artifact
+  established the true status.
 * **Repro:** harness case `mdoc/duplicate-digest-id`.
-* **Suggested fix:** track consumed `digestID`s per namespace during verification and
-  reject a repeat, mirroring RFC 9901 §7.3's "a digest MUST match at most one disclosure".
+* **Suggested hardening (NOT a vulnerability fix):** tracking consumed `digestID`s per
+  namespace and rejecting a repeat is defensible defence-in-depth, mirroring RFC 9901
+  §7.3. But since ISO mandates no such check, a library that omits it is conformant, and
+  this should be offered as hardening feedback rather than filed as a security issue.
+* **Construct-validity note we record against ourselves:** the operator appends the *same*
+  item, so it duplicates `digestID` **and** `elementIdentifier` at once and cannot say
+  which invariant a library enforces. A pure `digestID`-only duplicate that still passes
+  digest binding is impossible by construction — matching the MSO digest requires
+  identical bytes, which repeats the identifier too. The complementary case
+  (`duplicate_element_identifier`, two digest-valid items sharing an identifier under
+  distinct `digestID`s) separates them. **Measured: all four implementations accept that
+  too**, and each that returns a payload surfaces the *second* value ("Mallory", not the
+  legitimate "Alice") — resolution is last-wins. So neither invariant is enforced anywhere
+  in the released ecosystem, which broadens the specification gap rather than narrowing it.
 
-## D-11 — pyMDOC-CBOR: unsigned envelope `docType` not checked against the signed MSO
+## D-11 / D-13 — pyMDOC-CBOR *and* @owf/mdoc: unsigned envelope `docType` not checked
 
-* **Component:** `pymdoccbor` 1.4.0
+* **Components:** `pymdoccbor` 1.4.0 (D-11) and `@owf/mdoc` 0.7.0 (D-13)
 * **Class:** MISSED-CHECK (credential-type confusion)
 * **Summary:** `docType` appears twice — once in the **unsigned** Document envelope and
   once inside the **signed** MSO. Setting the envelope copy to an unrelated value
@@ -163,14 +245,80 @@ allow an embargo (90 days is the norm), and only then publish.
 * **Independent corroboration:** `@auth0/mdl` 3.0.1 rejects the identical document with
   *"The issuerAuth docType must be org.attacker.fake.1"*, i.e. it explicitly cross-checks
   the envelope against the signed MSO. The check is clearly implementable.
+* **Also affected — the successor (measured 2026-09-16):** `@owf/mdoc` 0.7.0 **accepts**
+  this document. Of the four mdoc implementations tested, only the *archived*
+  `@auth0/mdl` rejects it: the deprecated library is stricter here than its maintained
+  replacement. (`isomdl` is not counted either way — its `IssuerSigned` carries no
+  envelope `docType` at all, so the comparison is structurally unrepresentable at that
+  layer rather than skipped.) The successor's unreleased `0.8.0-alpha` does add the check
+  ("The docType of the document must match the docType of the mobile security object",
+  citing ISO 18013-5 **9.3.1 step 4**), but it sits in `DeviceResponse.verify()` *after*
+  an unguarded `document.deviceSigned.deviceAuth.verify(...)`, and
+  `DeviceResponse.decode()` rejects an issuer-signed artifact outright
+  ("Error decoding DeviceSigned: Expected map, received undefined"). So for credentials
+  presented without device authentication the check is unreachable in both versions —
+  verified by probing the API, not assumed from source.
+* **This also resolves our earlier caveat:** the alpha's own comment cites ISO 18013-5
+  9.3.1 step 4 for this requirement, giving a clause reference we could not obtain
+  directly because the standard is paywalled.
 * **Repro:** harness case `mdoc/envelope-doctype-mismatch`.
 * **Suggested fix:** after verifying `issuerAuth`, compare the envelope `docType` with the
   MSO `docType` and reject on mismatch (or ignore the envelope copy entirely and expose
   only the signed value to callers).
-* **Honest caveat for the report:** we could not verify the exact ISO 18013-5 clause
-  requiring this, as the standard is paywalled. The argument rests on the general
-  principle that signed data outranks unsigned data, plus the corroborating
-  implementation above.
+* **Normative basis — caveat now resolved.** An earlier draft of this report said the
+  exact ISO clause could not be verified because the standard is paywalled. It has since
+  been established from sources that quote the standard's own text: the ISO 18013-5 §9.3
+  validation procedure lists, as **step 4**, *"Verify that the DocType in the MSO matches
+  the relevant DocType in the Documents structure."* This is corroborated three ways —
+  pyMDOC-CBOR's own `docs/DIAGN-VALIDATE.md` reproduces the numbered procedure verbatim;
+  walt.id's verifier documentation independently enumerates the same steps including
+  "Verify the `doc_type`"; and `@owf/mdoc`'s unreleased code cites "18013-5 9.3.1 step 4"
+  at the exact check. The requirement is therefore normative, not an inference from
+  "signed data outranks unsigned data" — which strengthens this report from a judgement
+  call to a conformance failure.
+
+## D-15 — isomdl: released crate performs no value-digest binding (**CLAIM-FORGERY**)
+
+* **Component:** `isomdl` 0.2.0 — the only version published on crates.io (2025-10-09)
+* **Class:** CLAIM-FORGERY (data-element authenticity bypass)
+* **Summary:** `issuer_authentication()` in the released crate verifies **only** the
+  COSE_Sign1 signature over the MSO. It never recomputes the digest of a disclosed
+  `IssuerSignedItem` against the MSO's `valueDigests`, so a holder can alter element
+  values, or add entirely new elements, while reusing the genuine issuer signature.
+* **Impact — measured with a content oracle, not inferred:** the forged values reach the
+  relying party. Verification returns `Ok` and the caller reads back an **injected**
+  element absent from the MSO (`is_admin: true`, `digestID` 99), and, for a duplicated
+  item carrying a conflicting value, the attacker's copy (`given_name: "FORGED"`). An
+  altered element value is likewise accepted and surfaced (`age_over_18: "FORGED"` — an
+  age-assertion flipped from a boolean to attacker text, which a relying party gating on
+  age would consume). This is claim forgery, not lenient parsing.
+* **Evidence, from five independent angles:** `verify_value_digests` does not exist at tag
+  `isomdl/v0.2.0` (`authentication/mdoc.rs` is 97 lines there vs 493 on `main`);
+  `issuer_authentication` returns `Result<(), Error>` rather than `Result<Mso, Error>`;
+  the 0.2.0 `Error` enum has no digest-mismatch variant; `reader.rs`,
+  `presentation/mod.rs`, `device.rs`, `mso.rs` and `authentication/mod.rs` contain zero
+  occurrences of `value_digests.get` / `digest_algorithm.digest`; and the behaviour above.
+* **Already fixed upstream, but UNRELEASED:** commit `3b31f1b` ("Fix digest verification",
+  #132, 2026-07-14) adds `verify_value_digests` (+241 lines). Verified: a build pinned to
+  `fcb49d15` correctly rejects the same inputs with *"digest mismatch for element
+  \"age_over_18\""* and *"MSO has no digest for digestID DigestId(99)"*. **The fix has
+  never been published to crates.io** — anyone running `cargo add isomdl` today gets the
+  vulnerable code, nine months after the release.
+* **Repro:** harness cases `mdoc/forge-data-element`, `mdoc/inject-element`.
+* **Suggested fix:** cut a release. This needs no new code, only publication.
+
+## D-16 — isomdl: released crate never checks MSO `validityInfo`
+
+* **Component:** `isomdl` 0.2.0
+* **Class:** MISSED-CHECK
+* **Summary:** an mdoc whose MSO `validityInfo.validUntil` is in the past (2021) verifies
+  successfully; the released crate has no `check_mso_validity` and no validity-window
+  logic on the issuer-authentication path.
+* **Also fixed only in unreleased code:** commit `fcb49d15` ("Fix MSO validity period
+  verification", #133) adds `check_mso_validity`; pinned to that commit the same input is
+  rejected with *"MSO is expired"*. Same remediation as D-15: publish a release.
+* **Repro:** harness case `mdoc/expired-validity`.
+* **Note:** this is the same defect class as D-2 (pyMDOC-CBOR), now in a second lineage.
 
 ---
 

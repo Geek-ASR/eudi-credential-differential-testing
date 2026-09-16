@@ -1,0 +1,11 @@
+[package]
+name = "isomdl_probe_released"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+isomdl = "=0.2.0"
+serde_json = "1"
+base64 = "0.13"
+ciborium = "0.2"
+coset = "0.3.8"

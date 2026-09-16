@@ -1,0 +1,12 @@
+[package]
+name = "isomdl_probe_pinned"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+isomdl = { git = "https://github.com/spruceid/isomdl", rev = "fcb49d15ad9d54afa028a12183ee7fab1e46a5dc" }
+serde_json = "1"
+base64 = "0.13"
+ciborium = "0.2"
+coset = "0.3.8"
+time = "0.3"
