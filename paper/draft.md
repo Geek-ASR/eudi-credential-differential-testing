@@ -130,14 +130,25 @@ intended behaviour, since a library should not be penalised for lacking an API t
 implementation in the ecosystem offers.
 
 ### 7.2 Eleven evidence-backed defects
-D-1 pymdoccbor untrusted issuer (**CLAIM-FORGERY**) · D-2 pymdoccbor MSO validity ·
-D-3/D-4 sd-jwt-python unreferenced disclosures (forge + inject, no KB) ·
-D-6 sd-jwt-python `exp` (literal `# TODO: Check exp/nbf/iat` at `verifier.py:66`) ·
-D-5 @meeco KB `typ` · D-7 @meeco KB `sd_hash` (absent from its entire dist) ·
-D-8 @meeco `exp` · **D-9/D-10 duplicate `digestID` accepted by *both* mdoc libraries**
-(pymdoccbor and @auth0/mdl) · **D-11 pymdoccbor accepts an unsigned-envelope `docType`
-that contradicts the signed MSO** (credential-type confusion; @auth0/mdl rejects the same
-document). Details and draft advisories: `disclosure/REPORTS.md`.
+Numbering follows `disclosure/REPORTS.md`, which is authoritative because those are the
+advisories sent to maintainers.
+
+| ID | Library | Defect | Class |
+|---|---|---|---|
+| D-1 | pyMDOC-CBOR | no issuer trust-anchor validation by default | **CLAIM-FORGERY** |
+| D-2 | pyMDOC-CBOR | MSO `validityInfo` never checked | MISSED-CHECK |
+| D-3 | sd-jwt-python | unreferenced disclosures silently dropped (no KB) | MISSED-CHECK |
+| D-4 | @meeco/sd-jwt | KB-JWT `typ` never validated | MISSED-CHECK |
+| D-5 | @meeco/sd-jwt | unregistered `_sd_alg` accepted | MISSED-CHECK |
+| D-6 | sd-jwt-python | `exp`/`nbf` never enforced (`# TODO: Check exp/nbf/iat`, `verifier.py:66`) | MISSED-CHECK |
+| D-7 | @meeco/sd-jwt | KB-JWT `sd_hash` never validated (absent from its entire dist) | MISSED-CHECK |
+| D-8 | @meeco/sd-jwt | `exp` never enforced | MISSED-CHECK |
+| D-9 | pyMDOC-CBOR | duplicate `digestID` accepted | MISSED-CHECK |
+| D-10 | @auth0/mdl | duplicate `digestID` accepted | MISSED-CHECK |
+| D-11 | pyMDOC-CBOR | unsigned-envelope `docType` contradicting the signed MSO | MISSED-CHECK |
+
+D-9/D-10 are the same defect in two independent implementations, and D-11 is rejected by
+@auth0/mdl — so the mdoc findings are not attributable to a single codebase.
 
 ### 7.3 Cross-implementation divergence (RQ1)
 sd-jwt-python is a **lone outlier (1 of 3)** on unreferenced disclosures: both
