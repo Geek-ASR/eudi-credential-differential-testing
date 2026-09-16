@@ -780,10 +780,12 @@ by design. **TODO:** Dockerfile once a Docker host is available; Zenodo DOI.
 1. ~~MD-6/MD-7 device-auth + SessionTranscript replay corpus~~ — **done**.
 2. Fourth SD-JWT implementation owning its full validation chain (a Go or Rust verifier;
    would also retest the duplicate-JSON-key result under a different parser convention).
-3. Coordinated disclosure outcomes. Six reports are drafted and routed by each project's
-   own published policy; three email-routed reports (isomdl, `@meeco/sd-jwt`, `@owf/mdoc`)
-   were handed over for delivery on 2026-09-17. Outstanding: maintainer responses and
-   embargo expiry (30 days for isomdl, 90 for the rest), the two GitHub private-advisory
-   filings (pyMDOC-CBOR, sd-jwt-python), and the specification-gap submissions to the EUDI
-   ARF and OpenID HAIP.
+3. Coordinated disclosure outcomes. Six reports are routed by each project's own published
+   security policy. **Three were sent on 2026-09-17**: isomdl (embargo expires
+   **2026-10-17** — 30 days, since the fix is merged upstream and needs only publishing),
+   `@meeco/sd-jwt` and `@owf/mdoc` (90 days from acknowledgement, expiring late December
+   2026). **This paper cannot be submitted or circulated before the latest expiry**, as
+   §7.2 and §7.5 both rest on embargoed material. Outstanding: maintainer responses, the
+   two GitHub private-advisory filings (pyMDOC-CBOR, sd-jwt-python), and the
+   specification-gap submissions to the EUDI ARF and OpenID HAIP.
 4. Docker + DOI; refresh all numbers via `make reproduce`.

@@ -1315,3 +1315,49 @@ general carelessness about unsigned data.
 - Disclosure outcomes still pending: three emails handed over for manual sending, two GHSA
   filings awaiting authorisation, ARF needs PGP + naming consent, HAIP needs an IPR
   signature.
+
+## 2026-09-17 (cont.) — three reports delivered; the embargo clocks start
+
+The researcher sent the three email-routed reports today. This is the entry that fixes the
+disclosure timeline, because every downstream date is measured from it and the paper cannot
+be submitted until the last window closes.
+
+**Delivered 2026-09-17.**
+
+| Report | Recipient | Window | Expires |
+|---|---|---|---|
+| isomdl — D-15 (CLAIM-FORGERY), D-16 | `simon.bihel@spruceid.com` | **30 days** | **2026-10-17**, or on release, whichever first |
+| `@meeco/sd-jwt` — D-4, D-5, D-7, D-8 | `security@meeco.me` | 90 days from ack | ~**2026-12-21** (ack due 2026-09-22) |
+| `@owf/mdoc` — D-13 | `security@openwallet.foundation` | 90 days from ack | ~**2026-12-16** |
+
+→ **Publication floor: late December 2026.** §7.2 and §7.5 both rest on embargoed material,
+so the venue deferral was not procrastination — there was never a submission window before
+then. Recorded in `draft.md` §11 as a hard constraint rather than a note.
+
+**Follow-up dates, so silence is noticed rather than assumed.** Meeco's policy promises
+acknowledgement within **3 business days → 2026-09-22**, and commits to explaining a
+decline; that is the only one with a contractual response time. SpruceID and OWF state no
+window, so a two-week checkpoint of **2026-10-01** applies to both before assuming
+non-receipt. isomdl is the one to watch: its remediation is *publication of an already
+merged fix*, so it could resolve without any reply to us — check crates.io, not the inbox.
+
+**Why isomdl got 30 days and not 90.** There is no fix to develop. #132 and #133 are merged
+and verified against a pinned build; the defect persists only because no release was cut.
+A 90-day window would protect nobody while a live claim-forgery sits on crates.io with
+4,846 downloads. On expiry without a release, the stated intent is a RustSec advisory so
+`cargo audit` warns downstream — declared in the report itself rather than sprung.
+
+**Still unsent, and deliberately still marked so.** Two GitHub private advisories
+(pyMDOC-CBOR D-1/D-2/D-11; sd-jwt-python D-3/D-6) await authorisation — they route through
+GHSA, not email, so today's sends do not cover them. The specification-gap report needs PGP
+encryption and a naming-consent decision for the EC, and an OpenID IPR signature for HAIP;
+neither can be delegated. Verified in both directions that the three sent reports no longer
+claim to be unsent **and** that these three still do — the asymmetric risk being a false
+record of disclosure, which is worse than a stale one.
+
+### Next actions
+- **2026-09-22:** Meeco acknowledgement due. Follow up if silent.
+- **2026-10-01:** two-week checkpoint for SpruceID and OWF.
+- **2026-10-17:** isomdl embargo expires — re-check crates.io for a release before acting.
+- Authorise (or decline) the two GHSA filings; decide EC naming consent; sign OpenID IPR.
+- Paper work continues meanwhile: Docker, Zenodo DOI, fourth independent SD-JWT verifier.

@@ -20,10 +20,25 @@ no value-digest binding in the released crate).
 the end: they are worth reporting as hardening feedback but are not defects in the same
 sense.
 
-**Status: drafts — nothing has been sent yet.** Before contacting any maintainer:
-re-verify against the latest release, confirm the PoC runs from a clean checkout, and
-give a clear remediation suggestion. Report privately first (security policy / advisory),
-allow an embargo (90 days is the norm), and only then publish.
+**Status as of 2026-09-17 — three sent, three pending.**
+
+| Report | Route | Status | Embargo expires |
+|---|---|---|---|
+| isomdl (D-15, D-16) | `simon.bihel@spruceid.com` | **SENT 2026-09-17** | **2026-10-17** (30d, or on release) |
+| `@meeco/sd-jwt` (D-4, D-5, D-7, D-8) | `security@meeco.me` | **SENT 2026-09-17** | ~2026-12-21 (90d from ack; ack due 2026-09-22) |
+| `@owf/mdoc` (D-13) | `security@openwallet.foundation` | **SENT 2026-09-17** | ~2026-12-16 (90d from ack) |
+| pyMDOC-CBOR (D-1, D-2, D-11) | GitHub private advisory | not filed — awaiting authorisation | — |
+| sd-jwt-python (D-3, D-6) | GitHub private advisory | not filed — awaiting authorisation | — |
+| Specification gap (§9.3) | EC VDP email + OpenID HAIP issue | not sent — needs PGP, naming consent, IPR signature | — |
+
+**No public write-up before the latest applicable expiry**, which on current dates is
+**late December 2026**. The paper's §7.2 and §7.5 both depend on embargoed material.
+
+Before contacting any remaining maintainer: re-verify against the latest release, confirm
+the PoC runs from a clean checkout, and give a clear remediation suggestion. Report
+privately first (security policy / advisory), allow an embargo (90 days is the norm), and
+only then publish. One vendor already shipped a release mid-study, so re-verification is
+not a formality.
 
 ---
 

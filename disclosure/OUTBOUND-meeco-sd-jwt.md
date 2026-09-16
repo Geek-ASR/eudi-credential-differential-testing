@@ -1,7 +1,22 @@
 # @meeco/sd-jwt 1.2.4 — key-binding proof does not bind presented content, plus three missing checks
 
-**Status: DRAFT — NOT SENT.**
-Prepared 2026-09-16. Facts re-verified against npm and the repository on that date.
+**Status: SENT 2026-09-17.**
+Prepared 2026-09-16. Facts re-verified against npm and the repository on that date, and
+again on 2026-09-17 immediately before sending — `@meeco/sd-jwt` 1.2.4 still latest,
+published 2026-08-24.
+
+> **Delivery log.** **2026-09-17: sent** by the reporter to `security@meeco.me`, the address
+> the repository's `SECURITY.md` mandates, with the subject line recorded in
+> `OUTBOUND-meeco-sd-jwt-email.txt`. Covers D-7 (`sd_hash`), D-4 (KB `typ`), D-5
+> (`_sd_alg`), D-8 (`exp`).
+>
+> **Acknowledgement due 2026-09-22.** Their policy promises a response within 3 business
+> days and commits to explaining a decline. If nothing arrives by then, follow up on the
+> same thread before considering any escalation.
+>
+> **Embargo: 90 days from acknowledgement.** Acknowledged on 2026-09-22, that expires
+> **2026-12-21**. No public write-up of these four defects before then, and the paper's
+> §7.2 must not be published ahead of that date.
 
 - **Covers:** internal refs D-7 (`sd_hash`), D-4 (KB `typ`), D-5 (`_sd_alg`), D-8 (`exp`).
 - **Recipient / route:** **email `security@meeco.me`.** The repository's `SECURITY.md`

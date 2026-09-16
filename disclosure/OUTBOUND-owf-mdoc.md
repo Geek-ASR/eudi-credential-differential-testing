@@ -1,8 +1,23 @@
 # @owf/mdoc 0.8.0 — the envelope `docType` check is unreachable for issuer-signed presentations
 
-**Status: DRAFT — NOT SENT.**
+**Status: SENT 2026-09-17.**
 Prepared 2026-09-16. Facts re-verified against npm and the published 0.8.0 bundle on that
-date — the same day 0.8.0 was released.
+date — the same day 0.8.0 was released — and again on 2026-09-17 immediately before
+sending, with 0.8.0 still `latest`.
+
+> **Delivery log.** **2026-09-17: sent** by the reporter to `security@openwallet.foundation`,
+> the address the `identity-common-ts` `SECURITY.md` mandates, using that policy's
+> prescribed subject format verbatim. Covers D-13.
+>
+> **No acknowledgement window is stated** in their policy, unlike Meeco's. If no reply
+> arrives within two weeks (by **2026-10-01**), follow up before assuming non-receipt.
+>
+> **Embargo: 90 days from acknowledgement** — approximately **2026-12-16** if acknowledged
+> promptly.
+>
+> **Re-verify before any public write-up.** This vendor published 0.8.0 mid-study and it
+> changed two results; the finding is pinned to that release, and a 0.8.1 or 0.9.0 could
+> move it again. `make reproduce` against the then-current version is the check.
 
 - **Covers:** internal ref D-13.
 - **Recipient / route:** **email `security@openwallet.foundation`.** The

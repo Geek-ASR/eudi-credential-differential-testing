@@ -1,8 +1,26 @@
 # isomdl 0.2.0 — published crate omits value-digest binding and MSO validity checks
 
-**Status: APPROVED TO SEND 2026-09-16 — SEND ATTEMPTED, BLOCKED, NOT DELIVERED.**
+**Status: SENT 2026-09-17. Embargo expires 2026-10-17.**
 Prepared 2026-09-16. Facts re-verified against crates.io, the repository and the
-RustSec/OSV advisory databases on that date.
+RustSec/OSV advisory databases on that date, and again on 2026-09-17 immediately before
+sending — `isomdl` 0.2.0 still the only current release, not yanked, 4,846 downloads.
+
+> **2026-09-17 — DELIVERED.** Sent by the reporter to `simon.bihel@spruceid.com` after the
+> connector route failed twice (log below). The wire text sent is
+> `OUTBOUND-isomdl-email.txt` verbatim. Covers D-15 (CLAIM-FORGERY) and D-16.
+>
+> **The 30-day window therefore runs 2026-09-17 → 2026-10-17**, or until a fixed release is
+> published, whichever comes first. Thirty rather than ninety because there is no fix to
+> develop: #132 and #133 are merged and verified, and the remediation is publication.
+>
+> **No acknowledgement policy exists** — SpruceID publishes no `SECURITY.md`, no org
+> policy, no `security.txt`, and private vulnerability reporting is disabled. If no reply
+> arrives by **2026-10-01**, follow up on the same thread; `tj.zhang@spruceid.com` was
+> identified as a redundancy contact but deliberately not cc'd on the first send.
+>
+> **On expiry, if no release has shipped:** the stated intent is to request a RustSec
+> advisory for 0.2.0 so `cargo audit` warns downstream users. Re-verify crates.io first —
+> this is the only report whose remediation could land without any reply to us.
 
 > **Delivery log.** 2026-09-16: sending to `simon.bihel@spruceid.com` was authorised and
 > attempted through the Gmail connector. Both `send_message` and `create_draft` were
