@@ -1185,3 +1185,54 @@ for "measure published artifacts, treat source as hypothesis".
   plus @owf/mdoc. Gmail connector holds read-only scopes, so none can be sent from here.
 - Strictness figures stay as measured against 0.7.0 and are labelled as such. Three probe
   cases do not license restating a 9-case score for 0.8.0.
+
+## 2026-09-17 — re-verification holds, second send fails, and the spec-gap venues resolve
+
+**1. Nothing moved overnight, which is itself the result.** Before any send, all five targets
+were re-checked: `isomdl` **0.2.0 still latest, not yanked** (4,846 downloads, no release
+since 2025-10-09); `pymdoccbor` 1.4.0; `sd-jwt` 0.10.4; `@meeco/sd-jwt` 1.2.4; `@owf/mdoc`
+0.8.0 with only an `0.8.1-alpha` beside it. Every draft's claims therefore still hold. This
+check is not ceremony — yesterday `@owf/mdoc` shipped mid-session and flipped two findings,
+so "verified yesterday" is not "true today".
+
+**2. The isomdl send failed a second time, identically.** Insufficient OAuth scope again;
+the connector holds read-level access only. **No third attempt will be made** — retrying a
+capability that cannot change from here is noise. Recorded in the delivery log with the
+re-verification date, since that log is what establishes when the embargo clock starts.
+
+**3. The ARF's obvious door was the wrong one.** `arf-alignment-finding.yml` looks like an
+exact fit by name. Reading it rules it out: it is scoped to ARF 3.0.0 alignment with
+*amending EU instruments*, requiring Epic (CIR 2024/2977, CIR 2025/848, FCAF), Driver
+("amending instrument and article") and Source ("ARF file(s), sections, and HLR
+identifiers"). This finding has no amending instrument, no epic and no HLR — it concerns an
+external standard the ARF references. Filing there would have meant inventing values for
+required fields, which is the same reflex that produced yesterday's fabricated case ID.
+→ The ARF's own `SECURITY.md` is a Vulnerability Disclosure Policy whose **Scope explicitly
+names the "Architecture and Reference Framework"**, routing to
+`EC-VULNERABILITY-DISCLOSURE@ec.europa.eu`, PGP-encrypted, asking for naming consent.
+
+**4. HAIP verified against its own text, not its README.** First check was near-worthless: I
+grepped the repo root's "largest markdown", which is the 1,464-byte README, and found zero
+mentions of 18013-5 — no evidence either way, since the spec is built from source via
+`i-d-template`. The real document is `1.1/openid4vc-high-assurance-interoperability-profile-1_1.md`
+(53.5 KB): **15** occurrences of "18013-5", **18** of "mdoc", normative reference
+`[@!ISO.18013-5]`, and a dedicated mdoc section.
+→ The decisive check was whether HAIP *already* addresses the invariant, because if it did,
+the recommendation would be wrong. It does not: `IssuerSigned` 0, `digestID` 0,
+`valueDigests` 0, `duplicate` 0; the three "unique" hits are Wallet Attestations and
+status-list indices. Control: 20 "SD-JWT". And precedent exists for the proposed change —
+HAIP already states that each ISO mdoc MUST be returned in a separate `DeviceResponse`, so
+it is a profile that constrains mdoc presentation behaviour.
+
+**5. Both spec-gap routes are blocked on the researcher, not on drafting.** The ARF wants
+PGP encryption; HAIP requires a signed OpenID IPR Contribution Agreement before an issue may
+be filed. Neither can be delegated. Drafted `OUTBOUND-spec-gap.md` with both submissions
+routed and both blockers stated, and left the VDP's naming-consent question blank rather
+than answering it on the researcher's behalf.
+
+### Next actions
+- Six reports now drafted, none sent: isomdl, pyMDOC-CBOR, sd-jwt-python, @meeco/sd-jwt,
+  @owf/mdoc, and the specification gap (ARF + HAIP).
+- Delivery blockers are all external: Gmail send scope (four email routes), PGP (ARF),
+  IPR agreement (HAIP), and GHSA filing authorisation (pyMDOC-CBOR, sd-jwt-python).
+- Re-verify every target again before each send. One vendor already moved mid-study.

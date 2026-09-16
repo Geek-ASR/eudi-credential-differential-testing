@@ -12,6 +12,15 @@ RustSec/OSV advisory databases on that date.
 > text is preserved at `OUTBOUND-isomdl-email.txt` (To + Subject + body, paste-ready).
 > Pending either re-authorisation of the connector with send scope, or manual send.
 > The 30-day window below starts on the date of actual delivery, not this date.
+>
+> **2026-09-17 — facts re-verified, second attempt, still undelivered.** Before retrying,
+> every claim in this report was re-checked against crates.io: `isomdl` **0.2.0 remains the
+> latest published version, not yanked**, created 2025-10-09, 4,846 all-time downloads, with
+> no release since. The report's claims therefore still hold and the text is accurate as
+> sent. The send was retried and **refused again with an identical insufficient-scope
+> error**. **No further automated attempts will be made.** Delivery requires either
+> re-authorising the Gmail connector with `gmail.send`, or sending
+> `OUTBOUND-isomdl-email.txt` manually.
 
 - **Recipient:** Simon Bihel (`sbihel`) — crates.io owner of `isomdl`, author and merger
   of both fixes referenced below. Cc: `wyc`, `github:spruceid:standards`.
