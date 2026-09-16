@@ -1,0 +1,43 @@
+{
+  "title": "Do Verifiers Agree? A Differential Security Analysis of EU Digital Identity Credential Libraries",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "version": "1.0.0",
+  "publication_date": "2026-09-17",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Rekhe, Aditya",
+      "affiliation": "Independent researcher"
+    }
+  ],
+  "description": "<p><strong>Independent research artifact and preprint. Not peer-reviewed. Not submitted to or accepted at any academic venue. No CVE identifiers have been assigned. Coordinated vulnerability disclosure is ongoing.</strong></p><p>Regulation (EU) 2026/1731 makes IETF SD-JWT VC and ISO/IEC 18013-5 mdoc the two mandatory credential formats for the European Digital Identity Wallet. Security in these systems rests almost entirely on the verifier: every guarantee the formats offer is realised only if the verifying implementation performs the corresponding check. This artifact provides a specification-anchored differential testing harness that measures whether they do.</p><p><strong>Method.</strong> Thirty security-relevant validation rules were systematised across both formats, each anchored to a specific normative clause. From these, an adversarial corpus of 40 test cases was derived, spanning issuance artifacts and device-signed presentations, and evaluated against 7 independent library implementations in three languages &mdash; giving 122 (case, implementation) evaluations. Beyond the usual accept/reject oracle, the harness applies a <em>content oracle</em> that inspects the claim values a verifier returns to its caller, and an <em>enforcement taxonomy</em> that distinguishes a missing mechanism from a mechanism left disabled by default. Implementation provenance was checked so that shared-ancestry code is not counted as independent confirmation.</p><p><strong>Results.</strong> 12 verification defects across 5 libraries, two of which deliver attacker-controlled claim values to the relying party. A specification-level asymmetry between the two mandated formats: RFC 9901 requires that a digest match at most one disclosure and every SD-JWT implementation tested enforces it, whereas ISO/IEC 18013-5 states no equivalent requirement. Issuer-signature verification diverges in none of the cases exercising it &mdash; the failures are in the obligations layered around the signature, not in cryptography.</p><p><strong>Reproducibility.</strong> The corpus is deliberately not byte-reproducible: each run mints fresh keys, salts and certificates, so all 40 presentations differ between runs. Every conclusion is reproducible: regenerating the artifacts four days after the archived run, on a corpus that had gained a case, matched on all 122 evaluations with zero differing decisions and zero differing severity classifications. The per-evaluation decision record (<code>results.json</code>) is included so that every published table can be checked against the run that produced it, and the corpus generators are included so a reader can rebuild the test cases and re-run the full suite in one command.</p><p><strong>Responsible disclosure.</strong> Coordinated disclosure was ongoing at the time of deposit; advisories were sent privately to the affected maintainers before publication, and several defects remain unfixed in the latest published version of the affected library. This release therefore withholds proof-of-concept code, the archived adversarial presentations (which are serialised attack artifacts rather than data), and exact source offsets and symbol-level evidence that would reduce exploitation of an unfixed release to a mechanical exercise. No finding, severity, figure or conclusion has been altered or omitted: what is withheld is construction detail, not evidence.</p>",
+  "keywords": [
+    "digital identity",
+    "verifiable credentials",
+    "SD-JWT",
+    "SD-JWT VC",
+    "ISO/IEC 18013-5",
+    "mdoc",
+    "EUDI Wallet",
+    "eIDAS",
+    "differential testing",
+    "security analysis",
+    "credential verification",
+    "coordinated vulnerability disclosure",
+    "selective disclosure",
+    "COSE",
+    "CBOR",
+    "reproducible research"
+  ],
+  "notes": "Independent research. Not peer-reviewed and not published in an academic venue. No CVE identifiers assigned at the time of deposit. Coordinated vulnerability disclosure was ongoing at the time of deposit: advisories were sent privately to affected maintainers, and exploitation-enabling material is withheld from this public record.",
+  "related_identifiers": [
+    {
+      "relation": "cites",
+      "identifier": "10.17487/RFC9901",
+      "resource_type": "publication-standard",
+      "scheme": "doi"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+cff-version: 1.2.0
+title: >-
+  Do Verifiers Agree? A Differential Security Analysis of EU Digital Identity
+  Credential Libraries
+message: >-
+  If you use this research artifact or its findings, please cite it as below.
+  This is independent research. It has not been peer-reviewed, submitted to, or
+  accepted at any academic venue. Coordinated vulnerability disclosure is
+  ongoing; see the disclosure status in the README.
+type: software
+authors:
+  - given-names: Aditya
+    family-names: Rekhe
+    email: adityarekhe1030@gmail.com
+version: 1.0.0
+date-released: '2026-09-17'
+license: Apache-2.0
+abstract: >-
+  Regulation (EU) 2026/1731 makes IETF SD-JWT VC and ISO/IEC 18013-5 mdoc the two
+  mandatory credential formats for the European Digital Identity Wallet. Security
+  in these systems rests almost entirely on the verifier: every guarantee the
+  formats offer is realised only if the verifying implementation performs the
+  corresponding check. This artifact provides a specification-anchored
+  differential testing harness that measures whether they do.
+
+  Thirty security-relevant validation rules were systematised across both formats,
+  each anchored to a specific normative clause. From these, an adversarial corpus
+  of 40 test cases was derived, spanning issuance artifacts and device-signed
+  presentations, and evaluated against 7 independent library implementations in
+  three languages, giving 122 (case, implementation) evaluations. Beyond the usual
+  accept/reject oracle, the harness applies a content oracle that inspects the
+  claims a verifier returns to its caller, and an enforcement taxonomy that
+  distinguishes a missing mechanism from a mechanism left disabled by default.
+
+  The study identifies 12 verification defects across 5 libraries, two of which
+  deliver attacker-controlled claim values to the relying party, together with a
+  specification-level asymmetry between the two mandated formats: RFC 9901
+  requires that a digest match at most one disclosure and every SD-JWT
+  implementation tested enforces it, whereas ISO/IEC 18013-5 states no equivalent
+  requirement. Neither format is uniformly safer; weaknesses cluster in different
+  rule families, and the decisive factor is API design rather than format choice.
+
+  This public release presents methodology, aggregate results and high-level
+  findings. Proof-of-concept code and the implementation detail required to
+  exploit unfixed releases are deliberately withheld pending completion of
+  coordinated disclosure.
+keywords:
+  - digital identity
+  - verifiable credentials
+  - SD-JWT
+  - SD-JWT VC
+  - ISO/IEC 18013-5
+  - mdoc
+  - mobile driving licence
+  - EUDI Wallet
+  - eIDAS
+  - differential testing
+  - security analysis
+  - credential verification
+  - coordinated vulnerability disclosure
+  - selective disclosure
+  - COSE
+  - CBOR
+references:
+  - type: standard
+    title: Selective Disclosure for JSON Web Tokens
+    number: RFC 9901
+    year: 2025
+    authors:
+      - family-names: Fett
+        given-names: Daniel
+      - family-names: Yasuda
+        given-names: Kristina
+      - family-names: Campbell
+        given-names: Brian
+  - type: standard
+    title: >-
+      Personal identification — ISO-compliant driving licence — Part 5: Mobile
+      driving licence (mDL) application
+    number: ISO/IEC 18013-5:2021
+    year: 2021

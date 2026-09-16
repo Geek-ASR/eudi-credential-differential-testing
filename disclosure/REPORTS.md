@@ -20,15 +20,15 @@ no value-digest binding in the released crate).
 the end: they are worth reporting as hardening feedback but are not defects in the same
 sense.
 
-**Status as of 2026-09-17 — three sent, three pending.**
+**Status as of 2026-09-17 — five reports delivered, one pending.**
 
 | Report | Route | Status | Embargo expires |
 |---|---|---|---|
 | isomdl (D-15, D-16) | `simon.bihel@spruceid.com` | **SENT 2026-09-17** | **2026-10-17** (30d, or on release) |
 | `@meeco/sd-jwt` (D-4, D-5, D-7, D-8) | `security@meeco.me` | **SENT 2026-09-17** | ~2026-12-21 (90d from ack; ack due 2026-09-22) |
 | `@owf/mdoc` (D-13) | `security@openwallet.foundation` | **SENT 2026-09-17** | ~2026-12-16 (90d from ack) |
-| pyMDOC-CBOR (D-1, D-2, D-11) | GitHub private advisory | not filed — awaiting authorisation | — |
-| sd-jwt-python (D-3, D-6) | GitHub private advisory | not filed — awaiting authorisation | — |
+| pyMDOC-CBOR (D-1, D-2, D-11) | GitHub private advisory | **FILED 2026-09-17** &mdash; `GHSA-727q-666m-px67`, state `triage` | 90d from ack |
+| sd-jwt-python (D-3, D-6) | GitHub private advisory | **FILED 2026-09-17** &mdash; `GHSA-p48h-6ffm-w9jx`, state `triage` | 90d from ack |
 | Specification gap (§9.3) | EC VDP email + OpenID HAIP issue | not sent — needs PGP, naming consent, IPR signature | — |
 
 **No public write-up before the latest applicable expiry**, which on current dates is

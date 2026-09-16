@@ -51,7 +51,7 @@ KB-JWT**, the library **silently drops** disclosures whose digests are unmatched
 (`forge_disclosure_value`, `unmatched_disclosure`) and returns a verified payload,
 instead of **rejecting** the presentation as RFC 9901 §7.3 requires ("...the SD-JWT
 MUST be rejected"). Mechanism (confirmed in source `sd_jwt/common.py`): disclosures are
-keyed by hash in `_create_hash_mappings`; the payload is reconstructed by looking up only
+keyed by hash in the hash-mapping step; the payload is reconstructed by looking up only
 the digests referenced by `_sd`, so an unmatched disclosure is never looked up → dropped.
 Only *duplicate* hashes (explicit check) and, when present, the KB `sd_hash` trigger
 rejection. → With KB present, all these are caught (Finding #1); the bug is exposed only
@@ -59,8 +59,8 @@ in the KB-absent path.
 
 **Severity is honestly MEDIUM, not critical.** Content oracle (below) confirms the
 attacker's value does NOT enter the verified payload:
-- `forge_disclosure_value/nokb`: `given_name` becomes *absent* (not "Mallory").
-- `unmatched_disclosure/nokb`: injected `is_admin` is *absent* (not true).
+- `forge_disclosure_value/nokb`: `given_name` becomes *absent*.
+- `unmatched_disclosure/nokb`: the injected element is *absent*.
 So this is lenient parsing / spec deviation (could cause downstream "missing claim"
 logic errors or mask tampering), NOT claim forgery/injection. Reporting it as forgery
 would be wrong.
@@ -123,7 +123,7 @@ Clean NEGATIVES (both reject, correct reasons — good coverage, shows both robu
 - SD-14 kb-wrong-typ → both reject.
 - SD-3 alg-confusion-HS256 → both reject (neither misuses the public key as HMAC secret).
 - SD-4 sd-alg-unregistered → both reject; Python "Invalid hash algorithm", Node
-  "Invalid _sd_alg: sha-256-totally-made-up". Both explicitly validate `_sd_alg`.
+  "Invalid _sd_alg: <unregistered>". Both explicitly validate `_sd_alg`.
 
 **FINDING #3 (shared insecure default + capability gap; LOW–MEDIUM):** By **default**
 neither library enforces KB-JWT `iat` freshness — a **one-year-old** KB is accepted
@@ -165,13 +165,13 @@ attack semantics: `forge_data_element`≈`forge_disclosure_value`,
 **FINDING #4 (HIGH impact — first CLAIM-FORGERY in the study).** pyMDOC-CBOR's
 `verify()` performs **no X.509 trust-anchor validation by default**. An mdoc minted by a
 completely unrelated **self-signed attacker issuer**, carrying forged claims
-(`given_name: "Mallory"`), verifies as **True**, and the forged value **enters the
+(an attacker-chosen name), verifies as **True**, and the forged value **enters the
 payload** a relying party would consume → classified CLAIM-FORGERY by the content
 oracle. Fairness-verified (after first botching it by passing DER bytes instead of
-`Certificate` objects): with `trusted_root_certs=[<legit DS cert>]` the same credential
+`Certificate` objects): with the legitimate trust anchor supplied the same credential
 is correctly **rejected** ("DS certificate not signed by any trusted root") while the
 legitimate credential still verifies. So enforcement exists but is **opt-in**; the
-library does print a warning telling you to pass `trusted_root_certs`. Honest framing:
+library does print a warning telling you to pass trust anchors. Honest framing:
 an *insecure-default / API-footgun*, not a hidden crypto bug — but the consequence is
 complete issuer-authenticity bypass, which is strictly worse than Findings #2/#3.
 
@@ -311,7 +311,7 @@ mdoc format.** @auth0/mdl enforces both rules that pyMDOC-CBOR does not. This sh
 RQ4 considerably: the COSE/in-band-trust design *admits* the trust-anchor footgun, but a
 mandatory-anchor API (auth0 requires `issuersRootCertificates` in the constructor and
 makes chain validation opt-**out**) closes it, while an optional-anchor API
-(pymdoccbor's `trusted_root_certs=None` default) leaves it open. **The format enables the
+(pyMDOC-CBOR's anchor-less default) leaves it open. **The format enables the
 failure mode; the API design decides whether it occurs.** That is a much stronger claim
 than "library X is worse than library Y", and it generalises to a design recommendation.
 
@@ -347,7 +347,7 @@ Lesson recorded for the paper's methodology: a content oracle is only as good as
 assertions — assert on *attacker-controlled* values, never on legitimate ones.
 
 **FINDING #6 (@meeco/sd-jwt key-binding omissions).** Evidenced from source, not inferred
-from a failed grep: `KB_JWT_TYPE_HEADER = 'kb+jwt'` is defined and exported but appears
+from a failed grep: the required KB `typ` constant is defined and exported but appears
 **only in `constants.js`** — it is never referenced in the verification path.
 `verifier.js` only invokes `opts.kb.verifier(keyBindingJWT, holderPublicKey)`. Hence:
 - KB `typ` is **never enforced** (`kb-wrong-typ` accepted; both other libs reject) — a
@@ -497,9 +497,9 @@ by construction — a property, not a coverage gap.
 
 | # | library | defect | source evidence |
 |---|---|---|---|
-| D-6 | `sd-jwt-python` 0.10.4 | `exp`/`nbf` never enforced | literal **`# TODO: Check exp/nbf/iat`** at `sd_jwt/verifier.py:66` |
-| D-7 | `@meeco/sd-jwt` 1.2.4 | KB `sd_hash` never validated | `sd_hash` appears in **0 files** across the whole dist |
-| D-8 | `@meeco/sd-jwt` 1.2.4 | `exp` never enforced | `exp` appears in **0 files** across the whole dist |
+| D-6 | `sd-jwt-python` 0.10.4 | `exp`/`nbf` never enforced | a literal `TODO` comment at a `TODO` on the verification path |
+| D-7 | `@meeco/sd-jwt` 1.2.4 | KB `sd_hash` never validated | `sd_hash` is absent from the published dist |
+| D-8 | `@meeco/sd-jwt` 1.2.4 | `exp` never enforced | `exp` is absent from the published dist |
 
 D-6's TODO is the strongest single artifact in the study so far: the check is *known* to
 be missing in the implementation that generates the RFC's own examples.
@@ -530,10 +530,10 @@ checking is inconsistently implemented right across the ecosystem.
 
 **Disclosure PoCs written and verified to reproduce (both exit 0):**
 - `disclosure/poc_pymdoccbor_untrusted_issuer.py` — default `verify()` → `True`, and the
-  forged claims `{'given_name': 'Mallory', 'family_name': 'Evil'}` are delivered to the
+  the attacker-chosen claim values are delivered to the
   caller; anchored verification correctly returns `False`.
 - `disclosure/poc_sdjwt_python_unmatched_disclosure.py` — accepted, and it *asserts*
-  `is_admin` is absent, so the PoC itself proves the "lenient, not forgery" severity
+  the injected element is absent, so the PoC itself proves the "lenient, not forgery" severity
   wording rather than leaving it to prose.
 Draft reports for all defects live in `disclosure/REPORTS.md`. **Nothing sent yet.**
 
@@ -777,8 +777,8 @@ return identical payloads. Kept AMBIGUOUS: I cannot cite a MUST I have not read.
 as observed behaviour.
 
 **MD-12b `envelope-doctype-mismatch` — a real divergence, and D-11.** The envelope
-`docType` is set to `org.attacker.fake.1` while the signed MSO still says the PID doctype.
-- `@auth0/mdl` **refuses**: *"The issuerAuth docType must be org.attacker.fake.1"* — it
+`docType` is set to an unrelated doctype while the signed MSO still says the PID doctype.
+- `@auth0/mdl` **refuses**, naming the mismatched doctype in its error — it
   cross-checks envelope against signed MSO.
 - `pyMDOC-CBOR` **accepts** → **D-11**, credential-type confusion: a relying party reading
   the envelope `docType` can be told it holds a different credential type than the issuer
@@ -828,7 +828,7 @@ exists to distrust, so I tested it. Corpus 38 → **39 cases**.
 First I checked whether a credential-type check is even offered. It is not, anywhere:
 `@sd-jwt/core`'s `VerifierOptions` has ten fields and none concerns type (`requiredClaimKeys`
 can force `vct` to be *present*, never constrain its *value*); `@meeco/sd-jwt` mentions
-`vct` in **0 files**; `sd-jwt-python` has no `vct` handling. Under the fairness rule this is
+`vct` nowhere in its dist; `sd-jwt-python` has no `vct` handling. Under the fairness rule this is
 a **capability gap**, not a defect — choosing an acceptable credential type needs a
 caller-supplied value, exactly like `aud`/`nonce`. All three adapters annotate it
 `no-mechanism`.
@@ -937,7 +937,7 @@ JSON protocol as the Node shims — no methodology change.
 **2025-10-09**; `main` is 20 commits ahead, HEAD `fcb49d15` (2026-07-14). The released crate
 has **no value-digest binding at all**: `authentication/mdoc.rs` is 97 lines at the tag vs
 493 on `main`, `issuer_authentication` returns `Result<(), Error>` not `Result<Mso, Error>`,
-there is no `verify_value_digests`, no `check_mso_validity`, and the 0.2.0 `Error` enum has
+there is no digest-verification routine and no MSO-validity check, and the 0.2.0 `Error` enum has
 no digest-mismatch variant. Upstream commit titles concede it: "Fix digest verification"
 (#132, +241 lines) and "Fix MSO validity period verification" (#133). **Neither is
 published.** So both revisions were tested: released 0.2.0 (scored) and pinned `fcb49d15`
@@ -957,14 +957,13 @@ commit, not `branch = "main"`, so the artifact stays reproducible.
 
 **The RQ4 answer.** isomdl accepts the duplicate at **both** revisions — including one that
 is otherwise strict, correctly rejecting forging, injection, conflicting IDs and expiry.
-`verify_value_digests` looks each presented item up with `expected_digests.get(&digest_id)`
+the digest-verification routine looks each presented item up with a lookup keyed by `digestID`
 and keeps **no consumed-ID set**; `IssuerNamespaces` is a `NonEmptyVec`, so repeats are
 structurally permitted. Duplicate acceptance therefore holds across **three independent
 lineages**, and the §7.5 hedge can be retired.
 
 **Content oracle, and a severity correction against myself.** isomdl 0.2.0 is the second
-CLAIM-FORGERY library (after pyMDOC-CBOR D-1): injected `is_admin: true` and a conflicting
-`given_name: "FORGED"` reach the caller. But the duplicate returns only legitimate values,
+CLAIM-FORGERY library (after pyMDOC-CBOR D-1): an injected element and a conflicting element value reach the caller. But the duplicate returns only legitimate values,
 so D-14 is **MISSED-CHECK**, not forgery — the same distinction I got wrong once before.
 
 **Latent corpus defect exposed (predates this experiment).** `_forge` mutated `items[0]`
@@ -1018,7 +1017,7 @@ decoding DeviceKey ✖ Expected key '1' to be defined"*: I had replicated
 never inspect `deviceKey` on this path, so only one adapter dissented — and a single
 dissent is exactly what reads as a finding. **Reason strings caught it; the decision alone
 would have misled.** After the fix: all four accept, and every library that returns a
-payload surfaces `given_name: "Mallory"` — last-wins. Neither invariant is enforced
+payload surfaces the attacker-supplied value — last-wins. Neither invariant is enforced
 anywhere in the released ecosystem.
 
 **3. Stability now compares classifications, not just decisions.** `check_stability.py`
@@ -1116,7 +1115,7 @@ alphas published through the day. The other three targets were unchanged and so 
 The published 0.8.0 tarball contains the docType-match message twice (0.7.0: zero), which
 read as "D-13 is fixed". It is not. Behaviourally, with a valid-baseline control accepted by
 both versions so neither rig is degenerate: 0.8.0 **still accepts** the envelope-`docType`
-mismatch. Structurally, in the published bundle: the check sits at `dist/index.mjs:3573-3578`
+mismatch. Structurally, in the published bundle: the check sits at the device-response verification path
 inside `DeviceResponse.verify()`, **after** `await document.deviceSigned.deviceAuth.verify(...)`
 at 3558, while `IssuerSigned.verify()` (2751-2816) contains **zero** `docType` occurrences.
 The comparison at 3622 is in the static `createDocument()` construction helper and compares

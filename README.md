@@ -12,7 +12,6 @@ multiple independent library verifiers, and measure (a) cross-implementation agr
 - Full design & 3-month plan: [`research-design.md`](research-design.md)
 - Rule systematization (Table 1): [`paper/validation-rules.md`](paper/validation-rules.md)
 - Running record of findings: [`lab-notebook.md`](lab-notebook.md)
-- Topic selection & literature: [`research-topics-v2.md`](research-topics-v2.md)
 
 ## Constraints
 ₹0 research: free/OSS, public data, local compute only. No paid APIs/LLM tokens/cloud/
@@ -26,7 +25,6 @@ make setup        # Python venv + Node deps + Rust adapters (cargo build --locke
 ## Reproduce every result
 ```bash
 make reproduce         # regenerates results/cases.json and results/results.json
-make poc               # runs the coordinated-disclosure proofs-of-concept
 make verify-stability  # runs the suite twice and diffs the decisions
 ```
 
@@ -93,8 +91,8 @@ with different surface areas are comparable. Realized impact outranks cause: a
 
 **Genuine defects (12) across five libraries:** `pymdoccbor` untrusted-issuer (forgery),
 MSO validity, unsigned-envelope `docType` (credential-type confusion); `sd-jwt-python`
-forge-/unmatched-disclosure without KB and `exp` (an explicit `# TODO: Check exp/nbf/iat`
-sits at `verifier.py:66`); `@meeco/sd-jwt` KB `typ`, unregistered `_sd_alg`, KB `sd_hash`,
+forge-/unmatched-disclosure without KB, and `exp` (the omission is acknowledged by a
+`TODO` on the verification path); `@meeco/sd-jwt` KB `typ`, unregistered `_sd_alg`, KB `sd_hash`,
 and `exp`; `@owf/mdoc` unsigned-envelope `docType`; `isomdl` **no value-digest binding at
 all** (forgery) and MSO validity. IDs count (library, defect) pairs and are retired in
 place, never renumbered.
@@ -104,10 +102,10 @@ accepting a byte-identical duplicate is *conformant* under ISO 18013-5 §9.3, so
 specification gap, not a library defect. `@auth0/mdl` therefore ends with **no defects at
 all** — the archived library is the strictest mdoc implementation tested.
 
-**Two of the sixteen are CLAIM-FORGERY** — attacker content reaches the relying party:
+**Two of the twelve are CLAIM-FORGERY** — attacker content reaches the relying party:
 `pymdoccbor`'s untrusted-issuer default, and `isomdl` 0.2.0, whose released crate performs
-no value-digest binding, so an altered `age_over_18`, an injected `is_admin`, and a
-conflicting `given_name` all verify and are surfaced. Upstream fixed this in `main`
+no value-digest binding, so altered element values and elements that were never issued all
+verify and are surfaced to the relying party. Upstream fixed this in `main`
 (commits "Fix digest verification" / "Fix MSO validity period verification") but **has
 never published a release** — `cargo add isomdl` still yields the vulnerable code.
 
@@ -127,7 +125,7 @@ rather than a refutation of it. The check keys on `elementIdentifier`, not `dige
 That uniformity tracks the specification, not the codebase, which is what distinguishes a
 spec gap from a coding slip: `isomdl` accepts the duplicate even at a pinned `main` commit
 that is otherwise strict, correctly rejecting forged values, injected elements, conflicting
-`digestID`s and expired MSOs. Its `verify_value_digests` looks each item up by `digestID`
+`digestID`s and expired MSOs. Its digest verification looks each item up by `digestID`
 and keeps no consumed-ID set. The CDDL corroborates the mechanism: `DigestIDs` is a **map**
 on the MSO side, so uniqueness holds there structurally, while the presented side is an
 **array**, permitting repeats exactly where verification must decide.
@@ -153,7 +151,7 @@ Findings (details, evidence and severities in [`lab-notebook.md`](lab-notebook.m
 3. **Shared:** no SD-JWT library enforces KB-JWT `iat` freshness by default.
 4. **CLAIM-FORGERY:** `pymdoccbor` does no trust-anchor validation by default — a
    self-signed attacker issuer's forged claims verify *and reach the payload*. Opt-in fix:
-   `trusted_root_certs`. `@auth0/mdl` rejects the same credential → library-specific.
+   trust anchors explicitly. `@auth0/mdl` rejects the same credential → library-specific.
 5. `pymdoccbor` never checks MSO `validityInfo` (a credential expired in 2021 verifies);
    `@auth0/mdl` fails it on `MSO_VALIDITY_AT_VERIFICATION_TIME` → library-specific.
 6. `@meeco/sd-jwt` never enforces KB `typ` (the `kb+jwt` constant is defined but unused in
