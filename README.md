@@ -132,7 +132,10 @@ needs no API surface, so skipping it is a defect; a check needing **caller-suppl
 values (`aud`, `nonce`, max-age) is a capability gap when unparameterised. That rule is
 what separates the two columns above.
 
-Draft advisories and runnable PoCs: [`disclosure/`](disclosure/) — **nothing sent yet**.
+Advisories and runnable PoCs: [`disclosure/`](disclosure/). Six reports are drafted and
+routed by each project's own published policy; three email-routed reports were handed over
+for delivery on **2026-09-17**. The rest are pending (two GitHub private advisories, and
+the specification-gap submissions to the EUDI ARF and OpenID HAIP).
 
 Findings (details, evidence and severities in [`lab-notebook.md`](lab-notebook.md)):
 1. *Method:* key binding masks the `_sd` digest path → the corpus needs KB-absent variants.
@@ -153,10 +156,15 @@ Findings (details, evidence and severities in [`lab-notebook.md`](lab-notebook.m
 admitting a failure mode the JOSE design cannot have — but a mandatory-anchor API closes
 it. **The format enables the failure mode; the API design decides whether it occurs.**
 
-Next: coordinated disclosure (12 defects across five libraries, nothing sent yet — two are
-claim-forgery and one, `isomdl` D-15, is a published crate whose fix exists upstream but
-has never been released), plus a specification-gap report to ISO/IEC JTC1/SC17/WG10 for the
-duplicate-`digestID` asymmetry; a fourth independent SD-JWT verifier; Docker; Zenodo DOI.
+Next: coordinated disclosure is under way — 12 defects across five libraries, six reports
+drafted and routed by each project's own published policy, three of them handed over for
+email delivery on **2026-09-17**. Two are claim-forgery, and one (`isomdl` D-15) is a
+published crate whose fix exists upstream but has never been released. The
+duplicate-`digestID` asymmetry is reported as a **specification gap**: ISO/IEC JTC1/SC17/WG10
+is not reachable by an individual, so it is routed instead to the two venues that
+normatively reference ISO 18013-5 — the EUDI ARF (via the Commission's vulnerability
+disclosure policy, whose scope names the ARF) and OpenID HAIP. Also outstanding: a fourth
+independent SD-JWT verifier; Docker; Zenodo DOI.
 
 ## Ethics
 All targets are open-source and tested locally. Confirmed vulnerabilities go through

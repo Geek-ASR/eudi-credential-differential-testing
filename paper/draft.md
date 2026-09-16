@@ -336,9 +336,14 @@ state explicitly rather than leave implicit.
 proceeding (D-1). Enforce `exp`/`nbf` and MSO `validityInfo` unconditionally — both are
 computable from the credential alone and need no caller input (D-2, D-6, D-8). Bind the
 key-binding proof to the content actually presented by recomputing `sd_hash` (D-7). Reject
-unreferenced disclosures (D-3/D-4) and repeated ones; the mdoc side needs the same
-uniqueness check for `digestID` that RFC 9901 §7.3 already mandates for disclosures
-(D-9/D-10). Where a field appears both signed and unsigned, either reconcile the two or
+unreferenced disclosures (D-3/D-4) and repeated ones. On the mdoc side, note that the
+corresponding uniqueness check is **not** currently required of you: ISO 18013-5 mandates
+nothing equivalent to RFC 9901 §7.3, so omitting it is conformant and we report it as a
+specification gap rather than as a defect (§7.5). We nonetheless recommend it as
+defence-in-depth, and `@owf/mdoc` 0.8.0 added exactly such a check voluntarily during this
+study — keyed on `elementIdentifier`. If you implement it, state which key you enforce,
+because implementations are already diverging on that choice. Where a field appears both
+signed and unsigned, either reconcile the two or
 expose only the signed copy (D-11). Prefer mandatory parameters over optional ones: the
 single strongest predictor of correct behaviour in our data is whether the API *forces* a
 security decision, as `@auth0/mdl` does by requiring trust anchors in its constructor.
@@ -378,10 +383,64 @@ parsers with different conventions, and we could not obtain a fourth independent
 verifier that owns its full validation chain. Results are pinned to the versions listed.
 
 ## 10. Related work
-Frankencerts / NEZHA / transcert / ARMOR (X.509 differential testing); HTTP Garden;
-Cryptofuzz; EverCBOR (CCS'25, CBOR/COSE parsing); OpenID4VP/OID4VCI formal analyses
-(Stuttgart/ETH) — protocol-level, not implementation-level; `Chai` (X.509/JWT/SAML, but
-not SD-JWT/mdoc).
+
+**Differential testing of security-critical parsers.** Frankencerts, NEZHA, transcert and
+ARMOR establish the method for X.509: generate structurally valid but semantically hostile
+inputs, present them to independent implementations, and treat disagreement as a bug
+oracle. HTTP Garden applies the same logic to request parsing and Cryptofuzz to primitive
+implementations. We inherit the differential oracle and extend it in two ways the X.509
+setting does not require: a **content oracle** that inspects what the verifier hands its
+caller rather than only its accept/reject verdict, and an **enforcement taxonomy** that
+distinguishes a missing mechanism from a mechanism left off by default (§5.3). The former
+is what separates claim forgery from lenient parsing in our results — a distinction that a
+verdict-only oracle cannot make, and one that changed the severity of two findings here.
+
+**Credential and token formats.** EverCBOR (CCS'25) examines CBOR/COSE parsing, adjacent to
+our mdoc track but at the encoding layer; our MD-9/MD-11 entries explain why encoding
+attacks collapse into digest-coverage failures for these formats specifically. `Chai`
+covers X.509, JWT and SAML but not SD-JWT-VC or mdoc.
+
+**Closest prior work: JWT implementation testing.** *Token Time Bomb: Evaluating JWT
+Implementations for Vulnerability Discovery* (NDSS 2026) is the nearest neighbour and the
+strongest demonstration that implementation-level testing finds what conformance suites
+miss. Its JWTeemo builds an FBNF grammar of JWT structure and searches it with MCTS/UCT-Rand,
+running ~100,000 cases against 43 implementations across 10 languages, yielding 9,383
+inconsistent responses, 442 distinct behaviours, 31 vulnerabilities, 20 CVEs and an adopted
+IETF BCP erratum. We differ in target, in method, and in what the results are for.
+
+*Target.* JWTeemo tests JWT itself. We test the **selective-disclosure and device-binding
+layers built above it** — `_sd` digest binding, Disclosure resolution, KB-JWT `sd_hash`
+coverage — and the entirely separate CBOR/COSE mdoc stack, which shares no code, no
+encoding and no library ecosystem with JOSE. Neither SD-JWT-VC nor ISO 18013-5 appears in
+that study. Our strongest findings are unreachable from a JWT corpus by construction: a
+value-digest binding that is never performed (D-15) has no JWT analogue, and neither does
+an envelope field duplicated outside the signed object (D-11/D-13).
+
+*Method.* JWTeemo maximises volume through grammar-guided search. We deliberately do the
+opposite: 40 cases, each derived from a specific normative clause and each carrying its own
+spec citation (§4), because our research question is not "how many disagreements exist" but
+"**which required check is absent, and why**". Grammar fuzzing cannot answer the second
+question — a mutation that triggers divergence does not say which clause went unenforced.
+Our per-clause construction also lets us report *negative* results with meaning (§7.4): we
+can state that an attack class is neutralised by construction rather than merely unsampled.
+
+*Purpose.* JWTeemo's output is vulnerabilities in implementations. Ours includes a
+**specification-level** result — that ISO 18013-5 states no uniqueness requirement where
+RFC 9901 does — which required withdrawing four of our own defect reports once we verified
+the clause (§7.5). A fuzzer that finds divergence between two conformant verifiers has
+found a specification gap without being able to say so.
+
+**Protocol-level analysis.** Formal analyses of OpenID4VP and OID4VCI (Stuttgart/ETH) prove
+properties of the protocols; they assume implementations enforce what the specifications
+require. Our results measure that assumption directly, and find it false in twelve places
+across five libraries. The two lines of work are complementary: a protocol proof is only as
+strong as the verifier behaviour it presumes.
+
+**Conformance testing.** The OpenID Foundation's HAIP conformance suite states that the
+credential formats themselves are *"not exhaustively tested"*. Our findings are consistent
+with that caveat rather than a contradiction of it: every library we tested is, so far as
+we can determine, conformance-passing, and twelve of them nonetheless fail checks their
+specifications require.
 
 ## 11. Artifact availability
 Harness, corpus, oracle and PoCs. `make reproduce` regenerates every table; `make poc`
@@ -403,5 +462,10 @@ Zenodo DOI.
 1. ~~MD-6/MD-7 device-auth + SessionTranscript replay corpus~~ — **done**.
 2. Fourth SD-JWT implementation owning its full validation chain (a Go or Rust verifier;
    would also retest the duplicate-JSON-key result under a different parser convention).
-3. Coordinated disclosure outcomes (nothing sent yet).
+3. Coordinated disclosure outcomes. Six reports are drafted and routed by each project's
+   own published policy; three email-routed reports (isomdl, `@meeco/sd-jwt`, `@owf/mdoc`)
+   were handed over for delivery on 2026-09-17. Outstanding: maintainer responses and
+   embargo expiry (30 days for isomdl, 90 for the rest), the two GitHub private-advisory
+   filings (pyMDOC-CBOR, sd-jwt-python), and the specification-gap submissions to the EUDI
+   ARF and OpenID HAIP.
 4. Docker + DOI; refresh all numbers via `make reproduce`.
