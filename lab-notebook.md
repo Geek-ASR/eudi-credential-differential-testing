@@ -1082,9 +1082,21 @@ develop — only to publish. Combines D-15 and D-16 into one report (same recipi
 remediation). Asks additionally for a yank, a RustSec advisory, and a private security
 channel. **Not sent** — drafted only.
 
+**5. Over-concluded from absence — caught within the hour.** Having found no
+`SECURITY.md`, no org policy, no `security.txt` and private reporting disabled, I wrote in
+three files that *"a public issue is the only available route."* That does not follow. No
+**published** channel is not the same as **unreachable**, and I had not checked the most
+obvious source: the maintainers' own commits. `simon.bihel@spruceid.com` is `sbihel`'s
+author address throughout this repository's public history, and the whole team uses
+`@spruceid.com`. → Report re-routed to **private email first**, public issue demoted to
+escalation. Galling because it is the same failure mode as the empty-grep rule — inferring
+absence from a search that was never run — and I made it in the same session in which I
+refused to infer it from a timed-out RustSec query. The rule evidently needs restating as:
+*absence of evidence is not evidence of absence, including when the evidence is a person.*
+
 ### Next actions
-- Send `OUTBOUND-isomdl.md` (public issue is the only channel available). Awaiting the
-  decision to send, since it is public and irreversible.
+- Send `OUTBOUND-isomdl.md` privately to `simon.bihel@spruceid.com`. Awaiting the decision
+  to send. Public issue only as escalation if no reply within the window.
 - Route the remaining advisories: D-1/D-2/D-11 (pyMDOC-CBOR), D-3/D-6 (sd-jwt-python),
   D-4/D-5/D-7/D-8 (@meeco/sd-jwt), D-13 (@owf/mdoc).
 - Report the §9.3 duplicate-`digestID` specification gap via the EUDI ARF GitHub and

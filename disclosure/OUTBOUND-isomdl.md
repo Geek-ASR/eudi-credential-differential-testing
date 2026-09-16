@@ -6,12 +6,18 @@ RustSec/OSV advisory databases on that date.
 
 - **Recipient:** Simon Bihel (`sbihel`) — crates.io owner of `isomdl`, author and merger
   of both fixes referenced below. Cc: `wyc`, `github:spruceid:standards`.
-- **Channel:** no private channel exists. `spruceid/isomdl` has no `SECURITY.md`, the
-  `spruceid/.github` org repository has none, `spruceid.com/.well-known/security.txt`
-  returns 404, and GitHub private vulnerability reporting is disabled on the repository
-  (`private-vulnerability-reporting` → `{"enabled": false}`). A public issue addressed to
-  the maintainers is therefore the only available route. This is noted in the report
-  itself, together with a request that a private channel be enabled.
+- **Channel — private email, by direct address.** No *published* channel exists:
+  `spruceid/isomdl` has no `SECURITY.md`, the `spruceid/.github` org repository has none,
+  `spruceid.com/.well-known/security.txt` returns 404, and GitHub private vulnerability
+  reporting is disabled (`private-vulnerability-reporting` → `{"enabled": false}`).
+  But the maintainers are directly reachable: `simon.bihel@spruceid.com` is `sbihel`'s own
+  author address in the public commit history of this repository, and the team uses
+  `@spruceid.com` throughout. **Send to `simon.bihel@spruceid.com`**, optionally cc
+  `tj.zhang@spruceid.com` for redundancy.
+- **Escalation, not first resort:** a public issue is the fallback if there is no reply
+  within the window below — not the opening move. The report asks them to publish a
+  security policy so the next reporter does not have to derive an address from git
+  metadata.
 
 ---
 

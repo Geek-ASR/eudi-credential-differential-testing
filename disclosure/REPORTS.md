@@ -312,11 +312,14 @@ allow an embargo (90 days is the norm), and only then publish.
   a crates.io owner; no release or tag since `isomdl/v0.2.0`. **No advisory exists** —
   `crates/isomdl` is absent from all 924 advisory-db crate directories (positive control:
   `openssl` present) and OSV returns no match, so `cargo audit` cannot warn anyone.
-  **No private reporting channel exists:** no repo `SECURITY.md`, no `spruceid/.github`
+  **No *published* reporting channel:** no repo `SECURITY.md`, no `spruceid/.github`
   org policy, no `security.txt` (404), and GitHub private vulnerability reporting is
-  disabled (`{"enabled": false}`). A public issue is therefore the only route, and the
-  defect is in any case already public in the #132 diff. Ready-to-send report drafted at
-  `OUTBOUND-isomdl.md`; nobody has ever opened a release request on the repo.
+  disabled (`{"enabled": false}`). **But unpublished is not unreachable** —
+  `simon.bihel@spruceid.com` is `sbihel`'s own author address in this repository's public
+  commit history, so the report goes out **privately by email**, with a public issue held
+  in reserve as escalation. The defect is in any case already public in the #132 diff.
+  Ready-to-send report drafted at `OUTBOUND-isomdl.md`; nobody has ever opened a release
+  request on the repo.
 
 ## D-16 — isomdl: released crate never checks MSO `validityInfo`
 
