@@ -1102,3 +1102,86 @@ refused to infer it from a timed-out RustSec query. The rule evidently needs res
 - Report the §9.3 duplicate-`digestID` specification gap via the EUDI ARF GitHub and
   OpenID HAIP, which are reachable by an individual; ISO SC17/WG10 is not.
 - Repo goes public only after disclosure concludes.
+
+## 2026-09-16 (cont.) — @owf/mdoc 0.8.0 ships mid-study: one finding fixed, one survives its own fix
+
+**1. The release landed during the disclosure prep.** Re-verifying each defect against its
+current release — mandated by `REPORTS.md`'s own header — found `@owf/mdoc` **0.8.0
+published 2026-09-16**, the same day, moving `dist-tags.latest` off 0.7.0 with a trail of
+alphas published through the day. The other three targets were unchanged and so remain live:
+`pymdoccbor` 1.4.0 (2026-07-21), `sd-jwt` 0.10.4 (2024-02-16, untouched for over two years),
+`@meeco/sd-jwt` 1.2.4 (2026-08-24).
+
+**2. Presence is not reachability — and the tarball grep had it backwards on both counts.**
+The published 0.8.0 tarball contains the docType-match message twice (0.7.0: zero), which
+read as "D-13 is fixed". It is not. Behaviourally, with a valid-baseline control accepted by
+both versions so neither rig is degenerate: 0.8.0 **still accepts** the envelope-`docType`
+mismatch. Structurally, in the published bundle: the check sits at `dist/index.mjs:3573-3578`
+inside `DeviceResponse.verify()`, **after** `await document.deviceSigned.deviceAuth.verify(...)`
+at 3558, while `IssuerSigned.verify()` (2751-2816) contains **zero** `docType` occurrences.
+The comparison at 3622 is in the static `createDocument()` construction helper and compares
+against a `docRequest`, so it protects no verifier. → **D-13 survives its own remediation.**
+Had I trusted the grep I would have withdrawn a live defect on source evidence — the mirror
+image of the duplicate-`digestID` error, where a defect was *asserted* on unverified grounds.
+
+**3. And it had the other finding backwards too.** The same release **fixes MD-5c**: 0.7.0
+accepts the duplicate `elementIdentifier`, 0.8.0 rejects it with `DATA_INTEGRITY: Namespace
+… must not include multiple elements with the same element identifier`. The source diff of
+`IssuerSigned.verify` shows exactly one added `onCheck` (7→8 calls) building a `duplicates`
+set over `elementIdentifier`s; `DuplicateElementIdentifierError` occurs 3× in 0.8.0 and 0×
+in 0.7.0. So the paper's "all four implementations accept" is now dated rather than wrong,
+and the ecosystem claim needed a date, not a retraction.
+
+**3b. And it broke the headline claim — which I nearly missed.** Having measured MD-5c I
+almost stopped. But MD-5a duplicates a *byte-identical* item, which by construction repeats
+the `elementIdentifier` too, so 0.8.0's new check should catch it as well. Measured, rather
+than assumed: `mdoc/duplicate-digest-id` goes **accept → reject** on 0.8.0, same reason
+string; `mdoc/conflicting-digest-id` was already rejected by both (digest mismatch in 0.7.0,
+identifier check in 0.8.0); control accepted by both. → The study's sharpest claim — *"no
+mdoc implementation enforces duplicate detection, across three independent lineages"* —
+**stopped being true on 2026-09-16**, and it appears in four places: the abstract, §7.5,
+the README and `REPORTS.md`. All four now carry the date.
+→ The framing matters more than the correction. The check was added **voluntarily**: ISO
+mandates nothing, so a maintainer implemented a requirement the standard does not state.
+That is not a refutation of the specification gap — it is independent evidence that
+implementers recognise it and are closing it unilaterally and inconsistently, which is
+exactly what a normative statement would prevent. The recommendation to SC17/WG10 gets
+*stronger*, not weaker. Also worth recording precisely: the fix keys on `elementIdentifier`,
+not `digestID`, so a digest-valid repeat under a distinct identifier is still unaddressed
+everywhere.
+
+**4. Four failures on the way, none of them findings.** Worth recording because each could
+have been mistaken for evidence. (a) A RustSec lookup died on a network timeout, then on a
+tool-side failure; only the third attempt returned a real 404, corroborated by listing all
+924 advisory-db crate directories — `isomdl` 0, control `openssl` 1. (b) A bundle grep
+returned "no matches found" that was zsh refusing an unmatched glob, not an absent string.
+(c) Setting `PATH` to fix a broken `comm`/`sort` stripped Homebrew and made `node` vanish;
+the resulting empty results table was a `FileNotFoundError`, not a null result. (d) I
+instrumented `onCheck` to name the checks and recorded zero — because the issuer-signed path
+passes **`verificationCallback`**, not `onCheck`; I had patched the DeviceResponse path,
+which never runs here. That zero was the finding arriving from a second direction.
+
+**5. Errors of my own, recorded.** I claimed the 11→12 check delta was "almost certainly"
+the shipped docType check. It was not — the docType check is on a path that never executes,
+so it contributes zero checks; the extra one is the `elementIdentifier` check. I also scoped
+`IssuerSigned` to "2713-3427", the span between two *class declarations*, which swept in
+unrelated module-level device-request helpers and produced a docType listing that proved
+nothing. Correct bounds come from the method's own closing brace: 2243-2299 in 0.7.0,
+2751-2816 in 0.8.0. And a citation cross-check first ran with a regex that could not match a
+three-segment case ID, hiding `mdoc/untrusted-issuer/default` and wrongly validating a
+citation of `mdoc/untrusted-issuer` — a case that does not exist — in a maintainer-bound
+report. Corrected: 34 real IDs, 10 cited, 9 valid, 1 fixed.
+
+**6. What the paper gains.** §7.2 already predicted, from the alpha, that the docType check
+would be unreachable once released. The vendor released it and the prediction held. That
+converts a source-reading caveat into a falsifiable prediction confirmed by the vendor's own
+shipping decision — a stronger methodological claim than the original, and a concrete case
+for "measure published artifacts, treat source as hypothesis".
+
+### Next actions
+- Send `OUTBOUND-owf-mdoc.md` to `security@openwallet.foundation` (policy-mandated address,
+  prescribed subject format). Drafted, not sent.
+- Four reports now drafted and unsent: isomdl, pyMDOC-CBOR, sd-jwt-python, @meeco/sd-jwt,
+  plus @owf/mdoc. Gmail connector holds read-only scopes, so none can be sent from here.
+- Strictness figures stay as measured against 0.7.0 and are labelled as such. Three probe
+  cases do not license restating a 9-case score for 0.8.0.

@@ -159,9 +159,18 @@ allow an embargo (90 days is the norm), and only then publish.
 >
 > **The finding that survives, and is stronger.** RFC 9901 §7.3 states that a digest "MUST
 > match at most one disclosure", and **all three** SD-JWT libraries enforce it. ISO
-> 18013-5 states no equivalent, and **no mdoc implementation enforces it — across three
-> independent lineages** (pyMDOC-CBOR; the `@auth0/mdl`→`@owf/mdoc` line; SpruceID's Rust
-> `isomdl`), in three languages, by three teams. Uniform behaviour tracking the
+> 18013-5 states no equivalent, and **as measured no mdoc implementation enforced it —
+> across three independent lineages** (pyMDOC-CBOR; the `@auth0/mdl`→`@owf/mdoc` line;
+> SpruceID's Rust `isomdl`), in three languages, by three teams.
+>
+> **Dated 2026-09-16.** `@owf/mdoc` 0.8.0, published during the study, rejects the
+> byte-identical duplicate (`DATA_INTEGRITY: Namespace … must not include multiple elements
+> with the same element identifier`) where 0.7.0 accepted it — verified against the released
+> bundle with a valid-baseline control. One lineage therefore enforces it in its current
+> release. The check was added **voluntarily**, ISO still mandating nothing, which supports
+> rather than undermines the recommendation below: implementers are closing the gap
+> unilaterally, in different ways, which is the fragmentation a normative statement
+> prevents. Note the fix keys on `elementIdentifier`, not `digestID`. Uniform behaviour tracking the
 > specification, not the codebase, is what distinguishes a specification gap from a
 > coding slip. The CDDL corroborates the mechanism: `DigestIDs = { + DigestID => Digest }`
 > is a map on the MSO side, so uniqueness holds there structurally, while the presented
@@ -199,18 +208,25 @@ allow an embargo (90 days is the norm), and only then publish.
   duplicate detection.
 * **Cross-format note (useful for maintainers):** every SD-JWT library we tested enforces
   the analogous rule — presenting the same Disclosure twice is explicitly rejected
-  ("Duplicate disclosure hash …"). No mdoc implementation we tested has an equivalent
-  check, across three independent lineages.
+  ("Duplicate disclosure hash …"). No mdoc implementation we tested **had** an equivalent
+  check, across three independent lineages — true as measured. **Dated 2026-09-16:**
+  `@owf/mdoc` 0.8.0 has since added one, keyed on `elementIdentifier`, so this note no
+  longer describes that lineage's current release.
 * **Where to report this (important):** `auth0-lab/mdl` is **archived and deprecated** —
   its README directs users to `openwallet-foundation-labs/mdoc-ts` (npm `@owf/mdoc`).
   D-10 therefore has no upstream fix path and should be reported to the successor, under
   the OpenWallet Foundation policy (GitHub draft advisory; ack ≤2 business days; embargo
   ≤90 days; GitHub is the CNA, so this route can yield a CVE).
 * **Status in the successor (measured 2026-09-16, not inferred):** `@owf/mdoc` 0.7.0
-  **accepts** the duplicate — the defect survives in the maintained successor's current
-  release. It is **fixed in the unreleased `0.8.0-alpha`**, which rejects with
-  "Namespace … must not include multiple elements with the same element identifier".
+  **accepts** the duplicate — the defect survived in the maintained successor's release as
+  of that measurement. It was **fixed in the then-unreleased `0.8.0-alpha`**, which rejects
+  with "Namespace … must not include multiple elements with the same element identifier".
   Note the fix keys on `elementIdentifier`, not `digestID`.
+  **Update, same day:** `@owf/mdoc` **0.8.0 was published 2026-09-16** and carries that fix
+  into the released artifact. Re-verified against the published bundle: it rejects with
+  `DATA_INTEGRITY: Namespace … must not include multiple elements with the same element
+  identifier` while accepting a valid-baseline control, so `elementIdentifier` uniqueness
+  is now enforced in one released implementation.
   *Methodological caveat we record against ourselves:* reading the project's `main`
   branch suggested the defect was already fixed. It is not — those changes sit beside 20
   unreleased `.changeset` files. Only running the corpus against the published artifact
@@ -228,8 +244,12 @@ allow an embargo (90 days is the norm), and only then publish.
   (`duplicate_element_identifier`, two digest-valid items sharing an identifier under
   distinct `digestID`s) separates them. **Measured: all four implementations accept that
   too**, and each that returns a payload surfaces the *second* value ("Mallory", not the
-  legitimate "Alice") — resolution is last-wins. So neither invariant is enforced anywhere
-  in the released ecosystem, which broadens the specification gap rather than narrowing it.
+  legitimate "Alice") — resolution is last-wins. So at the time of measurement neither
+  invariant was enforced anywhere in the released ecosystem, which broadens the
+  specification gap rather than narrowing it. **Superseded in part 2026-09-16:**
+  `@owf/mdoc` 0.8.0, published that day, rejects this case on the issuer-signed path, so
+  `elementIdentifier` uniqueness is now enforced in one released implementation.
+  `digestID` uniqueness remains unenforced everywhere.
 
 ## D-11 / D-13 — pyMDOC-CBOR *and* @owf/mdoc: unsigned envelope `docType` not checked
 
@@ -250,7 +270,7 @@ allow an embargo (90 days is the norm), and only then publish.
   `@auth0/mdl` rejects it: the deprecated library is stricter here than its maintained
   replacement. (`isomdl` is not counted either way — its `IssuerSigned` carries no
   envelope `docType` at all, so the comparison is structurally unrepresentable at that
-  layer rather than skipped.) The successor's unreleased `0.8.0-alpha` does add the check
+  layer rather than skipped.) The successor's `0.8.0-alpha` does add the check
   ("The docType of the document must match the docType of the mobile security object",
   citing ISO 18013-5 **9.3.1 step 4**), but it sits in `DeviceResponse.verify()` *after*
   an unguarded `document.deviceSigned.deviceAuth.verify(...)`, and
@@ -258,6 +278,21 @@ allow an embargo (90 days is the norm), and only then publish.
   ("Error decoding DeviceSigned: Expected map, received undefined"). So for credentials
   presented without device authentication the check is unreachable in both versions —
   verified by probing the API, not assumed from source.
+* **D-13 SURVIVES ITS OWN FIX — released 0.8.0, re-verified 2026-09-16.** `@owf/mdoc`
+  **0.8.0 was published on 2026-09-16** and ships the docType check, yet **still accepts**
+  this document. Confirmed two independent ways. *Behaviourally:* 0.7.0 and 0.8.0 both
+  accept the mismatch while both accept a valid-baseline control, so neither configuration
+  is degenerate and the acceptance is attributable to the defect, not the rig.
+  *Structurally, in the published bundle:* the check is at `dist/index.mjs:3573-3578`
+  inside `DeviceResponse.verify()`, preceded at line 3558 by
+  `await document.deviceSigned.deviceAuth.verify(...)`; `IssuerSigned.verify()`
+  (lines 2751-2816) contains **zero** occurrences of `docType`; and the separate
+  comparison at line 3622 is inside the static `DeviceResponse.createDocument()`
+  construction helper, comparing against a `docRequest` rather than the envelope, so it
+  affords a verifier no protection. The check is categorised `ISSUER_AUTH` yet gated
+  behind device authentication, which suggests misplacement rather than intended scope.
+  **Live report:** `OUTBOUND-owf-mdoc.md`, addressed to `security@openwallet.foundation`
+  per that repository's mandated policy.
 * **This also resolves our earlier caveat:** the alpha's own comment cites ISO 18013-5
   9.3.1 step 4 for this requirement, giving a clause reference we could not obtain
   directly because the standard is paywalled.
@@ -272,8 +307,8 @@ allow an embargo (90 days is the norm), and only then publish.
   the relevant DocType in the Documents structure."* This is corroborated three ways —
   pyMDOC-CBOR's own `docs/DIAGN-VALIDATE.md` reproduces the numbered procedure verbatim;
   walt.id's verifier documentation independently enumerates the same steps including
-  "Verify the `doc_type`"; and `@owf/mdoc`'s unreleased code cites "18013-5 9.3.1 step 4"
-  at the exact check. The requirement is therefore normative, not an inference from
+  "Verify the `doc_type`"; and `@owf/mdoc`'s code — unreleased when first read, shipped in
+  0.8.0 on 2026-09-16 — cites "18013-5 9.3.1 step 4" at the exact check. The requirement is therefore normative, not an inference from
   "signed data outranks unsigned data" — which strengthens this report from a judgement
   call to a conformance failure.
 

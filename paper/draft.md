@@ -24,8 +24,9 @@ claims to the relying party (a complete issuer-authenticity bypass, and a releas
 performing no data-element digest binding at all) — together with a **specification-level
 asymmetry** between the two EU-mandated formats: RFC 9901 requires that a digest match at
 most one disclosure and every SD-JWT library enforces it, whereas ISO 18013-5 states no
-equivalent requirement and no mdoc implementation, across three independent lineages,
-enforces one. We find that neither
+equivalent requirement and, at the time of measurement, no mdoc implementation across three
+independent lineages enforced one — a uniformity broken mid-study, on 2026-09-16, when one
+maintainer added the check *voluntarily*, absent any ISO requirement (§7.5). We find that neither
 securing stack is uniformly safer: weaknesses cluster in *different* rule families, and
 the decisive factor is API design rather than format choice.
 
@@ -160,10 +161,10 @@ advisories sent to maintainers.
 | D-6 | sd-jwt-python | `exp`/`nbf` never enforced (`# TODO: Check exp/nbf/iat`, `verifier.py:66`) | MISSED-CHECK |
 | D-7 | @meeco/sd-jwt | KB-JWT `sd_hash` never validated (absent from its entire dist) | MISSED-CHECK |
 | D-8 | @meeco/sd-jwt | `exp` never enforced | MISSED-CHECK |
-| D-9 | pyMDOC-CBOR | duplicate `digestID` accepted | MISSED-CHECK |
-| D-10 | @auth0/mdl | duplicate `digestID` accepted | MISSED-CHECK |
+| ~~D-9~~ | pyMDOC-CBOR | ~~duplicate `digestID` accepted~~ — **withdrawn** (§7.5) | — |
+| ~~D-10~~ | @auth0/mdl | ~~duplicate `digestID` accepted~~ — **withdrawn** (§7.5) | — |
 | D-11 | pyMDOC-CBOR | unsigned-envelope `docType` contradicting the signed MSO | MISSED-CHECK |
-| D-12 | @owf/mdoc | duplicate `digestID` accepted | MISSED-CHECK |
+| ~~D-12~~ | @owf/mdoc | ~~duplicate `digestID` accepted~~ — **withdrawn** (§7.5) | — |
 | D-13 | @owf/mdoc | unsigned-envelope `docType` contradicting the signed MSO | MISSED-CHECK |
 | D-15 | isomdl | released crate performs no value-digest binding | **CLAIM-FORGERY** |
 | D-16 | isomdl | MSO `validityInfo` never checked | MISSED-CHECK |
@@ -188,15 +189,29 @@ rejects every one of those inputs. The defect is therefore not a design disagree
 unshipped fix, and the remediation is publication rather than engineering.
 
 **Released code, not `main`.** Reading `mdoc-ts`'s `main` branch suggested both defects
-were already fixed. They are not: those changes sit beside 20 unreleased `.changeset`
-files and appear in no published version. `@owf/mdoc` 0.7.0 (npm `latest`) accepts both
-inputs; the unreleased `0.8.0-alpha` rejects the duplicate
+were already fixed. They were not: at the time of measurement those changes sat beside 20
+unreleased `.changeset` files and appeared in no published version, and `@owf/mdoc` 0.7.0
+(then npm `latest`) accepted both inputs. The alpha rejected the duplicate
 ("Namespace … must not include multiple elements with the same element identifier") but
-still accepts the envelope mismatch, because its new docType check sits in
+still accepted the envelope mismatch, because its new docType check sits in
 `DeviceResponse.verify()` behind an unguarded device-auth call that an issuer-signed
 artifact cannot reach (`DeviceResponse.decode()` fails with "Error decoding DeviceSigned").
-We report status against published artifacts and treat source reading as a hypothesis to
-be tested, never as evidence of remediation.
+
+**That prediction was then tested by events.** `@owf/mdoc` **0.8.0 was published on
+2026-09-16**, during the study, and we re-ran both cases against the *released* bundle with
+a valid-baseline control that both versions accept, so neither configuration is degenerate.
+The alpha's behaviour carried into the release exactly as predicted: 0.8.0 now **rejects**
+the duplicate `elementIdentifier` (`DATA_INTEGRITY: Namespace … must not include multiple
+elements with the same element identifier`) and still **accepts** the envelope `docType`
+mismatch. The structural cause is confirmed in the published artifact: the check sits at
+`dist/index.mjs:3573-3578` inside `DeviceResponse.verify()`, preceded at line 3558 by
+`await document.deviceSigned.deviceAuth.verify(...)`, while `IssuerSigned.verify()`
+(lines 2751-2816) contains **zero** occurrences of `docType`. D-13 thus survives its own
+remediation: the fix shipped and the defect remained, because the check was placed on a
+path that issuer-signed presentations never reach. We report status against published
+artifacts and treat source reading as a hypothesis to be tested, never as evidence of
+remediation — a discipline that here produced a falsifiable prediction which the vendor's
+own release confirmed.
 
 ### 7.3 Cross-implementation divergence (RQ1)
 sd-jwt-python is a **lone outlier (1 of 3)** on unreferenced disclosures: both
@@ -228,7 +243,22 @@ certificate, verify the `IssuerAuth` signature, recompute each returned item's d
 check equality against the MSO, verify the MSO `DocType` matches the `Documents` structure,
 and validate `ValidityInfo` — none of which constrains repetition. A byte-identical
 duplicate **satisfies step 3**, because its digest does equal the corresponding MSO digest.
-And **no mdoc implementation we tested rejects one.**
+And **no mdoc implementation we tested rejected one** — a statement that must now carry its
+date.
+
+**The uniformity broke during the study, and the manner of its breaking strengthens the
+finding.** On 2026-09-16 `@owf/mdoc` published 0.8.0, which rejects the byte-identical
+duplicate (`DATA_INTEGRITY: Namespace … must not include multiple elements with the same
+element identifier`) where 0.7.0 accepted it; we verified this against the released bundle
+with a valid-baseline control that both versions accept. Two things follow. First, the
+empirical claim is now dated: as of 2026-09-16 one of the three lineages does enforce
+duplicate detection in its current release. Second, and more importantly, it was added
+**voluntarily** — ISO 18013-5 still mandates no such check, so a maintainer implemented a
+requirement the standard does not state. That is not a counter-example to the specification
+gap; it is independent evidence that implementers recognise the gap and are closing it
+unilaterally, which is precisely the fragmentation a normative statement would prevent.
+Note also what the fix keys on: `elementIdentifier`, not `digestID`. A digest-valid repeat
+under a *distinct* identifier remains unaddressed in every implementation tested.
 
 We report this as a specification gap rather than as four library defects, and the
 correction is worth stating because we initially got it wrong. Our oracle labelled the case
@@ -264,15 +294,20 @@ to enforce; and a pure `digestID`-only duplicate that still passes digest bindin
 impossible by construction, since matching the MSO digest requires identical bytes. We
 therefore added a complementary issuer-side case (MD-5c) in which two *digest-valid* items
 share an `elementIdentifier` under distinct `digestID`s, which separates the two
-invariants. **All four mdoc implementations accept it**, and each that reports a payload
-surfaces the *second* value — `given_name: "Mallory"` rather than the legitimate
-`"Alice"` — so resolution is last-wins and the later commitment reaches the relying party.
-The gap therefore spans both invariants, not merely the conflated repeat: neither
-`digestID` nor `elementIdentifier` uniqueness is enforced anywhere in the released
-ecosystem. The one counter-example is
-instructive: the fix exists in `@owf/mdoc`'s *unreleased* `0.8.0-alpha`, so the gap
-between the two ecosystems is currently one of release engineering as much as of
-specification.
+invariants. **All four mdoc implementations accept it** at the versions under study, and
+each that reports a payload surfaces the *second* value — `given_name: "Mallory"` rather
+than the legitimate `"Alice"` — so resolution is last-wins and the later commitment reaches
+the relying party. The gap therefore spans both invariants, not merely the conflated
+repeat: at the time of measurement neither `digestID` nor `elementIdentifier` uniqueness
+was enforced anywhere in the released ecosystem.
+
+That last clause is dated deliberately, because it stopped being true during the study.
+`@owf/mdoc` **0.8.0, published 2026-09-16**, adds an `elementIdentifier`-uniqueness check
+on the issuer-signed path and rejects MD-5c — verified against the released bundle with a
+control. The counter-example therefore moved from unreleased to released while we watched,
+which is precisely the point: the gap between the two ecosystems is one of release
+engineering as much as of specification, and it closes one library at a time. `digestID`
+uniqueness remains unenforced everywhere.
 
 A third asymmetry follows from where each format puts *unsigned* data. mdoc's response
 envelope repeats `docType` outside the signed MSO, creating the classic "unsigned field

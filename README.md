@@ -110,9 +110,14 @@ Duplicate detection is the sharpest cross-format result, and it is a **specifica
 finding rather than an implementation one. RFC 9901 §7.3 requires that a digest match at
 most one disclosure, and **all three** SD-JWT libraries enforce it. ISO 18013-5's §9.3
 validation procedure states no equivalent requirement — a byte-identical duplicate
-*satisfies* its step 3 — and **no mdoc implementation enforces one**, across **three
-independent lineages** (pyMDOC-CBOR; the `@auth0/mdl`→`@owf/mdoc` line; SpruceID's Rust
-`isomdl`), in three languages, by three teams.
+*satisfies* its step 3 — and, **as measured, no mdoc implementation enforced one** across
+**three independent lineages** (pyMDOC-CBOR; the `@auth0/mdl`→`@owf/mdoc` line; SpruceID's
+Rust `isomdl`), in three languages, by three teams.
+
+**Dated 2026-09-16:** `@owf/mdoc` 0.8.0, published during the study, now rejects the
+duplicate — so one lineage enforces it in its current release. It was added *voluntarily*,
+since ISO still requires nothing, which is evidence that implementers recognise the gap
+rather than a refutation of it. The check keys on `elementIdentifier`, not `digestID`.
 
 That uniformity tracks the specification, not the codebase, which is what distinguishes a
 spec gap from a coding slip: `isomdl` accepts the duplicate even at a pinned `main` commit
