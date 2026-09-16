@@ -62,13 +62,18 @@ statistics). Coverage spans issuance artifacts *and* device-signed presentations
 
 | Adapter | Format | Default config | Mechanism-adjusted |
 |---|---|---|---|
-| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | 19/21 (90%) | **19/20 (95%)** |
-| `@auth0/mdl` 3.0.1 (Node) | ISO mdoc | 10/11 (91%) | 10/11 (91%) |
+| `@auth0/mdl` 3.0.1 (Node) | ISO mdoc | **10/10 (100%)** | **10/10 (100%)** |
+| `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | 19/21 (90%) | **19/19 (100%)** |
+| `@owf/mdoc` 0.7.0 (Node) | ISO mdoc | 7/8 (88%) | 7/8 (88%) |
 | `sd-jwt-python` 0.10.4 | SD-JWT-VC | 16/21 (76%) | 16/19 (84%) |
+| `pymdoccbor` 1.4.0 | ISO mdoc | 6/9 (67%) | 6/7 (86%) |
 | `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/21 (62%) | 13/17 (76%) |
-| `@owf/mdoc` 0.7.0 (Node) | ISO mdoc | 7/9 (78%) | 7/9 (78%) |
-| `pymdoccbor` 1.4.0 | ISO mdoc | 6/10 (60%) | 6/9 (67%) |
-| `isomdl` 0.2.0 (Rust) | ISO mdoc | 2/7 (29%) | 2/7 (29%) |
+| `isomdl` 0.2.0 (Rust) | ISO mdoc | 2/6 (33%) | 2/6 (33%) |
+
+Both columns are computed from the archived run artifacts, not hand-maintained. AMBIGUOUS
+cases (4 of 40) are reported but never scored, which is why the duplicate-`digestID` case
+counts against nobody once reclassified as a specification gap; operators an API cannot
+express are skipped rather than failed.
 
 **No SD-JWT library enforces credential type:** all three accept a validly-signed
 credential asserting an unexpected `vct`, and none offers an expected-`vct` parameter — a

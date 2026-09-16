@@ -153,13 +153,27 @@ was available. **Stated as a limitation, not omitted.**
 
 | Adapter | Default config | Mechanism-adjusted |
 |---|---|---|
-| `@sd-jwt/core` 0.20.1 | 19/21 (90%) | **19/20 (95%)** |
-| `@auth0/mdl` 3.0.1 | 10/11 (91%) | 10/11 (91%) |
-| `@owf/mdoc` 0.7.0 | 7/9 (78%) | 7/9 (78%) |
+| `@auth0/mdl` 3.0.1 | **10/10 (100%)** | **10/10 (100%)** |
+| `@sd-jwt/core` 0.20.1 | 19/21 (90%) | **19/19 (100%)** |
+| `@owf/mdoc` 0.7.0 | 7/8 (88%) | 7/8 (88%) |
 | `sd-jwt-python` 0.10.4 | 16/21 (76%) | 16/19 (84%) |
-| `isomdl` 0.2.0 | 2/7 (29%) | 2/7 (29%) |
+| `pymdoccbor` 1.4.0 | 6/9 (67%) | 6/7 (86%) |
 | `@meeco/sd-jwt` 1.2.4 | 13/21 (62%) | 13/17 (76%) |
-| `pymdoccbor` 1.4.0 | 6/10 (60%) | 6/9 (67%) |
+| `isomdl` 0.2.0 | 2/6 (33%) | 2/6 (33%) |
+
+Both columns are computed from the archived run artifacts (`results/results.json` against
+`results/cases.json`), not maintained by hand. **Two implementations reach 100% when
+adjusted**: `@auth0/mdl`, which has no capability gaps at all, and `@sd-jwt/core`, which
+enforces every check its API can express. That pairing is the clearest statement of this
+paper's central claim — neither format is inherently safer, and the libraries that score
+best are the ones whose APIs force the security decision rather than offer it.
+
+Denominators differ by adapter for two reasons, both deliberate. Cases whose expectation is
+**AMBIGUOUS are reported but never scored** (4 of 40), so the duplicate-`digestID` case
+scores against nobody once it is reclassified as a specification gap (§7.5) — which is why
+every mdoc denominator is one lower than an earlier draft of this table reported. And
+operators a library's API cannot express are **skipped rather than failed**, so an adapter
+is never penalised for a check no implementation in its ecosystem offers.
 
 The two columns diverge most where an API simply cannot express a check. Adding one case
 that no SD-JWT library can perform (credential-type enforcement, §7.5) lowers every
@@ -168,8 +182,12 @@ intended behaviour, since a library should not be penalised for lacking an API t
 implementation in the ecosystem offers.
 
 ### 7.2 Twelve evidence-backed defects
-Numbering follows `disclosure/REPORTS.md`, which is authoritative because those are the
-advisories sent to maintainers.
+Numbering follows `disclosure/REPORTS.md`, which is the authoritative record because the
+advisories are written against those IDs. IDs are **retired in place, never renumbered**, so
+a withdrawn ID is struck rather than reused and every cross-reference stays valid. Six
+reports are drafted and routed by each project's own published security policy; delivery
+status is tracked per report in `disclosure/`, and is reported in §11 rather than here,
+since disclosure outcomes are not results.
 
 | ID | Library | Defect | Class |
 |---|---|---|---|
