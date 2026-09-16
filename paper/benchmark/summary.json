@@ -1,0 +1,251 @@
+{
+  "n_cases": 40,
+  "n_pairs": 122,
+  "n_adapters": 7,
+  "n_ambiguous": 4,
+  "census": {
+    "ok-accept": 11,
+    "ok-reject": 73,
+    "NO-MECHANISM": 8,
+    "MISSED-CHECK": 10,
+    "DEFAULT-OFF": 1,
+    "ambig-accept": 15,
+    "CLAIM-FORGERY": 4
+  },
+  "strictness": [
+    {
+      "adapter": "auth0-mdl@3.0.1",
+      "name": "@auth0/mdl",
+      "version": "3.0.1",
+      "fmt": "mdoc",
+      "lang": "TS",
+      "correct": 10,
+      "total": 10,
+      "no_mech": 0,
+      "default_off": 0,
+      "den_a": 10,
+      "den_b": 10
+    },
+    {
+      "adapter": "sd-jwt-js(@sd-jwt/core)@0.20.1",
+      "name": "@sd-jwt/core",
+      "version": "0.20.1",
+      "fmt": "SD-JWT-VC",
+      "lang": "TS",
+      "correct": 19,
+      "total": 21,
+      "no_mech": 1,
+      "default_off": 1,
+      "den_a": 20,
+      "den_b": 19
+    },
+    {
+      "adapter": "owf-mdoc@0.7.0",
+      "name": "@owf/mdoc",
+      "version": "0.7.0",
+      "fmt": "mdoc",
+      "lang": "TS",
+      "correct": 7,
+      "total": 8,
+      "no_mech": 0,
+      "default_off": 0,
+      "den_a": 8,
+      "den_b": 8
+    },
+    {
+      "adapter": "sd-jwt-python@0.10.4",
+      "name": "sd-jwt-python",
+      "version": "0.10.4",
+      "fmt": "SD-JWT-VC",
+      "lang": "Python",
+      "correct": 16,
+      "total": 21,
+      "no_mech": 2,
+      "default_off": 0,
+      "den_a": 19,
+      "den_b": 19
+    },
+    {
+      "adapter": "pymdoccbor@1.4.0",
+      "name": "pymdoccbor",
+      "version": "1.4.0",
+      "fmt": "mdoc",
+      "lang": "Python",
+      "correct": 6,
+      "total": 9,
+      "no_mech": 1,
+      "default_off": 0,
+      "den_a": 8,
+      "den_b": 8
+    },
+    {
+      "adapter": "sd-jwt-meeco@1.2.4",
+      "name": "@meeco/sd-jwt",
+      "version": "1.2.4",
+      "fmt": "SD-JWT-VC",
+      "lang": "TS",
+      "correct": 13,
+      "total": 21,
+      "no_mech": 4,
+      "default_off": 0,
+      "den_a": 17,
+      "den_b": 17
+    },
+    {
+      "adapter": "isomdl@0.2.0",
+      "name": "isomdl",
+      "version": "0.2.0",
+      "fmt": "mdoc",
+      "lang": "Rust",
+      "correct": 2,
+      "total": 6,
+      "no_mech": 0,
+      "default_off": 0,
+      "den_a": 6,
+      "den_b": 6
+    }
+  ],
+  "divergence": [
+    {
+      "fmt": "SD-JWT-VC",
+      "family": "sd-alg",
+      "diverged": 1,
+      "evaluated_by_2plus": 1,
+      "cases": 1,
+      "ambiguous": 0,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "SD-JWT-VC",
+      "family": "validity",
+      "diverged": 1,
+      "evaluated_by_2plus": 1,
+      "cases": 1,
+      "ambiguous": 0,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "SD-JWT-VC",
+      "family": "key-binding",
+      "diverged": 4,
+      "evaluated_by_2plus": 7,
+      "cases": 7,
+      "ambiguous": 0,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "SD-JWT-VC",
+      "family": "disclosure-digest",
+      "diverged": 2,
+      "evaluated_by_2plus": 6,
+      "cases": 6,
+      "ambiguous": 0,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "SD-JWT-VC",
+      "family": "baseline",
+      "diverged": 0,
+      "evaluated_by_2plus": 2,
+      "cases": 2,
+      "ambiguous": 0,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "SD-JWT-VC",
+      "family": "credential-type",
+      "diverged": 0,
+      "evaluated_by_2plus": 1,
+      "cases": 1,
+      "ambiguous": 0,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "SD-JWT-VC",
+      "family": "encoding",
+      "diverged": 0,
+      "evaluated_by_2plus": 1,
+      "cases": 1,
+      "ambiguous": 1,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "SD-JWT-VC",
+      "family": "issuer-signature",
+      "diverged": 0,
+      "evaluated_by_2plus": 5,
+      "cases": 5,
+      "ambiguous": 0,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "mdoc",
+      "family": "validity",
+      "diverged": 1,
+      "evaluated_by_2plus": 1,
+      "cases": 1,
+      "ambiguous": 0,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "mdoc",
+      "family": "value-digest",
+      "diverged": 3,
+      "evaluated_by_2plus": 5,
+      "cases": 5,
+      "ambiguous": 2,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "mdoc",
+      "family": "envelope",
+      "diverged": 1,
+      "evaluated_by_2plus": 2,
+      "cases": 2,
+      "ambiguous": 1,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "mdoc",
+      "family": "baseline",
+      "diverged": 0,
+      "evaluated_by_2plus": 1,
+      "cases": 1,
+      "ambiguous": 0,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "mdoc",
+      "family": "issuer-signature",
+      "diverged": 0,
+      "evaluated_by_2plus": 1,
+      "cases": 1,
+      "ambiguous": 0,
+      "single_impl_cases": []
+    },
+    {
+      "fmt": "mdoc",
+      "family": "trust-anchor",
+      "diverged": 0,
+      "evaluated_by_2plus": 2,
+      "cases": 3,
+      "ambiguous": 0,
+      "single_impl_cases": [
+        "mdoc/untrusted-issuer/default"
+      ]
+    },
+    {
+      "fmt": "mdoc",
+      "family": "device-auth",
+      "diverged": 0,
+      "evaluated_by_2plus": 0,
+      "cases": 3,
+      "ambiguous": 0,
+      "single_impl_cases": [
+        "mdoc/devresp-valid",
+        "mdoc/devresp-replay-other-session",
+        "mdoc/devresp-wrong-device-key"
+      ]
+    }
+  ]
+}

@@ -14,3 +14,12 @@ research-topics-v2.md
 
 # Zenodo deposit bundle (build artifact; rebuild with the manifest recipe)
 eudi-credential-differential-testing-v1.0.0.tar.gz
+
+# LaTeX intermediates. main.pdf, main.log and main.blg are deliberately NOT ignored:
+# the compiled paper and the logs that show how it built are part of the record.
+paper/*.aux
+paper/*.out
+paper/*.bbl
+paper/*.toc
+paper/*.synctex.gz
+paper/pg-*.png

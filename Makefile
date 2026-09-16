@@ -11,7 +11,23 @@ PIP  := $(VENV)/bin/pip
 NODE_DIR := harness/adapters/node
 RUST_DIR := harness/adapters/rust
 
-.PHONY: setup reproduce poc verify-stability clean
+PAPER := paper
+
+.PHONY: setup reproduce poc verify-stability paper tables clean clean-paper
+
+# Regenerate every table and figure in the manuscript from the archived run, then
+# typeset. The tables are never edited by hand: make_tables.py imports the same
+# classify() and the same adapter capability declarations that produced the run, so
+# the paper cannot drift away from the data (it did once; see paper/STATUS.md).
+tables:
+	$(PY) $(PAPER)/benchmark/make_tables.py
+
+paper: tables
+	cd $(PAPER) && pdflatex -interaction=nonstopmode -halt-on-error main.tex
+	cd $(PAPER) && bibtex main
+	cd $(PAPER) && pdflatex -interaction=nonstopmode -halt-on-error main.tex
+	cd $(PAPER) && pdflatex -interaction=nonstopmode -halt-on-error main.tex
+	@echo "[built] $(PAPER)/main.pdf"
 
 setup:
 	python3 -m venv $(VENV)

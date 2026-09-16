@@ -1,0 +1,13 @@
+family	diverged	total	ratio	fmt
+{sd-alg}	1	1	100.0	SD-JWT-VC
+{validity}	1	1	100.0	SD-JWT-VC
+{key-binding}	4	7	57.1	SD-JWT-VC
+{disclosure-digest}	2	6	33.3	SD-JWT-VC
+{credential-type}	0	1	0.0	SD-JWT-VC
+{encoding}	0	1	0.0	SD-JWT-VC
+{issuer-signature}	0	5	0.0	SD-JWT-VC
+{validity}	1	1	100.0	mdoc
+{value-digest}	3	5	60.0	mdoc
+{envelope}	1	2	50.0	mdoc
+{issuer-signature}	0	1	0.0	mdoc
+{trust-anchor}	0	2	0.0	mdoc
