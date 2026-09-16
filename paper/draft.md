@@ -239,7 +239,7 @@ Zenodo DOI.
 
 ---
 ### Outstanding before submission
-1. ~~MD-6/MD-7 device-auth + SessionTranscript replay corpus~~ — **done** (34 cases).
+1. ~~MD-6/MD-7 device-auth + SessionTranscript replay corpus~~ — **done**.
 2. Fourth SD-JWT implementation owning its full validation chain (a Go or Rust verifier;
    would also retest the duplicate-JSON-key result under a different parser convention).
 3. Coordinated disclosure outcomes (nothing sent yet).
