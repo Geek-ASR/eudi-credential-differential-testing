@@ -1236,3 +1236,82 @@ than answering it on the researcher's behalf.
 - Delivery blockers are all external: Gmail send scope (four email routes), PGP (ARF),
   IPR agreement (HAIP), and GHSA filing authorisation (pyMDOC-CBOR, sd-jwt-python).
 - Re-verify every target again before each send. One vendor already moved mid-study.
+
+## 2026-09-17 (cont.) — the paper phase, and what verifying my own prose turned up
+
+Disclosure went to the researcher for manual sending, so the work moved to the manuscript.
+It started as 3,874 words with **zero citations**. Four things came out of it, and three are
+about my own reliability rather than about the libraries.
+
+**1. Seven of ten works in Related Work were mischaracterised.** Not misremembered titles —
+wrong *methods* attributed. ARMOR is a formally verified X.509 implementation (S&P 2024),
+not a differential tester. transcert is TOSEM (Nie et al.), coverage-directed. `Chai` is an
+LLM-agent system, an arXiv preprint three months old. EverCBOR is separation-logic
+verification; "EverCBOR" is the artifact, not the title. Cryptofuzz is a tool, not a paper.
+HTTP Garden is a preprint. And the OID4VP/OID4VCI "formal analyses" are two student works
+using two different formalisms — Hauck (Stuttgart, Web Infrastructure Model, master's
+thesis 2023) and Zischg (ETH, Tamarin, **semester project** 2025) — which the OIDF itself
+calls preliminary and un-peer-reviewed, based on May 2023 protocol versions. I had written
+that they "prove properties". Wrong on three counts.
+→ Every citation is now verified against rfc-editor.org, Crossref, the Semantic Scholar API
+or the venue page. Where ACM DL returned 403 and dblp sat behind bot protection, two
+independent APIs were used instead — and they disagree on transcert's year (Crossref 2023
+issue, S2 2022 online-first), which is recorded rather than silently resolved.
+
+**2. The strictness table contradicted the paper's own prose, for four days.** §7.1 showed
+`@auth0/mdl` at 10/11 (91%) while §7.2 said it "ends the study with no defects at all" —
+true only at 10/10. Cause: withdrawing D-9/D-10/D-12/D-14 relabelled the duplicate-`digestID`
+case REJECT → AMBIGUOUS, and AMBIGUOUS cases are never scored, so **every mdoc denominator
+should have dropped by one**. Nobody recomputed. Recomputed from `results.json` +
+`cases.json` + each adapter's `mechanism_gaps`: auth0 10/10, owf 7/8, pymdoccbor 6/9,
+isomdl 2/6, and the adjusted column wrong in two places — including one I introduced *this
+session* by trusting the notebook's 6/8 one turn after resolving not to trust secondary
+sources for numbers. Computed properly it is 6/7. `@sd-jwt/core` adjusted is 19/19, not
+19/20.
+→ Consequence is substantive, not cosmetic: **two** implementations now reach 100%
+adjusted, one per format. That states the paper's thesis better than a single outlier did.
+
+**3. My verification code was wrong more often than the claims it checked.** Four failures:
+a regex that could not match three-segment case IDs (hid `mdoc/untrusted-issuer/default`,
+and had already let a *fabricated* ID into a maintainer-bound report); an `awk` range that
+never matched a table header and returned 0 rows for a table that was fine; a `fmt`
+comparison against `'sdjwt-vc'` when the data says `'sd-jwt-vc'`, which silently filtered
+every SD-JWT case away and returned "0 divergences" — which I nearly wrote up as a finding;
+and an unsuffixed lookup for `sdjwt/unmatched-disclosure` when the corpus splits it
+`/kb` and `/nokb`.
+→ The remedy that works is a **positive control on every query** — assert the filter selects
+a known-nonzero population before interpreting a zero — and **regenerating tables from
+source to diff against what is written**, rather than proofreading. The divergence table was
+verified that way: twelve rows, zero mismatches. An unexpected zero must trigger a control,
+never a conclusion.
+
+**4. Three §7.3 claims written from recall did not survive checking.** `@meeco/sd-jwt`
+diverges on **five** rules, not four — and the `exp` case I listed is *shared* with
+sd-jwt-python, not a divergence. Four of the five are key-binding, which is a sharper claim
+than "thinner verification". mdoc **trust-anchor divergence is 0/3**, not a divergence site
+as I had written; the real mdoc concentration is value-digest 3/3 — the family containing
+D-15. And issuer-signature verification diverges in **0 of 6** cases across both formats:
+none of these libraries has a cryptographic flaw, they omit the obligations layered around
+the signature.
+
+**5. `make reproduce` re-confirmed across a gap, which is the stronger test.** Regenerated
+four days later on a corpus that had gained MD-5c: 122 pairs and 40 cases, identical key
+sets, **0 decisions differing, 0 classifications differing, 0/40 byte-identical**. §11 now
+reports this replication rather than a single run.
+
+**6. §7.4 carried the same staleness signature as the strictness table.** It said the
+x5chain strip was "rejected by **both** mdoc libraries" — there are four, and all four
+reject, with four distinct error paths. The corrected result is stronger, and it sharpens
+D-11/D-13: these libraries reject a *missing* certificate chain while accepting a
+*contradictory* envelope `docType`, so the gap is in the specific cross-check, not in
+general carelessness about unsigned data.
+
+### Next actions
+- Paper is **8,062 words** (from 3,874 with zero citations) with a verified 23-entry
+  bibliography; §§1, 4, 7.2, 7.3, 7.4, 9, 11 rewritten from outline or corrected against
+  artifacts. Results section balanced: 7.1/7.2/7.3/7.4/7.5 = 31/121/83/39/101 lines.
+- Remaining before submission: venue decision (deferred — embargoes run to ~mid-December
+  anyway), Docker + Zenodo DOI, and a fourth independent SD-JWT verifier.
+- Disclosure outcomes still pending: three emails handed over for manual sending, two GHSA
+  filings awaiting authorisation, ARF needs PGP + naming consent, HAIP needs an IPR
+  signature.

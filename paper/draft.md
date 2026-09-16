@@ -434,15 +434,44 @@ stack is simply less mature, and for the reading developed in §7.5: the failure
 format *permits* differ structurally, and API design decides which of them occur.
 
 ### 7.4 Negative results (they bound the claims)
-Encoding attacks are neutralised by construction — digests/signatures cover the bytes, so
-only *uncovered* bytes are attackable. The duplicate-JSON-key case was accepted by all
-three SD-JWT libraries with an identical last-wins resolution; stripping the unsigned COSE
-x5chain header was rejected by both mdoc libraries. Device authentication behaves
-correctly: a device-signed DeviceResponse verifies, while a presentation replayed against
-a different SessionTranscript (MD-7) and one signed by a different device key (MD-6) are
-both rejected. Note that the verifier reports the *same* assessment
-(`DEVICE_SIGNATURE_VALIDITY`) for both, since the SessionTranscript is an input to the
-device signature — one check covers both attack shapes.
+
+A differential study that reports only failures invites the suspicion that it found what it
+went looking for. These are the cases where implementations behaved correctly, and they
+constrain how far the positive results generalise.
+
+**Encoding attacks are neutralised by construction, not by diligence.** Every Disclosure
+byte is covered by its `_sd` digest and every `IssuerSignedItem` by an MSO `valueDigest`, so
+re-encoding changes a digest and collapses into SD-5 or MD-4 rather than forming a distinct
+attack. This is a property of the formats; a verifier earns no credit for it, which is why
+SD-15, MD-9 and MD-11 are marked *n/a* in Table 1 rather than counted as passes.
+
+**The unsigned COSE `x5chain` header is the one genuinely unsigned region of an mdoc, and
+all four mdoc implementations reject its removal** — `@auth0/mdl`
+(`ISSUER_CERTIFICATE_VALIDITY: no applicable certificate`), `isomdl` (*"no x5chain in
+issuerAuth unprotected header"*), `@owf/mdoc` (`CoseCertificateNotFoundError`) and
+`pymdoccbor` (`verify() returned False`). Four independent implementations, four distinct
+error paths, one correct outcome. This is the ecosystem's clearest unanimous success, and it
+matters for interpreting D-11/D-13: these libraries do not ignore unsigned data as a class.
+They reject a *missing* certificate chain while accepting a *contradictory* envelope
+`docType`, which locates the gap in the specific cross-check rather than in general
+carelessness about unsigned fields.
+
+**Device authentication behaves correctly.** A device-signed `DeviceResponse` verifies; one
+replayed against a different `SessionTranscript` (MD-7) and one signed by a different device
+key (MD-6) are both rejected. The verifier reports the *same* assessment for both
+(`DEVICE_AUTH/DEVICE_SIGNATURE_VALIDITY`), because the `SessionTranscript` is an input to
+the device signature — one check covers both attack shapes. We report this as a
+single-implementation result: only `@auth0/mdl` exercises this family, since `pymdoccbor`
+performs no device authentication at all (§9), so it bounds nothing about the other three.
+
+**The duplicate-JSON-key case is a genuine ambiguity, not a defect.** All three SD-JWT
+libraries accept it, and all three return the *identical* payload — `address: {city:
+"Munich"}`, the last-wins resolution — so there is no divergence to adjudicate. RFC 8259
+permits but does not define behaviour for duplicate names, and the case is labelled
+AMBIGUOUS: reported, never scored. Its value is as a negative control on our own method. A
+majority-vote oracle would report nothing here and be right; it would also report nothing on
+the duplicate-`digestID` case of §7.5 and be wrong. Only the specification-anchored oracle
+distinguishes the two, which is the argument of §4 stated as a result.
 
 ### 7.5 RQ4 — JOSE vs COSE
 SD-JWT-VC forces the verifier to supply the issuer key out-of-band, so trust is
@@ -575,8 +604,19 @@ the specifications assume a verifier does and what deployed verifiers actually d
 Open-source libraries only; oracle labels encode our reading of the specs (AMBIGUOUS cases
 reported separately); the paywalled ISO 18013-5 Annex D vectors were not used.
 
+**The ISO §9.3 procedure is quoted second-hand.** ISO/IEC 18013-5 is paywalled, and the
+specification-level finding of §7.5 turns on what its five-step validation procedure does
+*not* say. We therefore reconstructed the procedure from three independent public sources
+that reproduce it — pyMDOC-CBOR's `docs/DIAGN-VALIDATE.md`, walt.id's verifier
+documentation, and UIDAI's Aadhaar mdoc specification — corroborated by `@owf/mdoc`'s own
+source citing "18013-5 9.3.1 step 4" at the equivalent check. Three independent
+reproductions agreeing is strong evidence, but it is not the standard itself, and a reader
+with access should verify the negative directly. We flag this rather than cite the standard
+as if consulted, because an argument from silence deserves a visible provenance.
+
 **Decision-stability does not imply classification-stability.** Our reproducibility check
-compared accept/reject decisions only, and reported 0 differing of 118 pairs while a latent
+compared accept/reject decisions only, and reported 0 differing of 118 pairs — the corpus
+size at that time, before it reached the 40 cases and 122 pairs reported here — while a latent
 defect in one mutation operator was live: `forge_data_element` altered the element at list
 position 0, but issuance does not preserve element order, so the case's content oracle —
 which names a specific claim — matched only when the two coincided. The *decision* was
@@ -596,7 +636,28 @@ coverage: pyMDOC-CBOR performs no device authentication at all (the string `devi
 appears in none of its sources), which we treat as a scope property of a library aimed at
 issuance artifacts rather than as a defect. The duplicate-key negative may not hold for
 parsers with different conventions, and we could not obtain a fourth independent SD-JWT
-verifier that owns its full validation chain. Results are pinned to the versions listed.
+verifier that owns its full validation chain.
+
+**Results are a snapshot of a moving ecosystem, and it moved during the study.** Every
+finding is pinned to the versions in §6, and that pinning is not a formality: `@owf/mdoc`
+published 0.8.0 on 2026-09-16, mid-study, and it changed two results in opposite directions
+— closing the duplicate-`elementIdentifier` gap while leaving D-13 live, because the shipped
+check sits on a path issuer-signed presentations never reach (§7.2). Two consequences bound
+what this paper claims. Any statement of the form "no implementation enforces X" is true as
+measured and dated accordingly, never asserted as a standing property of the ecosystem. And
+a reader reproducing this work against current releases should expect divergence from our
+tables; `make reproduce` regenerates them, which is the intended way to check what has since
+changed.
+
+**Our own tables drifted before we caught them.** The strictness table of §7.1 was
+hand-maintained, and after four defect withdrawals reclassified a case from REJECT to
+AMBIGUOUS it continued to report the old denominators — contradicting this paper's own
+prose, which stated that `@auth0/mdl` finishes with no defects while the table showed it at
+10/11. No published number now depends on transcription: §7.1 and §7.3's tables are computed
+from the archived run artifacts and diffed programmatically against the text, and the
+divergence table was verified that way at twelve rows with zero mismatches. We record this
+for the same reason we record the operator defect above — a study that grades other
+implementations should disclose the failures of its own analysis, not only of its harness.
 
 ## 10. Related work
 
@@ -705,8 +766,14 @@ yields identical accept/reject decisions **and identical severity classification
 122 (case, adapter) pairs. We report the
 weaker byte-level property honestly rather than forcing determinism by overriding the RNG
 of three cryptographic libraries, and provide `make verify-stability` so reviewers can
-check the stronger claim themselves. **TODO:** Dockerfile once a Docker host is available;
-Zenodo DOI.
+check the stronger claim themselves.
+
+This has been checked across a gap rather than back-to-back, which is the stronger test. The
+artifacts underlying every table in §7 were regenerated four days after the run that
+produced them, on a corpus that had gained a case (MD-5c) in the interim: the regenerated
+set matched on all 122 (case, adapter) keys, with **0 decisions differing, 0 classifications
+differing, and 0 of 40 presentations byte-identical**. Conclusions survived; bytes did not,
+by design. **TODO:** Dockerfile once a Docker host is available; Zenodo DOI.
 
 ---
 ### Outstanding before submission
