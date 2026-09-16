@@ -1034,3 +1034,59 @@ Strictness: auth0-mdl 10/10, `@sd-jwt/core` 19/21 (95% adjusted), owf-mdoc 7/8,
 sd-jwt-python 16/21, sd-jwt-meeco 13/21, pymdoccbor 6/9, isomdl 2/6. `make reproduce`,
 `make poc`, `make verify-stability` all exit 0; **0 decisions differing, 0 classifications
 differing**, 0/40 byte-identical.
+
+## 2026-09-16 (cont.) — history rewrite, private repo, and the pre-disclosure re-verification
+
+**1. Published, but private.** The repo now lives at `Geek-ASR/eudi-credential-differential-testing`,
+**private** (`isPrivate: true`, verified after push, not assumed from the create command).
+The reason is not modesty: the tree contains `disclosure/REPORTS.md` with twelve
+undisclosed defects and PoCs for two of them. Publishing it publicly *is* public
+disclosure, and it would contradict the README's own ethics statement. It goes public when
+disclosure is done, not before. 21 commits, 51 files, remote HEAD `bba8da9` == local.
+
+**2. Two history rewrites, and an attribution error of my own.** The topic-selection
+dossiers were added in the very first commit, so untracking them at HEAD left them
+readable in all 20 earlier commits. With no remote yet, that was the one free moment to
+purge them. While verifying that rewrite I ran a broader attribution scan and it returned
+**20** — every commit but the newest carried a `Co-Authored-By: Claude …` trailer (16×
+Opus 5, 4× Opus 4.8). I had previously reported the attribution as "confirmed clean". That
+check had only inspected the **author field** (genuinely sole) and the **newest commit's
+body**; trailers live in the bodies of the other twenty. → Second rewrite stripped them.
+Correctness evidence: the HEAD **tree hash is byte-identical** before and after
+(`7225e1c6…`), so no file content changed; commit count 21, author sole, 51 files. After
+`gc --prune=now`, the old pre-rewrite HEAD `8e9dba1` no longer resolves as an object — the
+old history is gone, not merely unreferenced. A pre-rewrite bundle was taken first.
+
+**3. The pre-disclosure re-verification — and three tries to earn one fact.**
+`REPORTS.md`'s own header mandates re-verifying against the latest release before
+contacting a maintainer. Done for isomdl, 11 months after the vulnerable release:
+crates.io still serves **0.2.0 as latest, not yanked**, 4,846 downloads; #132 and #133
+merged **2026-07-14 by `sbihel`**, who is also a crates.io owner; **no release or tag
+since `isomdl/v0.2.0`**. No `SECURITY.md`, no `spruceid/.github` org policy, no
+`security.txt` (404), GitHub private vulnerability reporting **disabled**. No RustSec
+advisory, no OSV entry — so `cargo audit` warns nobody. Nobody has ever opened a release
+request.
+→ Worth recording *how* the advisory fact was obtained: the first RustSec query died with
+`dial tcp … i/o timeout`, the second never ran (tool-side failure). Neither is evidence of
+absence, and both would have read as "no advisory" to a careless eye. Only the third
+attempt returned a real 404, corroborated by listing all **924** advisory-db crate
+directories — `isomdl` 0, positive control `openssl` 1. The positive control is what makes
+the zero mean anything. Same discipline as the empty-grep rule, third application.
+
+**4. The finding reframes the report.** The maintainers already know about this defect —
+they wrote and merged the fix. So this is not a 0-day notification; it is a **release
+request**, and the honest framing changes the embargo logic: the defect is already public
+in the #132 diff, so a 90-day embargo protects nobody. Drafted `OUTBOUND-isomdl.md`
+proposing **30 days or until a release**, whichever comes first, because there is no fix to
+develop — only to publish. Combines D-15 and D-16 into one report (same recipient, same
+remediation). Asks additionally for a yank, a RustSec advisory, and a private security
+channel. **Not sent** — drafted only.
+
+### Next actions
+- Send `OUTBOUND-isomdl.md` (public issue is the only channel available). Awaiting the
+  decision to send, since it is public and irreversible.
+- Route the remaining advisories: D-1/D-2/D-11 (pyMDOC-CBOR), D-3/D-6 (sd-jwt-python),
+  D-4/D-5/D-7/D-8 (@meeco/sd-jwt), D-13 (@owf/mdoc).
+- Report the §9.3 duplicate-`digestID` specification gap via the EUDI ARF GitHub and
+  OpenID HAIP, which are reachable by an individual; ISO SC17/WG10 is not.
+- Repo goes public only after disclosure concludes.

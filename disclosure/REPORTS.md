@@ -306,6 +306,17 @@ allow an embargo (90 days is the norm), and only then publish.
   vulnerable code, nine months after the release.
 * **Repro:** harness cases `mdoc/forge-data-element`, `mdoc/inject-element`.
 * **Suggested fix:** cut a release. This needs no new code, only publication.
+* **Re-verified 2026-09-16 (pre-disclosure check mandated by the header above):**
+  crates.io still serves **0.2.0 (2025-10-09) as the latest version, not yanked**,
+  4,846 all-time downloads; #132 and #133 both merged 2026-07-14 by `sbihel`, who is also
+  a crates.io owner; no release or tag since `isomdl/v0.2.0`. **No advisory exists** —
+  `crates/isomdl` is absent from all 924 advisory-db crate directories (positive control:
+  `openssl` present) and OSV returns no match, so `cargo audit` cannot warn anyone.
+  **No private reporting channel exists:** no repo `SECURITY.md`, no `spruceid/.github`
+  org policy, no `security.txt` (404), and GitHub private vulnerability reporting is
+  disabled (`{"enabled": false}`). A public issue is therefore the only route, and the
+  defect is in any case already public in the #132 diff. Ready-to-send report drafted at
+  `OUTBOUND-isomdl.md`; nobody has ever opened a release request on the repo.
 
 ## D-16 — isomdl: released crate never checks MSO `validityInfo`
 
