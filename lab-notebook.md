@@ -1085,16 +1085,16 @@ channel. **Not sent** — drafted only.
 `SECURITY.md`, no org policy, no `security.txt` and private reporting disabled, I wrote in
 three files that *"a public issue is the only available route."* That does not follow. No
 **published** channel is not the same as **unreachable**, and I had not checked the most
-obvious source: the maintainers' own commits. `simon.bihel@spruceid.com` is `sbihel`'s
-author address throughout this repository's public history, and the whole team uses
-`@spruceid.com`. → Report re-routed to **private email first**, public issue demoted to
+obvious source: the maintainers' own commits. The lead maintainer's address appears as
+their author address throughout that repository's public history, and the whole team uses
+the same corporate domain. → Report re-routed to **private email first**, public issue demoted to
 escalation. Galling because it is the same failure mode as the empty-grep rule — inferring
 absence from a search that was never run — and I made it in the same session in which I
 refused to infer it from a timed-out RustSec query. The rule evidently needs restating as:
 *absence of evidence is not evidence of absence, including when the evidence is a person.*
 
 ### Next actions
-- Send `OUTBOUND-isomdl.md` privately to `simon.bihel@spruceid.com`. Awaiting the decision
+- Send `OUTBOUND-isomdl.md` privately to the isomdl maintainer. Awaiting the decision
   to send. Public issue only as escalation if no reply within the window.
 - Route the remaining advisories: D-1/D-2/D-11 (pyMDOC-CBOR), D-3/D-6 (sd-jwt-python),
   D-4/D-5/D-7/D-8 (@meeco/sd-jwt), D-13 (@owf/mdoc).
@@ -1325,7 +1325,7 @@ be submitted until the last window closes.
 
 | Report | Recipient | Window | Expires |
 |---|---|---|---|
-| isomdl — D-15 (CLAIM-FORGERY), D-16 | `simon.bihel@spruceid.com` | **30 days** | **2026-10-17**, or on release, whichever first |
+| isomdl — D-15 (CLAIM-FORGERY), D-16 | maintainer, direct email | **30 days** | **2026-10-17**, or on release, whichever first |
 | `@meeco/sd-jwt` — D-4, D-5, D-7, D-8 | `security@meeco.me` | 90 days from ack | ~**2026-12-21** (ack due 2026-09-22) |
 | `@owf/mdoc` — D-13 | `security@openwallet.foundation` | 90 days from ack | ~**2026-12-16** |
 

@@ -11,3 +11,6 @@ target/
 # exploratory phase). Not part of the study artifact.
 research-topics.md
 research-topics-v2.md
+
+# Zenodo deposit bundle (build artifact; rebuild with the manifest recipe)
+eudi-credential-differential-testing-v1.0.0.tar.gz
