@@ -32,19 +32,44 @@ the decisive factor is API design rather than format choice.
 
 ## 1. Introduction
 
-- Stakes: eIDAS 2.0 [eIDAS] obliges member states to offer wallets in 2026. Commission
-  Implementing Regulation (EU) 2026/1731 [CIR2026-1731] amends the four core EUDI Wallet
-  implementing acts — (EU) 2024/2977, 2024/2979, 2024/2980 and 2024/2982 — and makes IETF
-  SD-JWT VC [RFC9901, SD-JWT-VC] and ISO/IEC 18013-5 mdoc [ISO18013-5] the **two mandatory
-  credential formats**, with technical specifications in a new Annex II. These are not two
-  options among many: they are the formats every European wallet and every relying party
-  must handle. A verifier bug that accepts a forged credential is therefore an
-  identity-fraud primitive at population scale.
-- Security lives in the verifier: digest binding, holder binding, algorithm policy,
-  freshness, trust anchors, canonical encoding.
-- Conformance ≠ security: the OpenID Foundation's HAIP conformance suite [HAIP] states the
-  credential formats are *"not exhaustively tested"*.
-- Contributions (i)–(iv) above; artifact available.
+eIDAS 2.0 [eIDAS] obliges every member state to offer a digital identity wallet in 2026, and
+Commission Implementing Regulation (EU) 2026/1731 [CIR2026-1731] fixes what those wallets
+carry. It amends the four core EUDI Wallet implementing acts — (EU) 2024/2977, 2024/2979,
+2024/2980 and 2024/2982 — and makes IETF SD-JWT VC [RFC9901, SD-JWT-VC] and ISO/IEC 18013-5
+mdoc [ISO18013-5] the **two mandatory credential formats**, with technical specifications in
+a new Annex II. These are not two options among many. They are the formats every European
+wallet issues and every relying party must verify, which means a verifier that accepts a
+forged credential is not an isolated application bug but an identity-fraud primitive at
+population scale.
+
+Security in these systems lives almost entirely in the verifier. A credential is a signed
+object handed to the relying party by the very party with an incentive to alter it, so every
+guarantee the format offers — that disclosed values are the issued ones, that the holder
+possesses the bound key, that the algorithm was not downgraded, that the credential has not
+expired, that the issuer is trusted, that unsigned envelope fields cannot contradict signed
+ones — is realised only if the verifier performs the corresponding check. The specifications
+say so. Whether implementations do is an empirical question, and it is the one this paper
+asks.
+
+It is not answered by conformance testing. The OpenID Foundation's own HAIP conformance
+suite [HAIP] states that the credential formats are *"not exhaustively tested"*. Every
+library we examine is, so far as we can determine, conformance-passing; twelve of the
+behaviours we report are nonetheless failures to perform checks the specifications require.
+Conformance establishes that an implementation can handle well-formed input correctly. It
+does not establish that it rejects hostile input, and the gap between those two properties
+is where credential-verification security actually lives.
+
+**Contributions.** We contribute (i) a systematisation of 30 security-relevant validation
+rules across both mandated formats, each anchored to a specific normative clause (§4);
+(ii) a differential harness and an adversarial corpus of 40 cases spanning issuance
+artifacts and device-signed presentations, run against seven independent library
+implementations in three languages (§5, §6); (iii) an *enforcement taxonomy* that diagnoses
+**why** a verifier failed to reject rather than merely scoring pass/fail, distinguishing a
+missing mechanism from a mechanism left off by default (§5.3); and (iv) twelve
+evidence-backed defects across five libraries, two of which deliver attacker-controlled
+claims to the relying party, together with a specification-level asymmetry between the two
+formats that we report to the standards bodies rather than to maintainers (§7.5). The
+harness, corpus, oracle and proofs-of-concept are available as an artifact (§11).
 
 ## 2. Background
 
@@ -77,13 +102,34 @@ device security, transport security, side channels.
 
 ## 4. Systematisation of validation rules (Table 1)
 
-See `paper/validation-rules.md` — 18 SD-JWT-VC rules and 12 mdoc rules, each with a spec
-citation and mapped mutation operators. **Four** entries are deliberately marked *n/a*
-rather than left open as future work: SD-8 (decoy digests) would require a SHA-256
-preimage, while SD-15, MD-9 and MD-11 are encoding attacks neutralised by construction —
-every disclosure byte is covered by its `_sd` digest and every `IssuerSignedItem` by an MSO
-`valueDigest`, so any re-encoding collapses into SD-5/MD-4 rather than forming a distinct
-attack. Their absence is a property of the formats, not a gap in our coverage.
+A differential oracle needs a ground truth. Ours is not majority vote across
+implementations — which would silently bless a uniform ecosystem-wide omission, and this
+study contains exactly such a case (§7.5) — but a per-rule reading of the specifications.
+Table 1 (`paper/validation-rules.md`) enumerates **18 SD-JWT-VC rules and 12 mdoc rules**.
+Each row states the obligation in the verifier's voice, cites the clause imposing it, and
+names the mutation operators that violate it. Every test case in the corpus descends from
+exactly one row, so a failure identifies not merely that an implementation disagreed with
+its peers but **which normative requirement went unenforced**.
+
+Building the table this way makes coverage auditable in both directions. Reading down the
+rules shows which obligations are exercised; reading across to the operator column shows
+which are not, and why. **Four** entries are deliberately marked *n/a* rather than left open
+as future work, and the distinction matters for how the results should be read. SD-8 (decoy
+digests must not resolve to claims) is unreachable by testing: decoys are random values, so
+resolving one requires a SHA-256 preimage. SD-15, MD-9 and MD-11 are encoding attacks —
+non-canonical base64url, non-canonical CBOR, integer and length bounds — that these formats
+neutralise by construction, because every Disclosure byte is covered by its `_sd` digest and
+every `IssuerSignedItem` by an MSO `valueDigest`. Any re-encoding therefore changes a digest
+and collapses into SD-5 or MD-4 rather than forming a distinct attack. Their absence is a
+property of the formats, not a gap in our coverage, and we mark them explicitly so that a
+reader can tell the two apart.
+
+The rules divide into six families that recur across both formats despite their disjoint
+encodings: signature and algorithm policy, digest binding, holder binding and freshness,
+issuer trust anchoring, validity windows, and the treatment of unsigned data. That
+recurrence is what makes a cross-format comparison meaningful rather than a restatement of
+one stack's idiosyncrasies, and §7.5 uses it to ask where the two specifications impose
+genuinely different obligations.
 
 ## 5. Methodology
 
@@ -252,8 +298,88 @@ remediation — a discipline that here produced a falsifiable prediction which t
 own release confirmed.
 
 ### 7.3 Cross-implementation divergence (RQ1)
-sd-jwt-python is a **lone outlier (1 of 3)** on unreferenced disclosures: both
-`@sd-jwt/core` and the independent `@meeco/sd-jwt` reject them per RFC 9901 §7.3.
+
+Divergence is the differential signal: where implementations of the same specification
+disagree about the same bytes, at least one is wrong. Across 122 (case, adapter) pairs we
+observe three distinct shapes of disagreement, and they carry different evidential weight.
+
+**Lone outliers** are the strongest signal, because two independent implementations agreeing
+against a third is hard to explain except as a defect in the third. `sd-jwt-python` is the
+lone outlier (1 of 3) on unreferenced disclosures: both `@sd-jwt/core` (*"Unreferenced
+disclosure(s) detected"*) and the independently developed `@meeco/sd-jwt` (*"One or more
+Disclosures were not referenced by digest"*) reject them as RFC 9901 §7.3 requires, while
+sd-jwt-python silently drops them and accepts. The two rejecting libraries share no code and
+no authorship, so the agreement is not a common-ancestor artifact — a property we checked
+explicitly, and the reason `@animo-id/mdoc` was excluded from the study as a derivative of
+`@auth0/mdl` (§6).
+
+Counting lone-accepts per implementation orders the three SD-JWT libraries cleanly:
+`@sd-jwt/core` **0**, `sd-jwt-python` **2**, `@meeco/sd-jwt` **5**. Meeco accepts eight
+reject-expected cases in all, but only five of those are divergences; the other three are
+cases its peers also accept, and we separate them deliberately, because a shared acceptance
+is evidence about the ecosystem rather than about the library.
+
+The five are `sdjwt/drop-disclosure-after-kb`, `sdjwt/kb-wrong-aud`, `sdjwt/kb-wrong-nonce`,
+`sdjwt/kb-wrong-typ` and `sdjwt/sd-alg-unregistered`. **Four of the five fall in a single
+rule family, key-binding**, which is a more specific claim than a general thinness: the
+KB-JWT is accepted as proof of possession without checking what it is bound to (`sd_hash`),
+who it was issued for (`aud`), whether it is fresh (`nonce`), or what type it claims to be
+(`typ`). Signature verification is performed; the surrounding obligations are not.
+
+Divergence also runs the other way, and that case is the more uncomfortable one.
+`@auth0/mdl` is the lone *rejecter* on the envelope-`docType` check: of the three mdoc
+implementations that can express the test — `isomdl`'s `IssuerSigned` carries no envelope
+`docType`, so for it the comparison is structurally unrepresentable rather than skipped —
+the archived, deprecated library rejects while both maintained ones accept (D-11, D-13).
+Being in the majority is therefore not evidence of correctness, which is exactly why the
+oracle is anchored to specification clauses rather than to peer agreement.
+
+**Uniform behaviour** is the third shape, and it is the one a differential method is worst
+at interpreting on its own. Where every implementation agrees, a majority-vote oracle
+reports nothing — yet uniformity can mean the specification is silent rather than that the
+behaviour is right. Meeco's three *shared* acceptances are precisely these: `kb-stale-iat`
+and `vct-mismatch`, where no SD-JWT library offers the parameter the check would need, and
+`expired-credential`, which sd-jwt-python also accepts. All three SD-JWT libraries accept a
+credential asserting an unexpected `vct` because none exposes an expected-`vct` parameter at
+all — a uniform *capability* gap, which the mechanism-adjusted column of §7.1 exists to
+separate from a uniform failure. And no mdoc implementation rejected a duplicate
+`IssuerSignedItem`, which turned out to track the specification rather than the code, and
+became the specification-level finding of §7.5 only once we read the clause instead of the
+consensus.
+
+Divergence by rule family is uneven, and the pattern bears directly on RQ1. Counting cases
+in which at least two implementations disagree:
+
+| Format | Rule family | Diverged |
+|---|---|---|
+| SD-JWT-VC | key-binding | 4 / 7 |
+| SD-JWT-VC | disclosure-digest | 2 / 6 |
+| SD-JWT-VC | `_sd_alg` | 1 / 1 |
+| SD-JWT-VC | validity | 1 / 1 |
+| SD-JWT-VC | issuer-signature | 0 / 5 |
+| SD-JWT-VC | credential-type | 0 / 1 |
+| mdoc | value-digest | 3 / 3 |
+| mdoc | envelope | 1 / 1 |
+| mdoc | validity | 1 / 1 |
+| mdoc | trust-anchor | 0 / 3 |
+| mdoc | issuer-signature | 0 / 1 |
+| mdoc | device-auth | 0 / 2 |
+
+Two observations follow. First, **issuer-signature verification is where everyone agrees** —
+0/5 for SD-JWT and 0/1 for mdoc. The cryptographic core is not where these libraries fail;
+the obligations layered around it are. Second, each format's disagreements concentrate in a
+*different* family: SD-JWT within key-binding, mdoc within value-digest. That mdoc figure is
+the consequential one, because value-digest binding is what makes a disclosed element
+attributable to the issuer at all — it is the family containing D-15, the study's second
+claim forgery, where a released crate performs no such binding whatsoever.
+
+Notably, **mdoc trust-anchoring shows no divergence (0/3)** despite containing D-1, the
+other claim forgery. All the mdoc implementations behave alike there; what differs is
+whether the safe behaviour is the *default*, which a decision-only oracle cannot see and
+which the enforcement taxonomy of §5.3 exists to capture. Neither format produces a broad
+spread of disagreement across all families, which argues against the intuition that one
+stack is simply less mature, and for the reading developed in §7.5: the failure modes each
+format *permits* differ structurally, and API design decides which of them occur.
 
 ### 7.4 Negative results (they bound the claims)
 Encoding attacks are neutralised by construction — digests/signatures cover the bytes, so
