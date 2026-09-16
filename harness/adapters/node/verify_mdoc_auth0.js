@@ -47,12 +47,17 @@ async function main() {
   const inScope = new Set(transcript ? [...BASE_SCOPE, 'DEVICE_AUTH'] : BASE_SCOPE);
 
   const checks = [];
+  let thrown = null;
   try {
     const opts = { onCheck: (a) => checks.push(a) };
     if (transcript) opts.encodedSessionTranscript = transcript;
     await new Verifier(roots).verify(bytes, opts);
-  } catch {
-    // Expected for issuance artifacts: DEVICE_AUTH fails. Assessments already collected.
+  } catch (e) {
+    // Expected for issuance artifacts: DEVICE_AUTH throws *after* the in-scope
+    // assessments have been collected. A throw *before* any assessment is a different
+    // thing entirely (the document was refused outright), so keep the message —
+    // otherwise the harness cannot tell an early rejection from a crash.
+    thrown = (e && e.message) || String(e);
   }
 
   const scoped = checks.filter((c) => inScope.has(c.category));
@@ -60,8 +65,19 @@ async function main() {
   const passed = scoped.filter((c) => c.status === 'PASSED');
 
   if (scoped.length === 0) {
+    // A throw carrying a validation message means the document was refused outright,
+    // before any assessment could be emitted — that is a clean REJECT, not a crash.
+    // Classifying it as ERROR would record correct behaviour as a robustness failure.
+    // ERROR is reserved for the case where we get no signal at all.
+    if (thrown) {
+      process.stdout.write(JSON.stringify({
+        decision: 'reject',
+        reason: `refused before assessments: ${String(thrown).replace(/\s+/g, ' ').slice(0, 200)}`,
+      }));
+      return;
+    }
     process.stdout.write(JSON.stringify({
-      decision: 'error', reason: 'no in-scope assessments produced',
+      decision: 'error', reason: 'no in-scope assessments produced and nothing thrown',
     }));
     return;
   }

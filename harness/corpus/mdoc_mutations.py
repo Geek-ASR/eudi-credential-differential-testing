@@ -100,6 +100,31 @@ def _conflicting_digest_id(top) -> None:
     items.append(cbor2.CBORTag(24, cbor2.dumps(forged)))
 
 
+def _duplicate_document(top) -> None:
+    """MD-12a: the same document appears twice in the response envelope.
+
+    The envelope around `issuerSigned` is not covered by the issuer signature, so
+    duplicating a whole document costs an attacker nothing. Whether a verifier MUST reject
+    this is not something we can assert — the normative ISO text is paywalled and we do not
+    have it — so the case is labelled AMBIGUOUS and we report observed behaviour instead of
+    scoring a defect.
+    """
+    top["documents"].append(top["documents"][0])
+
+
+def _doctype_mismatch(top) -> None:
+    """MD-12b: the envelope `docType` disagrees with the signed MSO `docType`.
+
+    `docType` appears twice: once in the unsigned Document envelope and once inside the
+    signed MSO. This is the classic "unsigned field trusted over signed field" shape — a
+    relying party that reads the envelope copy can be told it received a different
+    credential type than the issuer actually signed. Also AMBIGUOUS: a library that
+    validates against the MSO and ignores the envelope is not obviously wrong, so what
+    matters is which value it surfaces.
+    """
+    top["documents"][0]["docType"] = "org.attacker.fake.1"
+
+
 def _strip_x5chain(top) -> None:
     """MD-10: clear the COSE *unprotected* header holding the DS certificate.
 
@@ -140,6 +165,25 @@ def build_mdoc_corpus(b: MdocBaseline) -> list[TestCase]:
            _mutate(b.encoded_b64, _tamper_sig), Expectation.REJECT,
            "ISO 18013-5 §9.1.2 (MSO COSE_Sign1 MUST verify)",
            "Corrupted issuer signature must fail verification."),
+
+        tc("mdoc/duplicate-document", "envelope", "duplicate_document",
+           _mutate(b.encoded_b64, _duplicate_document), Expectation.AMBIGUOUS,
+           "ISO 18013-5 §8.3 (response envelope; exact clause not verifiable — ISO text paywalled)",
+           "The unsigned envelope carries the same document twice. Reported as observed "
+           "behaviour, not scored: we cannot cite a MUST we have not read.",
+           anchored=True),
+
+        tc("mdoc/envelope-doctype-mismatch", "envelope", "doctype_mismatch",
+           _mutate(b.encoded_b64, _doctype_mismatch), Expectation.REJECT,
+           "ISO 18013-5 §8.3 — BASIS NOTE: the exact clause is not verifiable (ISO text is "
+           "paywalled). This REJECT label rests on the security principle that signed data "
+           "outranks unsigned data, corroborated by an independent implementation: "
+           "@auth0/mdl refuses with 'The issuerAuth docType must be ...'. Flagged as a "
+           "judgement call so a reviewer can disagree.",
+           "Unsigned envelope docType contradicts the signed MSO docType. A verifier that "
+           "accepts it lets a relying party be told it holds a different credential type "
+           "than the issuer actually signed (credential-type confusion).",
+           anchored=True),
 
         tc("mdoc/duplicate-digest-id", "value-digest", "duplicate_digest_id",
            _mutate(b.encoded_b64, _duplicate_digest_id), Expectation.REJECT,

@@ -149,6 +149,29 @@ allow an embargo (90 days is the norm), and only then publish.
 * **Suggested fix:** track consumed `digestID`s per namespace during verification and
   reject a repeat, mirroring RFC 9901 §7.3's "a digest MUST match at most one disclosure".
 
+## D-11 — pyMDOC-CBOR: unsigned envelope `docType` not checked against the signed MSO
+
+* **Component:** `pymdoccbor` 1.4.0
+* **Class:** MISSED-CHECK (credential-type confusion)
+* **Summary:** `docType` appears twice — once in the **unsigned** Document envelope and
+  once inside the **signed** MSO. Setting the envelope copy to an unrelated value
+  (`org.attacker.fake.1`) while leaving the signed MSO intact still verifies successfully.
+* **Impact:** a relying party that reads the envelope `docType` — the natural place to
+  look when routing or type-checking a received credential — can be told it holds a
+  different credential type than the issuer actually signed. No claim values are forged,
+  so this is not CLAIM-FORGERY, but type confusion can misroute authorisation decisions.
+* **Independent corroboration:** `@auth0/mdl` 3.0.1 rejects the identical document with
+  *"The issuerAuth docType must be org.attacker.fake.1"*, i.e. it explicitly cross-checks
+  the envelope against the signed MSO. The check is clearly implementable.
+* **Repro:** harness case `mdoc/envelope-doctype-mismatch`.
+* **Suggested fix:** after verifying `issuerAuth`, compare the envelope `docType` with the
+  MSO `docType` and reject on mismatch (or ignore the envelope copy entirely and expose
+  only the signed value to callers).
+* **Honest caveat for the report:** we could not verify the exact ISO 18013-5 clause
+  requiring this, as the standard is paywalled. The argument rests on the general
+  principle that signed data outranks unsigned data, plus the corroborating
+  implementation above.
+
 ---
 
 ## Not defects — hardening feedback (report separately, lower priority)

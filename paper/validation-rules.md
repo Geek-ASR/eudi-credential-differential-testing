@@ -24,8 +24,8 @@ Legend: ✅ in the corpus · 🔬 verified by probe, corpus integration pending 
 | SD-12 | KB-JWT `sd_hash` MUST cover presented SD-JWT | RFC 9901 §8 | `tamper_after_kb` | ✅ |
 | SD-13 | KB-JWT signed by key in `cnf`; no key substitution | RFC 9901 §8 | `kb_wrong_key`, `cnf_swap` | ✅ |
 | SD-14 | KB-JWT `typ: kb+jwt`; `iat` within window | RFC 9901 §8 | `kb_wrong_typ`, `kb_stale_iat` | ✅ |
-| SD-15 | Canonical base64url (reject padding/whitespace) | RFC 7515 | `b64_padding`, `b64_whitespace` | 🔜 |
-| SD-16 | JSON duplicate-key handling in disclosures | RFC 8259 | `disclosure_dupe_key` | 🔜 |
+| SD-15 | Canonical base64url (reject padding/whitespace) | RFC 7515 | *n/a — every disclosure byte is covered by its `_sd` digest and every payload byte by the signature, so re-encoding collapses into SD-5/SD-1* | — |
+| SD-16 | JSON duplicate-key handling in disclosures | RFC 8259 | `disclosure_duplicate_json_key` (AMBIGUOUS: digest stays valid, resolution unspecified) | ✅ |
 | SD-17 | `exp`/`nbf` validity enforced | RFC 9901 §7 | `expired`, `not_yet_valid` | ✅ |
 | SD-18 | `vct`/header `typ` (`dc+sd-jwt`) not confusable | SD-JWT-VC draft | `vct_confusion` | 🔜 |
 
@@ -41,9 +41,10 @@ Legend: ✅ in the corpus · 🔬 verified by probe, corpus integration pending 
 | MD-6 | `DeviceAuth` (sig/MAC) verifies vs MSO device key | ISO 18013-5 §9.1.3 | `device_wrong_key` | ✅ |
 | MD-7 | `SessionTranscript` binds response to THIS session | ISO 18013-5 §9.1.5 | `replay_cross_session` | ✅ |
 | MD-8 | Reject added/tampered data elements not in MSO | ISO 18013-5 §8.3 | `inject_element` | ✅ |
-| MD-9 | CBOR canonical / non-malleable (dup keys, indefinite-len) | RFC 8949 §4.2; cf. EverCBOR | `cbor_noncanonical`, `cbor_dupkey` | 🔜 |
-| MD-10 | COSE protected vs unprotected header consistency | RFC 9052 | `cose_header_confusion` | 🔜 |
-| MD-11 | Integer/length bounds (no overflow/OOB) | RFC 8949 | `cbor_bignum_overflow` | 🔜 |
+| MD-9 | CBOR canonical / non-malleable (dup keys, indefinite-len) | RFC 8949 §4.2; cf. EverCBOR | *n/a — each `IssuerSignedItem` is covered by an MSO `valueDigest`, so any re-encoding collapses into MD-4* | — |
+| MD-10 | COSE protected vs unprotected header consistency | RFC 9052 | `strip_x5chain` (the unprotected header is the one genuinely unsigned region) | ✅ |
+| MD-11 | Integer/length bounds (no overflow/OOB) | RFC 8949 | *n/a — same digest coverage as MD-9; malformed lengths break the digest first* | — |
+| MD-12 | Response-envelope fields consistent with the signed MSO | ISO 18013-5 §8.3 *(exact clause not verifiable — ISO text paywalled)* | `duplicate_document`, `doctype_mismatch` | ✅ |
 
 ## Oracle labelling notes
 - Every REJECT label is anchored to a spec clause above; AMBIGUOUS cases (spec unclear)

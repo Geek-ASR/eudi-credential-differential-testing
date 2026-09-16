@@ -763,3 +763,58 @@ the abstract's library count). Worth stating in the methodology: the value of a
 differential harness is only as good as the honesty of what it asserts about itself. An
 overclaimed reproducibility statement is exactly the kind of thing an artifact-evaluation
 committee checks first.
+
+## 2026-09-16 (cont.) — the unsigned envelope: D-11, and an adapter bug that hid it
+
+Having twice been wrong to dismiss a rule as "neutralised by construction" (MD-5 proved
+it), I re-derived which mdoc bytes are actually uncovered. Answer: the **response envelope**
+around `issuerSigned` is not covered by the issuer signature. Two operators, corpus
+36 → **38 cases**.
+
+**MD-12a `duplicate-document`** — the same document twice in the envelope. Both libraries
+**accept** (auth0 logs "20 in-scope checks passed", i.e. it validated both copies), and both
+return identical payloads. Kept AMBIGUOUS: I cannot cite a MUST I have not read. Reported
+as observed behaviour.
+
+**MD-12b `envelope-doctype-mismatch` — a real divergence, and D-11.** The envelope
+`docType` is set to `org.attacker.fake.1` while the signed MSO still says the PID doctype.
+- `@auth0/mdl` **refuses**: *"The issuerAuth docType must be org.attacker.fake.1"* — it
+  cross-checks envelope against signed MSO.
+- `pyMDOC-CBOR` **accepts** → **D-11**, credential-type confusion: a relying party reading
+  the envelope `docType` can be told it holds a different credential type than the issuer
+  signed.
+
+**Adapter bug this exposed (and why it mattered).** auth0's refusal happens *before* any
+in-scope assessment is emitted, and my adapter classified "zero assessments" as **ERROR** —
+so the library's **correct** behaviour was being recorded as a robustness failure. Worse,
+the reason string was my own sentinel ("no in-scope assessments produced"), which hid the
+real message entirely. Fixed: the JS now keeps the thrown message, and a throw carrying a
+validation message is classified **REJECT**; ERROR is reserved for genuinely no signal.
+Had I not chased the sentinel, I would have published auth0 as failing a case it actually
+passes — and missed D-11 completely.
+
+**Judgement call, flagged deliberately.** I upgraded MD-12b from AMBIGUOUS to **REJECT**.
+I still cannot cite the ISO clause (paywalled), so the label rests on (i) the principle
+that signed data outranks unsigned data and (ii) corroboration by an independent
+implementation that enforces it explicitly. The case's `spec_ref` carries a BASIS NOTE
+saying exactly this, so a reviewer can disagree with the label without having to reverse-
+engineer my reasoning. Where I have no clause, I say so rather than inventing one.
+
+**Table 1 staleness corrected** while reading it: SD-16 was implemented but still marked
+🔜 (now ✅); SD-15, MD-9 and MD-11 were marked "planned" when I had actually concluded they
+are neutralised by digest/signature coverage — now marked *n/a* with the reason, matching
+the SD-8 treatment. MD-10 is ✅ via `strip_x5chain`.
+
+**Updated numbers (38 cases × 5 adapters), defect inventory 10 → 11:**
+
+| adapter | default | adjusted |
+|---|---|---|
+| `@sd-jwt/core` 0.20.1 | 19/20 (95%) | 19/20 (95%) |
+| `@auth0/mdl` 3.0.1 | **10/11 (91%)** | 10/11 (91%) |
+| `sd-jwt-python` 0.10.4 | 16/20 (80%) | 16/19 (84%) |
+| `@meeco/sd-jwt` 1.2.4 | 13/20 (65%) | 13/17 (76%) |
+| `pymdoccbor` 1.4.0 | 6/10 (60%) | 6/9 (67%) |
+
+Side-effect check: flagged outcomes 14 → 17, accounted for exactly by duplicate-digestID
+(×2 libraries) and envelope-docType (×1). No other case moved, so the adapter
+reclassification changed only what it was meant to.

@@ -16,9 +16,9 @@ list of subtle validation rules. We present the first systematic differential an
 adversarial security evaluation of the open-source libraries implementing these formats.
 We contribute (i) a systematisation of 29 security-relevant validation rules across both
 formats, (ii) a reproducible, containerisable differential-testing harness with a labelled
-adversarial corpus of 36 cases spanning issuance artifacts and device-signed
+adversarial corpus of 38 cases spanning issuance artifacts and device-signed
 presentations, (iii) an *enforcement taxonomy* that diagnoses **why** a
-verifier failed to reject rather than merely scoring pass/fail, and (iv) ten
+verifier failed to reject rather than merely scoring pass/fail, and (iv) eleven
 evidence-backed defects across four independent libraries, including one complete issuer
 authenticity bypass in which forged claims reach the relying party. We find that neither
 securing stack is uniformly safer: weaknesses cluster in *different* rule families, and
@@ -109,15 +109,15 @@ was available. **Stated as a limitation, not omitted.**
 
 ## 7. Results
 
-### 7.1 Strictness (36 cases)
+### 7.1 Strictness (38 cases)
 
 | Adapter | Default config | Mechanism-adjusted |
 |---|---|---|
 | `@sd-jwt/core` 0.20.1 | **19/20 (95%)** | **19/20 (95%)** |
-| `@auth0/mdl` 3.0.1 | 9/10 (90%) | 9/10 (90%) |
+| `@auth0/mdl` 3.0.1 | 10/11 (91%) | 10/11 (91%) |
 | `sd-jwt-python` 0.10.4 | 16/20 (80%) | 16/19 (84%) |
 | `@meeco/sd-jwt` 1.2.4 | 13/20 (65%) | 13/17 (76%) |
-| `pymdoccbor` 1.4.0 | 6/9 (67%) | 6/8 (75%) |
+| `pymdoccbor` 1.4.0 | 6/10 (60%) | 6/9 (67%) |
 
 ### 7.2 Ten evidence-backed defects
 D-1 pymdoccbor untrusted issuer (**CLAIM-FORGERY**) · D-2 pymdoccbor MSO validity ·
@@ -125,7 +125,9 @@ D-3/D-4 sd-jwt-python unreferenced disclosures (forge + inject, no KB) ·
 D-6 sd-jwt-python `exp` (literal `# TODO: Check exp/nbf/iat` at `verifier.py:66`) ·
 D-5 @meeco KB `typ` · D-7 @meeco KB `sd_hash` (absent from its entire dist) ·
 D-8 @meeco `exp` · **D-9/D-10 duplicate `digestID` accepted by *both* mdoc libraries**
-(pymdoccbor and @auth0/mdl). Details and draft advisories: `disclosure/REPORTS.md`.
+(pymdoccbor and @auth0/mdl) · **D-11 pymdoccbor accepts an unsigned-envelope `docType`
+that contradicts the signed MSO** (credential-type confusion; @auth0/mdl rejects the same
+document). Details and draft advisories: `disclosure/REPORTS.md`.
 
 ### 7.3 Cross-implementation divergence (RQ1)
 sd-jwt-python is a **lone outlier (1 of 3)** on unreferenced disclosures: both
@@ -157,6 +159,15 @@ still matches and only an explicit check would catch it. Because this holds acro
 independent implementations *per format*, it is an ecosystem-level property rather than a
 single-library slip, and it suggests the mdoc specification would benefit from stating the
 uniqueness requirement as explicitly as RFC 9901 does.
+
+A third asymmetry follows from where each format puts *unsigned* data. mdoc's response
+envelope repeats `docType` outside the signed MSO, creating the classic "unsigned field
+contradicts signed field" shape: @auth0/mdl cross-checks the two and refuses a mismatch,
+while pyMDOC-CBOR accepts it (D-11). SD-JWT-VC has no comparable duplicated-unsigned
+surface — its compact serialisation places everything security-relevant under either the
+issuer signature or a digest. Structurally, the COSE encoding's richer envelope buys
+flexibility at the cost of more unsigned territory that every verifier must remember to
+reconcile.
 
 ## 8. Discussion and recommendations
 Fail closed on absent trust anchors; enforce `exp`/`validityInfo` unconditionally; bind

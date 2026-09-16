@@ -25,9 +25,16 @@ make setup        # Python venv + Node deps for the subprocess adapters
 
 ## Reproduce every result
 ```bash
-make reproduce    # regenerates results/cases.json and results/results.json
-make poc          # runs the coordinated-disclosure proofs-of-concept
+make reproduce         # regenerates results/cases.json and results/results.json
+make poc               # runs the coordinated-disclosure proofs-of-concept
+make verify-stability  # runs the suite twice and diffs the decisions
 ```
+
+Two senses of reproducibility, reported separately because only one of them holds:
+the corpus is **not byte-reproducible** (each run mints fresh keys, salts and
+certificates — 0/36 presentations identical between runs), while every **conclusion** is
+(0 differing decisions across all 91 case×adapter pairs). `make verify-stability` lets you
+check the second claim rather than take it on trust.
 Outputs a per-case × per-adapter decision table, validation-strictness scores, flagged
 outcomes (silent-accepts / crashes / over-strict), and writes `results/*.json`.
 
@@ -47,7 +54,7 @@ results/                       # generated (gitignored)
 ```
 
 ## Status
-Both formats live. **36 cases × 5 real library adapters** (3 SD-JWT-VC + 2 mdoc), each an
+Both formats live. **38 cases × 5 real library adapters** (3 SD-JWT-VC + 2 mdoc), each an
 independent implementation (provenance-checked — derivatives are excluded from agreement
 statistics). Coverage spans issuance artifacts *and* device-signed presentations
 (device authentication + SessionTranscript replay).
@@ -55,10 +62,10 @@ statistics). Coverage spans issuance artifacts *and* device-signed presentations
 | Adapter | Format | Default config | Mechanism-adjusted |
 |---|---|---|---|
 | `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | **19/20 (95%)** | **19/20 (95%)** |
-| `@auth0/mdl` 3.0.1 (Node) | ISO mdoc | 9/10 (90%) | 9/10 (90%) |
+| `@auth0/mdl` 3.0.1 (Node) | ISO mdoc | 10/11 (91%) | 10/11 (91%) |
 | `sd-jwt-python` 0.10.4 | SD-JWT-VC | 16/20 (80%) | 16/19 (84%) |
 | `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/20 (65%) | 13/17 (76%) |
-| `pymdoccbor` 1.4.0 | ISO mdoc | 6/9 (67%) | 6/8 (75%) |
+| `pymdoccbor` 1.4.0 | ISO mdoc | 6/10 (60%) | 6/9 (67%) |
 
 Configurations an API cannot express are *skipped*, not scored: `@auth0/mdl` cannot
 construct a verifier without trust anchors, so the anchor-less case is unrepresentable
@@ -71,11 +78,11 @@ out of the box; *mechanism-adjusted* excludes checks the API cannot perform, so 
 with different surface areas are comparable. Realized impact outranks cause: a
 `default-off` case still counts as CLAIM-FORGERY if forged claims actually got through.
 
-**Genuine defects (10) across four libraries:** `pymdoccbor` untrusted-issuer (forgery),
-MSO validity, duplicate `digestID`; `sd-jwt-python` forge-/unmatched-disclosure without KB
-and `exp` (an explicit `# TODO: Check exp/nbf/iat` sits at `verifier.py:66`);
-`@meeco/sd-jwt` KB `typ`, unregistered `_sd_alg`, KB `sd_hash`, and `exp`;
-`@auth0/mdl` duplicate `digestID`.
+**Genuine defects (11) across four libraries:** `pymdoccbor` untrusted-issuer (forgery),
+MSO validity, duplicate `digestID`, unsigned-envelope `docType` (credential-type
+confusion); `sd-jwt-python` forge-/unmatched-disclosure without KB and `exp` (an explicit
+`# TODO: Check exp/nbf/iat` sits at `verifier.py:66`); `@meeco/sd-jwt` KB `typ`,
+unregistered `_sd_alg`, KB `sd_hash`, and `exp`; `@auth0/mdl` duplicate `digestID`.
 
 Duplicate detection is the sharpest cross-format result: **all three** SD-JWT libraries
 reject a repeated disclosure, while **neither** mdoc library rejects a repeated
