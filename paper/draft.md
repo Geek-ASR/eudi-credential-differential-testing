@@ -264,6 +264,58 @@ library is the strictest mdoc implementation we tested.
 D-11/D-13 are rejected only by that same archived `@auth0/mdl`: on the envelope-`docType`
 check the deprecated library is stricter than its maintained replacement.
 
+**D-1 is the clearest case the taxonomy exists to describe.** Presented with an mdoc minted
+by an entirely unrelated, self-signed issuer, `pymdoccbor` returns `reason: "verified"` — and
+hands the caller `{'given_name': 'Mallory', 'family_name': 'Evil', 'age_over_18': True}`.
+The verifier's own word and its payload contradict each other, which is precisely what a
+decision-only oracle cannot see. The same library rejects the same document when trust
+anchors are supplied (`verify() returned False`), so the mechanism is present and correct;
+what fails is the default. Under the taxonomy this is DEFAULT-OFF as *cause* and
+CLAIM-FORGERY as *realized impact*, and impact outranks cause: a caller who invokes
+`verify()` without reading the signature of its optional parameter receives forged claims
+with no error and no warning. `classify()` labels it CLAIM-FORGERY; every other defect below
+is MISSED-CHECK.
+
+**D-3 shows why the corpus splits KB-present from KB-absent variants**, and it is the
+methodological point §5.2 argues for, borne out. On `sdjwt/unmatched-disclosure/nokb`,
+`@sd-jwt/core` rejects (*"Unreferenced disclosure(s) detected"*) and the independently
+authored `@meeco/sd-jwt` rejects (*"One or more Disclosures were not referenced by
+digest"*), while `sd-jwt-python` accepts with `reason: "verified"`. On the **`/kb` variant of
+the same attack**, sd-jwt-python rejects — but with *"Invalid digest in KB-JWT"*, not a
+disclosure error. The key-binding hash catches the tampering incidentally, masking a broken
+`_sd` path that is still broken. A corpus testing only KB-present presentations would have
+scored this library as correct. We therefore report D-3 at medium severity and explicitly
+**not** as forgery: the content oracle confirms the attacker's value never enters the
+verified payload, which contains only legitimate claims.
+
+**D-2, D-6 and D-8 are the same omission in three libraries**, and each is computable from
+the credential alone. `pymdoccbor` accepts an mdoc whose MSO `validityInfo.validUntil` lies
+in 2021; `sd-jwt-python` and `@meeco/sd-jwt` both accept a credential whose `exp` passed 24
+hours earlier — visible in the returned payload, which carries `exp` as a claim the verifier
+read and disregarded. No caller-supplied value is needed to make this decision, so under
+§5.3 these are defects rather than capability gaps. sd-jwt-python's source states the
+position outright: `# TODO: Check exp/nbf/iat` at `verifier.py:66`.
+
+**D-4, D-5 and D-7 concentrate in `@meeco/sd-jwt`** and, with the `aud` and `nonce` results
+of §7.3, form the key-binding cluster described there. D-7 is the most consequential: the
+string `sd_hash` appears in **zero files** of the published dist, so the KB-JWT is verified
+as a signature but never checked against the content it is supposed to bind. Deleting a
+disclosure after the KB-JWT was signed still verifies. D-4 is a defined-but-unused constant, and the published package states the
+omission unusually plainly: `KB_JWT_TYPE_HEADER = 'kb+jwt'` is exported from **all three
+build targets** (`dist/browser/`, `dist/node/esm/`, `dist/node/cjs/`) and declared in the
+type definitions, giving five references across the dist — **every one of them a definition
+or a declaration, and none a use**. The three `verifier.js` files mention `typ` only as
+JavaScript's `typeof` operator in argument guards. The library therefore knows the required
+header value, ships it in every build, and never consults it. D-5 accepts
+`_sd_alg: "sha-256-totally-made-up"` by silently falling back to SHA-256 rather than
+rejecting an unregistered identifier.
+
+A pattern worth stating plainly: **in every one of these eight cases the issuer signature
+verified correctly.** None of these libraries has a cryptographic flaw. What they omit are
+the obligations layered around the signature — what it covers, who it was issued to, when it
+expires, whether the issuer is trusted at all. §7.3 shows the same division quantitatively:
+issuer-signature verification diverges in 0 of 6 cases across both formats.
+
 D-15 is the study's second claim-forgery. `isomdl` 0.2.0 — the only crate ever published,
 from 2025-10-09 — verifies the COSE_Sign1 over the MSO and nothing else, so an altered
 `age_over_18`, an injected `is_admin`, and a conflicting `given_name` all verify and are
