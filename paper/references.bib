@@ -1,10 +1,15 @@
 % References for "Do Verifiers Agree?"
 %
-% Every entry was verified against an authoritative source (rfc-editor.org, the
-% publisher's page, Crossref, the Semantic Scholar API, or the venue's proceedings
-% listing) on 2026-09-17. Nothing here is reconstructed from memory. Where a work is
-% NOT peer-reviewed, the note field says so, so that a reviewer does not have to
-% discover it. See SOURCES.md for the per-entry provenance record.
+% Every entry was verified against an authoritative source on 2026-09-17:
+% rfc-editor.org, the IETF Datatracker, EUR-Lex, openid.net, the ACM Digital
+% Library, the NDSS proceedings, arXiv, or the issuing institution's own page.
+% Nothing here is reconstructed from memory. Substantive comparison between these
+% works and ours lives in the Related Work section, not in note fields; notes here
+% carry only bibliographic status a reader needs in order to weight the citation
+% (document type, peer-review status, standards track).
+%
+% See SOURCES.md for the per-entry provenance record, including the seven entries
+% that were corrected after verification.
 
 % ---------------------------------------------------------------------------
 % Normative specifications
@@ -18,7 +23,7 @@
   institution = {Internet Engineering Task Force},
   year        = {2025},
   doi         = {10.17487/RFC9901},
-  note        = {Proposed Standard}
+  note        = {{P}roposed Standard}
 }
 
 @misc{SDJWTVC,
@@ -27,9 +32,9 @@
   howpublished = {Internet-Draft draft-ietf-oauth-sd-jwt-vc-19, IETF OAuth Working Group},
   year         = {2026},
   month        = aug,
-  note         = {Revised 2026-08-31; active Internet-Draft, ``Waiting for AD Go-Ahead''.
-                  Section numbering has moved across revisions, so the draft number is
-                  cited explicitly}
+  note         = {{A}ctive Internet-Draft, revision 19 of 2026-08-31; IESG state
+                  ``Waiting for AD Go-Ahead''. Section numbering has moved across
+                  revisions, so the revision number is cited explicitly}
 }
 
 @techreport{RFC7515,
@@ -41,7 +46,7 @@
   year        = {2015},
   month       = may,
   doi         = {10.17487/RFC7515},
-  note        = {Proposed Standard}
+  note        = {{P}roposed Standard}
 }
 
 @techreport{RFC8259,
@@ -53,7 +58,7 @@
   year        = {2017},
   month       = dec,
   doi         = {10.17487/RFC8259},
-  note        = {Internet Standard, STD 90}
+  note        = {{I}nternet Standard, STD 90}
 }
 
 @techreport{RFC8725,
@@ -64,7 +69,7 @@
   institution = {Internet Engineering Task Force},
   year        = {2020},
   doi         = {10.17487/RFC8725},
-  note        = {Best Current Practice, BCP 225; updates RFC 7519}
+  note        = {{B}est Current Practice, BCP 225}
 }
 
 @techreport{RFC8949,
@@ -75,7 +80,7 @@
   institution = {Internet Engineering Task Force},
   year        = {2020},
   doi         = {10.17487/RFC8949},
-  note        = {Internet Standard, STD 94}
+  note        = {{I}nternet Standard, STD 94}
 }
 
 @techreport{RFC9052,
@@ -86,20 +91,26 @@
   institution = {Internet Engineering Task Force},
   year        = {2022},
   doi         = {10.17487/RFC9052},
-  note        = {Internet Standard, STD 96; updated by RFC 9338, obsoletes RFC 8152
-                  together with RFC 9053}
+  note        = {{I}nternet Standard, STD 96}
 }
 
-@techreport{ISO180135,
-  author      = {{ISO/IEC}},
-  title       = {Personal Identification --- {ISO}-compliant Driving Licence ---
-                 Part 5: Mobile Driving Licence ({mDL}) Application},
-  number      = {ISO/IEC 18013-5:2021},
-  institution = {International Organization for Standardization},
-  year        = {2021},
-  note        = {Paywalled. The Clause~9.3 validation procedure is quoted in this paper
-                  from three independent public sources that reproduce it; see
-                  Section~\ref{sec:limitations}}
+% ISO/IEC 18013-5 is an International Standard, not a technical report, so the
+% manual entry type is used here: IEEEtran would otherwise render it as
+% "Tech. Rep.". The organization and standard designation carry the identity.
+% (Do not write an at-sign followed by an entry-type name anywhere in a comment
+%  -- BibTeX has no comment syntax and reads any stray at-sign as a new entry.)
+@manual{ISO180135,
+  title        = {{ISO/IEC} 18013-5:2021, Personal Identification ---
+                  {ISO}-compliant Driving Licence --- Part~5: Mobile Driving
+                  Licence ({mDL}) Application},
+  organization = {International Organization for Standardization and
+                  International Electrotechnical Commission},
+  address      = {Geneva, Switzerland},
+  edition      = {First},
+  year         = {2021},
+  month        = sep,
+  note         = {{I}nternational Standard, published 2021-09-30. Paywalled; not
+                  consulted directly in this work. See Section~\ref{sec:limitations}}
 }
 
 % ---------------------------------------------------------------------------
@@ -108,11 +119,13 @@
 
 @misc{eIDAS,
   author       = {{European Parliament and Council of the European Union}},
-  title        = {Regulation ({EU}) No 910/2014 on Electronic Identification and Trust
-                  Services for Electronic Transactions in the Internal Market ({eIDAS})},
-  howpublished = {Official Journal of the European Union},
+  title        = {Regulation ({EU}) No 910/2014 on Electronic Identification and
+                  Trust Services for Electronic Transactions in the Internal Market
+                  ({eIDAS})},
+  howpublished = {Official Journal of the European Union, OJ L 257, 28.8.2014, p.~73},
   year         = {2014},
-  note         = {As amended}
+  note         = {{A}s amended by Regulation (EU) 2024/1183 of 11 April 2024
+                  establishing the European Digital Identity Framework}
 }
 
 @misc{CIR20261731,
@@ -120,32 +133,39 @@
   title        = {Commission Implementing Regulation ({EU}) 2026/1731},
   howpublished = {Official Journal of the European Union},
   year         = {2026},
-  note         = {Amends implementing acts (EU) 2024/2977, 2024/2979, 2024/2980 and
-                  2024/2982; makes IETF SD-JWT VC and ISO/IEC 18013-5 mdoc the two
-                  mandatory credential formats, with technical specifications in a new
-                  Annex~II. \url{https://eur-lex.europa.eu/eli/reg_impl/2026/1731/oj}}
+  note         = {{A}mends implementing acts (EU) 2024/2977, 2024/2979, 2024/2980 and
+                  2024/2982. \url{https://eur-lex.europa.eu/eli/reg_impl/2026/1731/oj}}
 }
 
 % ---------------------------------------------------------------------------
-% Profiles
+% Profiles and conformance programmes
 % ---------------------------------------------------------------------------
 
 @misc{HAIP,
   author       = {{OpenID Foundation, Digital Credentials Protocols Working Group}},
-  title        = {{OpenID4VC} High Assurance Interoperability Profile},
-  howpublished = {Version 1.1},
+  title        = {{OpenID4VC} High Assurance Interoperability Profile 1.0},
+  howpublished = {OpenID Final Specification},
+  year         = {2025},
+  month        = dec,
+  note         = {{P}ublished 2025-12-24.
+                  \url{https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0-final.html}}
+}
+
+@misc{OIDConformance,
+  author       = {{OpenID Foundation}},
+  title        = {Conformance Testing for {OpenID} for Verifiable Credential Issuance},
+  howpublished = {OpenID Foundation certification programme documentation},
   year         = {2026},
-  note         = {Profiles OpenID4VC with both SD-JWT VC and ISO mdoc; states that the
-                  credential formats are ``not exhaustively tested'' by its conformance
-                  suite}
+  note         = {\url{https://openid.net/certification/conformance-testing-for-openid-for-verifiable-credential-issuance/}}
 }
 
 @misc{ARF,
   author       = {{European Commission}},
-  title        = {{EU} Digital Identity Wallet Architecture and Reference Framework},
+  title        = {The European Digital Identity Wallet Architecture and Reference
+                  Framework},
+  howpublished = {Common Union Toolbox deliverable},
   year         = {2026},
-  note         = {References ISO/IEC 18013-5 normatively
-                  (\texttt{docs/main/10-references.md})}
+  note         = {\url{https://github.com/eu-digital-identity-wallet/eudi-doc-architecture-and-reference-framework}}
 }
 
 % ---------------------------------------------------------------------------
@@ -153,12 +173,14 @@
 % ---------------------------------------------------------------------------
 
 @inproceedings{Frankencerts,
-  author    = {Chad Brubaker and Suman Jana and Baishakhi Ray and Sarfraz Khurshid and
-               Vitaly Shmatikov},
+  author    = {Chad Brubaker and Suman Jana and Baishakhi Ray and Sarfraz Khurshid
+               and Vitaly Shmatikov},
   title     = {Using Frankencerts for Automated Adversarial Testing of Certificate
                Validation in {SSL/TLS} Implementations},
   booktitle = {Proceedings of the IEEE Symposium on Security and Privacy (S\&P)},
-  year      = {2014}
+  pages     = {114--129},
+  year      = {2014},
+  doi       = {10.1109/SP.2014.15}
 }
 
 @inproceedings{NEZHA,
@@ -171,37 +193,38 @@
 }
 
 @article{transcert,
-  author  = {Pengyu Nie and Chengxu Wan and Jiaqi Zhu and Zhengkai Lin and Yifei Chen
-             and Zhendong Su},
-  title   = {Coverage-directed Differential Testing of {X.509} Certificate Validation
-             in {SSL/TLS} Implementations},
-  journal = {ACM Transactions on Software Engineering and Methodology (TOSEM)},
-  volume  = {32},
-  number  = {1},
-  pages   = {1--32},
-  year    = {2023},
-  doi     = {10.1145/3510416},
-  note    = {A journal paper, not of the S\&P lineage. Crossref records the issue as
-             2023; Semantic Scholar records 2022, the online-first date}
+  author    = {Pengbo Nie and Chengcheng Wan and Jiayu Zhu and Ziyi Lin and
+               Yuting Chen and Zhendong Su},
+  title     = {Coverage-directed Differential Testing of {X.509} Certificate
+               Validation in {SSL/TLS} Implementations},
+  journal   = {ACM Transactions on Software Engineering and Methodology},
+  volume    = {32},
+  number    = {1},
+  articleno = {3},
+  year      = {2023},
+  doi       = {10.1145/3510416},
+  note      = {{J}ournal article. Crossref records the issue as 2023; Semantic
+               Scholar records 2022, the online-first date}
 }
 
 @misc{HTTPGarden,
-  author       = {Ben Kallus and Prashant Anantharaman and Michael Locasto and
+  author       = {Ben Kallus and Prashant Anantharaman and Michael E. Locasto and
                   Sean W. Smith},
-  title        = {The {HTTP} Garden: Discovering Parsing Vulnerabilities in {HTTP/1.1}
-                  Implementations by Differential Fuzzing of Request Streams},
+  title        = {The {HTTP} Garden: Discovering Parsing Vulnerabilities in
+                  {HTTP/1.1} Implementations by Differential Fuzzing of Request
+                  Streams},
   howpublished = {arXiv:2405.17737},
   year         = {2024},
   month        = may,
-  note         = {Preprint; not peer-reviewed at the time of writing}
+  note         = {{P}reprint; no peer-reviewed venue identified at the time of writing}
 }
 
 @misc{Cryptofuzz,
   author       = {Guido Vranken},
-  title        = {Cryptofuzz --- Differential Fuzzing of Cryptographic Libraries},
-  howpublished = {Software, \url{https://github.com/MozillaSecurity/cryptofuzz}},
+  title        = {Cryptofuzz: Differential Fuzzing of Cryptographic Libraries},
+  howpublished = {Software. \url{https://github.com/MozillaSecurity/cryptofuzz}},
   year         = {2026},
-  note         = {A tool, not a paper; cited as software}
+  note         = {{S}oftware, not a publication}
 }
 
 % ---------------------------------------------------------------------------
@@ -215,9 +238,7 @@
                Chain Validation},
   booktitle = {Proceedings of the IEEE Symposium on Security and Privacy (S\&P)},
   year      = {2024},
-  note      = {Formal verification rather than differential testing as such;
-               differential testing of 11 implementations is performed against the
-               verified reference}
+  doi       = {10.1109/SP54263.2024.00200}
 }
 
 @inproceedings{EverCBOR,
@@ -228,30 +249,27 @@
   booktitle = {Proceedings of the ACM SIGSAC Conference on Computer and
                Communications Security (CCS)},
   year      = {2025},
-  note      = {arXiv:2505.17335; CCS 2025 Distinguished Artifact Award.
-               Separation-logic verification, not a parsing-differential study}
+  doi       = {10.1145/3719027.3765120},
+  note      = {{A}lso available as arXiv:2505.17335}
 }
 
 @mastersthesis{HauckWIM,
   author  = {Fabian Hauck},
-  title   = {Formal Security Analysis of {OpenID} for Verifiable Credentials},
+  title   = {{OpenID} for Verifiable Credentials: Formal Security Analysis Using
+             the Web Infrastructure Model},
   school  = {University of Stuttgart, Institute of Information Security},
   year    = {2023},
-  note    = {Released by the OpenID Foundation 2024-01-18; supervisors D. Fett and
-             P. Hosseyni, examiner R. K{\"u}sters. Uses the Web Infrastructure Model.
-             Described by the OIDF as preliminary and explicitly not peer-reviewed;
-             based on the May 2023 versions of OID4VP and OID4VCI, and identified no
-             new vulnerabilities}
+  note    = {{N}ot peer-reviewed. Released by the OpenID Foundation in January 2024}
 }
 
 @misc{Zischg,
-  author       = {Marco Zischg},
-  title        = {Formal Analysis of the {OpenID} for Verifiable Credential Issuance
-                  Protocol},
+  author       = {Michael Zischg},
+  title        = {Formal Analysis of the {OpenID} for Verifiable Credential
+                  Issuance Protocol},
   howpublished = {Semester project, ETH Zurich, Information Security Group},
   year         = {2025},
-  note         = {A semester project, not a thesis or peer-reviewed paper. Uses the
-                  Tamarin prover; a different formalism from \cite{HauckWIM}}
+  month        = mar,
+  note         = {{N}ot peer-reviewed}
 }
 
 % ---------------------------------------------------------------------------
@@ -259,24 +277,21 @@
 % ---------------------------------------------------------------------------
 
 @inproceedings{TokenTimeBomb,
-  author    = {Jianjun Yang and Enze Wang and Jingyi Chen and Qian Wang and
-               Yuan Zhang and Haixin Duan and Wei Xie and Baosheng Wang},
+  author    = {Jingcheng Yang and Enze Wang and Jianjun Chen and Qi Wang and
+               Yuheng Zhang and Haixin Duan and Wei Xie and Baosheng Wang},
   title     = {Token Time Bomb: Evaluating {JWT} Implementations for Vulnerability
                Discovery},
-  booktitle = {Proceedings of the Network and Distributed System Security Symposium
-               (NDSS)},
-  year      = {2026},
-  note      = {Covers neither SD-JWT-VC nor ISO 18013-5}
+  booktitle = {Proceedings of the Network and Distributed System Security
+               Symposium (NDSS)},
+  year      = {2026}
 }
 
 @misc{Chai,
-  author       = {Cameron Villa and Sewon Kim and Andrew Chu and Alon Shakevsky and
+  author       = {Corban Villa and Sohee Kim and Austin Chu and Alon Shakevsky and
                   Raluca Ada Popa},
   title        = {Chai: Agentic Discovery of Cryptographic Misuse Vulnerabilities},
   howpublished = {arXiv:2606.26933},
   year         = {2026},
   month        = jun,
-  note         = {Preprint only; no peer-reviewed venue listed. Concurrent work rather
-                  than established prior art. An LLM-agent system, not conventional
-                  differential testing}
+  note         = {{P}reprint; no peer-reviewed venue identified at the time of writing}
 }

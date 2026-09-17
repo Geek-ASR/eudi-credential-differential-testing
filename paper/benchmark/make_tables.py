@@ -362,7 +362,9 @@ def main() -> int:
     cs_order = sorted(cases.values(),
                       key=lambda c: (c["fmt"] != "sd-jwt-vc", c["rule_family"], c["id"]))
 
-    cw, ch = 0.50, 0.238           # cell width / height in cm
+    # Sized for a two-column figure* float: the matrix was unreadable at
+    # single-column scale, so cells and labels are enlarged rather than thinned.
+    cw, ch = 0.78, 0.315           # cell width / height in cm
     body = []
     for ri, c in enumerate(cs_order):
         y = -ri * ch

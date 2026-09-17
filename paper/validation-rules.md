@@ -14,9 +14,9 @@ Legend: ✅ in the corpus · 🔬 verified by probe, corpus integration pending 
 | SD-2 | Reject `alg: none` / unsecured JWS | RFC 9901 §7.1, RFC 8725 | `alg_none` | ✅ |
 | SD-3 | Reject alg confusion (RS↔HS), alg not in allow-list | RFC 8725 | `alg_confusion_rs_hs` | ✅ |
 | SD-4 | `_sd_alg` is a registered, strong hash (not none/weak) | RFC 9901 §4.1.1 | `sd_alg_none`, `sd_alg_weak` (issuer-side) | ✅ |
-| SD-5 | Recompute each disclosure digest; MUST match `_sd` | RFC 9901 §7.3 | `forge_disclosure_value` | ✅ |
-| SD-6 | Every presented disclosure MUST match some digest | RFC 9901 §7.3 | `unmatched_disclosure` | ✅ |
-| SD-7 | A digest MUST match **at most one** disclosure | RFC 9901 §7.3 | `duplicate_disclosure` | ✅ |
+| SD-5 | Recompute each disclosure digest; MUST match `_sd` | RFC 9901 §7 (Verification and Processing) | `forge_disclosure_value` | ✅ |
+| SD-6 | Every presented disclosure MUST match some digest | RFC 9901 §7 (Verification and Processing) | `unmatched_disclosure` | ✅ |
+| SD-7 | The same digest value MUST NOT appear more than once | RFC 9901 **§4.1** (normative prohibition), enforced at **§7.1 step 4** | `duplicate_disclosure` | ✅ |
 | SD-8 | Decoy digests MUST NOT resolve to claims / leak | RFC 9901 §4.2.5 | *n/a — decoys are random; resolving one needs a SHA-256 preimage* | — |
 | SD-9 | KB-JWT present when holder binding required | RFC 9901 §8 | `drop_kb_jwt` | ✅ |
 | SD-10 | KB-JWT `nonce` MUST match verifier's | RFC 9901 §8 | `wrong_nonce` | ✅ |

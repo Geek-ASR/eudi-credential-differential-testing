@@ -3,21 +3,20 @@
 **Title.** Do Verifiers Agree? A Differential Security Analysis of EU Digital Identity
 Credential Libraries
 **Author.** Aditya Rekhe (sole author)
-**Version.** 1.0.0 — build of 2026-09-17
+**Version.** 1.1.0 — publication audit build, 2026-09-17
 **Class.** `IEEEtran`, conference option. Bibliography via BibTeX (`IEEEtran.bst`).
 
 ---
 
 ## What state is this in?
 
-**A complete, compilable preprint.** Not peer-reviewed, not submitted, not accepted
-anywhere. No CVEs assigned. The paper says all of this on its own first page rather than
-leaving a reader to infer it.
+**A complete, compilable preprint that has been through a full publication audit.** Not
+peer-reviewed, not submitted, not accepted anywhere. No CVEs assigned. The paper says all
+of this on its own first page.
 
 The research itself is finished: the corpus is frozen at 40 cases, the run is archived, and
 every table and figure is generated from those archived artifacts. What is *not* finished
-is coordinated disclosure, and that is what gates submission — see the embargo section
-below.
+is coordinated disclosure, which gates submission — see the embargo section.
 
 ## Build
 
@@ -25,52 +24,115 @@ below.
 make paper        # from the repository root
 ```
 
-That regenerates the tables and figures from `results/*.json`, then runs
+Regenerates tables and figures from `results/*.json`, then runs
 pdflatex → bibtex → pdflatex → pdflatex. Products: `main.pdf`, plus `main.log` and
-`main.blg` for diagnosing a failed run.
+`main.blg`.
 
-Requires a TeX distribution providing `IEEEtran.cls`, `pgfplots` and `bibtex`. Everything
-is free/open-source, consistent with the project's zero-cost constraint.
+Requires a TeX distribution providing `IEEEtran.cls`, `pgfplots` and `bibtex`. All
+free/open-source, consistent with the project's zero-cost constraint.
+
+**Current build:** clean. BibTeX reports no errors over 24 entries; 0 undefined citations,
+0 undefined cross-references, 0 overfull boxes. PDF metadata (title, author, subject,
+keywords) is set.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
 | `main.tex` | the manuscript |
-| `references.bib` | 23 entries, each verified against an authoritative source on 2026-09-17 |
+| `references.bib` | 24 entries, each verified against an authoritative source |
 | `benchmark/make_tables.py` | regenerates every table and figure from the archived run |
 | `benchmark/*.tex` | generated LaTeX table bodies — **do not edit** |
 | `benchmark/summary.json` | machine-readable figures, for diffing prose against data |
 | `figures/*.tex` | generated pgfplots/TikZ sources — **do not edit** |
-| `SOURCES.md` | provenance of every external claim; read §4 before reviewing §7.5 |
+| `SOURCES.md` | provenance of every external claim; read §4 before reviewing §VII-G |
 | `preprint.md`, `draft.md` | the prose the manuscript was built from |
-| `validation-rules.md` | Table 1, the rule systematisation |
+| `validation-rules.md` | the full 30-rule systematisation |
 
-`draft.md` is the complete internal record and `preprint.md` the sanitized public one.
-**`main.tex` is built from `preprint.md`.** Every finding, severity, table and conclusion
-is identical between the two; what differs is construction detail withheld during
-disclosure.
+`main.tex` is built from the sanitized `preprint.md`. Every finding, classification, table
+and conclusion is identical to the internal `draft.md`; what differs is construction detail
+withheld during disclosure.
+
+> **Note:** `preprint.md` and `draft.md` have **not** been back-ported with the audit
+> corrections below. `main.tex` is now the authoritative text and the two Markdown sources
+> are stale with respect to it.
 
 ## Numbers are generated, never typed
 
-No result in §VII is transcribed by hand. `make_tables.py` imports the same `classify()`
-and the same per-adapter capability declarations (`run_demo.build_adapters()`) that
-produced the run, so the paper and the harness cannot drift apart.
+No result is transcribed by hand. `make_tables.py` imports the same classification function
+and the same per-adapter capability declarations that produced the run, so the paper and
+the harness cannot drift apart.
 
-This is a response to two real failures, both now reported in the paper's own limitations
-section rather than quietly fixed:
+Frozen figures, re-verified in this build: **40 cases · 7 implementations · 6 lineages ·
+122 evaluations · 23 flagged outcomes** (4 claim-forgery, 10 missed-check, 1 default-off,
+8 no-mechanism) · 73 correct rejections · 11 correct acceptances · 15 ambiguous ·
+**0 ERROR outcomes** · 12 active defects · 4 withdrawn IDs.
 
-1. A hand-maintained strictness table went stale after four defect withdrawals
-   reclassified a case, and ended up contradicting the paper's own prose.
-2. The mechanism-adjusted denominator had been computed by excluding every case with a
-   *declared* capability gap. That excused `pymdoccbor`'s untrusted-issuer case — the
-   study's headline claim forgery — from its own score, contradicting the taxonomy's rule
-   that realized impact outranks cause. **Corrected: that figure is 6/8, not 6/7.**
+## Publication audit — what changed in v1.1.0
 
-Regenerating also re-derived the divergence table on an explicit rule (a case evaluated by
-fewer than two implementations cannot diverge and is excluded from the ratio; ambiguous
-cases are kept, because divergence is about agreement, not correctness). Four of its twelve
-rows changed as a result, and the table now carries that rule as a footnote.
+Corrections that alter substance, all verified against primary sources before being made:
+
+- **HAIP is 1.0, not 1.1**, and the "not exhaustively tested" quotation belongs to the
+  OpenID *conformance-testing documentation*, not the HAIP specification. Re-attributed,
+  with a new reference.
+- **ISO/IEC 18013-5:2021 is an International Standard**, not a technical report. Entry type
+  corrected so IEEEtran no longer renders "Tech. Rep."
+- **RFC 9901's duplicate-digest rule is §4.1, enforced at §7.1 step 4** — not §7.3, which
+  is a different section. Corrected in the paper and in `validation-rules.md`.
+- **Five reference entries carried wrong author names** (transcert, Token Time Bomb, Chai,
+  Zischg, Hauck). All corrected; details in `SOURCES.md` §6.
+- **"Seven independent implementations" was false** by the paper's own lineage analysis.
+  Now "seven implementations across six independent lineages" throughout.
+- **"Conformance-passing" removed** — no certification evidence exists for any library.
+- **Priority, prediction and causality claims softened**: "first systematic" is now
+  hedged; "strongest predictor" and "decisive factor" are replaced with association
+  language and an explicit confound list (language, maturity, maintainership, lineage,
+  architecture, age, abstraction level).
+- **"Strictest" ranking removed**; replaced with "rejected all 10 applicable cases", plus a
+  caveat that the strictness percentages run over different denominators and are not a
+  ranking.
+- **The reproducibility claim was split three ways**: byte-reproducibility (not achieved,
+  by design), run-to-run repeatability (demonstrated), independent reproduction (**not**
+  demonstrated, and now stated as such).
+- **The "four days later / gained a case" paragraph was removed** — it was not supported by
+  the artifacts (see REVIEW REQUIRED).
+- **The ISO specification-gap claim is now worded as what we could not find**, not as what
+  the standard does not say, and labelled a *candidate* gap.
+- **Additions:** three research questions; an attacker-capability table; a full 30-rule
+  coverage table; a reproducible capability-gap table; quantified negative results; an
+  explicit statement that the taxonomy is an impact classification and not a severity
+  framework (no CVSS was used); explicit separation of benchmark versions from post-study
+  verification.
+
+## REVIEW REQUIRED
+
+Four items could not be resolved from the paper, source, artifacts, git history or
+authoritative documentation, and must not be guessed at.
+
+1. **The interval between the archived run and its re-run.** The paper claimed
+   "regenerated four days after". The repository's entire history spans ~31 hours
+   (first commit 2026-09-15 22:04, last 2026-09-17 05:04), so four days is impossible. The
+   artifacts record no timestamp for the two compared runs, so the true interval is
+   unrecoverable. The claim has been removed and replaced with the verifiable one
+   (run-to-run repeatability over 122 pairs). **If you know the real interval, restore it.**
+2. **Whether ISO/IEC 18013-5 requires hashing the originally transmitted bytes.** Needed to
+   justify marking the mdoc encoding rules *n/a by construction*. The standard is paywalled
+   and `iso.org` refuses automated retrieval. The paper now says those rules are *not
+   exercised by this corpus* instead. **Resolvable only with a copy of the standard.**
+3. **The exact ARF version consulted.** The repository records no version. The reference
+   now cites the official Commission repository without pinning a version; ARF was at
+   v2.8.0 as of April 2026. **Pin it if you know which you read.**
+4. **Certification status of the seven libraries.** No evidence exists in the repository,
+   and the claim was removed rather than weakened. **If any library is in fact certified,
+   that is worth stating with a source.**
+
+## Known issue: length
+
+The manuscript is **14 pages**. Typical IEEE conference limits are 8–10 pages plus
+references. No content was cut to fit a limit that has not been chosen, because the venue
+is undecided. Once a venue is selected, the obvious candidates for compression are the
+30-rule table (movable to an appendix or the artifact), the per-defect narrative of §VII-B,
+and Related Work.
 
 ## Embargo — read before circulating
 
@@ -79,45 +141,36 @@ expires.** §VII-B and §VII-G both rest on embargoed material.
 
 | Report | Sent | Embargo expires |
 |---|---|---|
-| `isomdl` (D-15, D-16) | 2026-09-17 | **2026-10-17** (30 days — the fix is merged upstream and needs only publishing) |
-| `@meeco/sd-jwt` (D-4, D-5, D-7, D-8) | 2026-09-17 | ~late December 2026 (90 days from acknowledgement) |
+| `isomdl` (D-15, D-16) | 2026-09-17 | **2026-10-17** |
+| `@meeco/sd-jwt` (D-4, D-5, D-7, D-8) | 2026-09-17 | ~late December 2026 |
 | `@owf/mdoc` (D-13) | 2026-09-17 | ~2026-12-16 |
 | `pymdoccbor` (D-1, D-2, D-11) | GHSA filed | `GHSA-727q-666m-px67` |
 | `sd-jwt-python` (D-3, D-6) | GHSA filed | `GHSA-p48h-6ffm-w9jx` |
-| specification gap (EUDI ARF, OpenID HAIP) | **not sent** | blocked — see below |
+| specification gap (EUDI ARF, OpenID HAIP) | **not sent** | blocked |
 
 Effective publication floor: **late December 2026**.
 
-The compiled PDF is safe to send to an individual reader (a prospective supervisor, say) as
-it stands: it is built from the sanitized source and withholds exploitation-enabling detail.
-"Do not circulate publicly" means do not post it, submit it, or index it.
+The compiled PDF is safe to send to an individual reader (a prospective supervisor) as it
+stands: it is built from the sanitized source and withholds exploitation-enabling detail.
+"Do not circulate publicly" means do not post, submit, or index it.
 
 ## Outstanding
 
 **Blocking submission**
-1. Embargo expiry (above), and maintainer responses.
-2. The specification-gap report is still unsent. It is blocked on three things: PGP
-   encryption for the Commission's disclosure address, a naming-consent decision by the
-   author (the file still carries a `[TO BE COMPLETED BY THE REPORTER]` placeholder), and
-   an OpenID IPR Contribution Agreement signature for the HAIP issue.
+1. Embargo expiry, and maintainer responses.
+2. The specification-gap report is unsent: blocked on PGP for the Commission's disclosure
+   address, a naming-consent decision (the file still carries a
+   `[TO BE COMPLETED BY THE REPORTER]` placeholder), and an OpenID IPR Contribution
+   Agreement for the HAIP issue.
 
-**Would strengthen the paper, not blocking**
-3. A fourth independent SD-JWT verifier owning its full validation chain (a Go or Rust
-   implementation). Would also retest the duplicate-JSON-key result under a different
-   parser convention. Currently stated as a limitation.
-4. Dockerfile, once a Docker host is available.
-5. Zenodo DOI — the deposit bundle is built and staged; upload requires the author's
-   credentials.
+**Would strengthen the paper**
+3. A fourth independent SD-JWT verifier owning its full validation chain.
+4. An independent reproduction by another researcher — currently the weakest claim.
+5. Dockerfile; Zenodo DOI (bundle staged, upload needs the author's credentials).
 
 **Before submitting, re-verify**
-6. The `draft-ietf-oauth-sd-jwt-vc` revision number (at 19, still in IESG processing — may
-   become an RFC and renumber).
+6. The `draft-ietf-oauth-sd-jwt-vc` revision (at 19, still in IESG processing).
 7. Every package version in Table I. Two moved during the study.
-8. Re-run `make reproduce` and `make paper`; the ecosystem moves faster than the write-up.
-
-## Venue
-
-Not yet chosen, which is why the manuscript is in a generic IEEE conference format rather
-than a venue-specific one. The `transcert` entry carries a year ambiguity (Crossref 2023 by
-issue, Semantic Scholar 2022 online-first) to be resolved per the target venue's
-convention.
+8. ISO/IEC 18013-5 second edition status — it was in preparation and may change the clause
+   §VII-G turns on.
+9. Re-run `make reproduce` and `make paper`.
