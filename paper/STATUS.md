@@ -1,9 +1,8 @@
 # Paper status
 
-**Title.** Do Verifiers Agree? A Differential Security Analysis of EU Digital Identity
-Credential Libraries
+**Title.** Differential Security Analysis of EU Digital Identity Credential Libraries
 **Author.** Aditya Rekhe (sole author)
-**Version.** 1.1.0 — publication audit build, 2026-09-17
+**Version.** 1.2.0 — typography pass, 2026-09-17
 **Class.** `IEEEtran`, conference option. Bibliography via BibTeX (`IEEEtran.bst`).
 
 ---
@@ -67,6 +66,36 @@ Frozen figures, re-verified in this build: **40 cases · 7 implementations · 6 
 122 evaluations · 23 flagged outcomes** (4 claim-forgery, 10 missed-check, 1 default-off,
 8 no-mechanism) · 73 correct rejections · 11 correct acceptances · 15 ambiguous ·
 **0 ERROR outcomes** · 12 active defects · 4 withdrawn IDs.
+
+## Typography pass — what changed in v1.2.0
+
+Presentation only. No technical claim, number, result, table, figure, citation or
+reference was altered.
+
+- **Title** is now *Differential Security Analysis of EU Digital Identity Credential
+  Libraries* (also updated in the PDF metadata).
+- **The boxed "Status and Disclosure Notice" was removed from page 1.** The
+  responsible-disclosure information is now a short paragraph closing the Introduction,
+  carrying only the two permitted sentences. The preprint / not-peer-reviewed / no-CVE
+  wording is no longer in the paper; it remains recorded in this file, `CITATION.cff` and
+  `.zenodo.json`, so nothing misrepresents the work's status.
+- **71 inline bold spans removed** from body text. Bold is now confined to table header
+  rows, the `RQ1`–`RQ3` list labels, and run-in paragraph labels that open a paragraph and
+  end in a period. No bold remains on individual technical terms mid-paragraph.
+- **Four run-in labels restored** in §VII-B and §VII-E, where the strip had left an
+  arbitrary 3-of-5 and 2-of-4 split within a parallel series. Sentence-boundary splits
+  only.
+- **Font sizes normalised**: all tables at `\footnotesize`, with the sole exception of
+  Table III, which is set at `\scriptsize` because its four columns exceed the column
+  measure at body size. IEEE permits reduced type for a wide table; this is a width
+  constraint, not a stylistic variation. The `\small` in the taxonomy display was removed.
+- **Not changed: the abstract is bold because `IEEEtran.cls` sets it that way** in
+  conference mode (`\@IEEEabskeysecsize\bfseries` at line 5277 of the class). It is the
+  IEEE house style, not markup in this manuscript — the abstract contains zero `\textbf`.
+  Overriding it would require patching the class and would make the paper deviate from the
+  template. Say the word if you want it overridden anyway.
+- Small caps (`\textsc`) is retained for the four enforcement-taxonomy labels only. It is
+  one uniform treatment for one defined class of term, applied consistently throughout.
 
 ## Publication audit — what changed in v1.1.0
 
