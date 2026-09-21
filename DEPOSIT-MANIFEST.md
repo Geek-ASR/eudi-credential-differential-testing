@@ -10,8 +10,8 @@ allowlisted files and aborts if any excluded item or sensitive token is present.
 | | |
 |---|---|
 | Archive | `eudi-credential-differential-testing-v1.0.0.tar.gz` |
-| SHA-256 | `2731daf0680768c5ca855d232dc03a1e1d7e6bea59561308b5c9443f3b02a511` |
-| Size | 396,321 bytes · 61 files · 15 directories |
+| SHA-256 | `df40fab77dd2678f2be6fe1bb9cab6a94f73fff26fe25a960030383eab3b761e` |
+| Size | 396,535 bytes · 61 files · 15 directories |
 | Determinism | byte-reproducible when built with GNU tar + `gzip -n` (the wrapper handles this) |
 | Licence | Apache-2.0 (canonical text in `LICENSE`) |
 | Metadata | `.zenodo.json` (Zenodo legacy deposit form), `CITATION.cff` |

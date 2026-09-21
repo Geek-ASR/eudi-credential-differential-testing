@@ -27,7 +27,7 @@ Legend: ✅ in the corpus · 🔬 verified by probe, corpus integration pending 
 | SD-15 | Canonical base64url (reject padding/whitespace) | RFC 7515 | *n/a — every disclosure byte is covered by its `_sd` digest and every payload byte by the signature, so re-encoding collapses into SD-5/SD-1* | — |
 | SD-16 | JSON duplicate-key handling in disclosures | RFC 8259 | `disclosure_duplicate_json_key` (AMBIGUOUS: digest stays valid, resolution unspecified) | ✅ |
 | SD-17 | `exp`/`nbf` validity enforced | RFC 9901 §7 | `expired`, `not_yet_valid` | ✅ |
-| SD-18 | `vct`/header `typ` (`dc+sd-jwt`) not confusable | [SD-JWT-VC] `draft-ietf-oauth-sd-jwt-vc-19` §3.2.2.2 (**pin the draft number** — section numbering has moved across revisions) | `vct_mismatch` (capability gap in all three libraries — no expected-`vct` parameter exists) | ✅ |
+| SD-18 | `vct`/header `typ` (`dc+sd-jwt`) not confusable | [SD-JWT-VC] `draft-ietf-oauth-sd-jwt-vc-19` §2.2.2.1 (**pin the draft number** — section numbering has moved across revisions) | `vct_mismatch` (capability gap in all three libraries — no expected-`vct` parameter exists) | ✅ |
 
 ## ISO mdoc (CBOR/COSE)
 

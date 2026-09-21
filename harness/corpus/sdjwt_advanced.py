@@ -266,7 +266,7 @@ def gen_vct_mismatch() -> TestCase:
         rule_family="credential-type", operator="vct_mismatch",
         presentation=hol.sd_jwt_presentation, verify_params=_params(ipub),
         expected=Expectation.REJECT,
-        spec_ref="SD-JWT-VC draft §3.2.2.2 (`vct` identifies the credential type)",
+        spec_ref="SD-JWT-VC draft §2.2.2.1 (`vct` identifies the credential type)",
         rationale="Credential asserts a type the relying party did not request. The "
                   "signature is valid, so only an explicit type check can catch it.",
     )
