@@ -1,8 +1,9 @@
-# Differential & Adversarial Security Testing of EUDI Credential-Format Libraries
+# Differential Security Analysis of EU Digital Identity Credential Libraries
 
-Research project: the first systematic **differential/adversarial** security evaluation of
-open-source libraries implementing the two EU Digital Identity Wallet (eIDAS 2.0) credential
-formats — **SD-JWT-VC** (JSON/JOSE) and **ISO/IEC 18013-5 mdoc** (CBOR/COSE).
+Research project: to our knowledge, the first systematic differential and adversarial
+security evaluation of open-source libraries implementing the two EU Digital Identity
+Wallet (eIDAS 2.0) credential formats — SD-JWT-VC (JSON/JOSE) and ISO/IEC 18013-5 mdoc
+(CBOR/COSE). The accompanying preprint is `paper/main.pdf` (source `paper/main.tex`).
 
 We generate a corpus of valid and adversarial credential presentations, run each through
 multiple independent library verifiers, and measure (a) cross-implementation agreement,
@@ -25,13 +26,13 @@ make setup        # Python venv + Node deps + Rust adapters (cargo build --locke
 ## Reproduce every result
 ```bash
 make reproduce         # regenerates results/cases.json and results/results.json
-make verify-stability  # runs the suite twice and diffs the decisions
+make verify-stability  # runs suite twice; compares decisions + impact classes
 ```
 
 Two senses of reproducibility, reported separately because only one of them holds:
 the corpus is **not byte-reproducible** (each run mints fresh keys, salts and
 certificates — 0/40 presentations identical between runs), while every **conclusion** is
-(0 differing decisions *and* 0 differing severity classifications across all 122
+(0 differing decisions *and* 0 differing impact classifications across all 122
 case×adapter pairs). `make verify-stability` lets you
 check the second claim rather than take it on trust.
 Outputs a per-case × per-adapter decision table, validation-strictness scores, flagged
@@ -53,9 +54,10 @@ results/                       # generated (gitignored)
 ```
 
 ## Status
-Both formats live. **40 cases × 7 real library adapters** (3 SD-JWT-VC + 4 mdoc), each an
-independent implementation (provenance-checked — derivatives are excluded from agreement
-statistics). Coverage spans issuance artifacts *and* device-signed presentations
+Both formats live. **40 cases × 7 real library adapters** (3 SD-JWT-VC + 4 mdoc) spanning
+**six independent code lineages** (provenance-checked — a derivative is excluded from
+agreement statistics, and `@owf/mdoc` is not counted as independent confirmation of its
+`@auth0/mdl` ancestor). Coverage spans issuance artifacts *and* device-signed presentations
 (device authentication + SessionTranscript replay).
 
 | Adapter | Format | Default config | Mechanism-adjusted |
@@ -64,7 +66,7 @@ statistics). Coverage spans issuance artifacts *and* device-signed presentations
 | `@sd-jwt/core` 0.20.1 (Node) | SD-JWT-VC | 19/21 (90%) | **19/19 (100%)** |
 | `@owf/mdoc` 0.7.0 (Node) | ISO mdoc | 7/8 (88%) | 7/8 (88%) |
 | `sd-jwt-python` 0.10.4 | SD-JWT-VC | 16/21 (76%) | 16/19 (84%) |
-| `pymdoccbor` 1.4.0 | ISO mdoc | 6/9 (67%) | 6/7 (86%) |
+| `pymdoccbor` 1.4.0 | ISO mdoc | 6/9 (67%) | 6/8 (75%) |
 | `@meeco/sd-jwt` 1.2.4 (Node) | SD-JWT-VC | 13/21 (62%) | 13/17 (76%) |
 | `isomdl` 0.2.0 (Rust) | ISO mdoc | 2/6 (33%) | 2/6 (33%) |
 
@@ -98,9 +100,11 @@ all** (forgery) and MSO validity. IDs count (library, defect) pairs and are reti
 place, never renumbered.
 
 Four IDs (D-9/D-10/D-12/D-14, duplicate `digestID`) were **withdrawn during review**:
-accepting a byte-identical duplicate is *conformant* under ISO 18013-5 §9.3, so it is a
+accepting a byte-identical duplicate appears *conformant* (no uniqueness requirement was
+found in three public reproductions of ISO 18013-5 §9.3), so it is a candidate
 specification gap, not a library defect. `@auth0/mdl` therefore ends with **no defects at
-all** — the archived library is the strictest mdoc implementation tested.
+all**, rejecting all 10 applicable cases in the corpus — bounded by its archived status and
+by the anchor-less configuration it cannot represent.
 
 **Two of the twelve are CLAIM-FORGERY** — attacker content reaches the relying party:
 `pymdoccbor`'s untrusted-issuer default, and `isomdl` 0.2.0, whose released crate performs
@@ -109,13 +113,15 @@ verify and are surfaced to the relying party. Upstream fixed this in `main`
 (commits "Fix digest verification" / "Fix MSO validity period verification") but **has
 never published a release** — `cargo add isomdl` still yields the vulnerable code.
 
-Duplicate detection is the sharpest cross-format result, and it is a **specification**
-finding rather than an implementation one. RFC 9901 §7.3 requires that a digest match at
-most one disclosure, and **all three** SD-JWT libraries enforce it. ISO 18013-5's §9.3
-validation procedure states no equivalent requirement — a byte-identical duplicate
-*satisfies* its step 3 — and, **as measured, no mdoc implementation enforced one** across
-**three independent lineages** (pyMDOC-CBOR; the `@auth0/mdl`→`@owf/mdoc` line; SpruceID's
-Rust `isomdl`), in three languages, by three teams.
+Duplicate detection is the sharpest cross-format result, and it is a candidate
+**specification** finding rather than an implementation one. RFC 9901 §4.1 forbids the same
+digest value from appearing more than once (enforced at §7.1 step 4), and **all three**
+SD-JWT libraries enforce it. No equivalent requirement was found in three independent public
+reproductions of ISO 18013-5's §9.3 validation procedure — the standard is paywalled and
+was not consulted directly — a byte-identical duplicate *satisfies* its step 3, and, **as
+measured, no mdoc implementation enforced one** across **three independent lineages**
+(pyMDOC-CBOR; the `@auth0/mdl`→`@owf/mdoc` line; SpruceID's Rust `isomdl`), in three
+languages, by three teams.
 
 **Dated 2026-09-16:** `@owf/mdoc` 0.8.0, published during the study, now rejects the
 duplicate — so one lineage enforces it in its current release. It was added *voluntarily*,
@@ -135,18 +141,19 @@ needs no API surface, so skipping it is a defect; a check needing **caller-suppl
 values (`aud`, `nonce`, max-age) is a capability gap when unparameterised. That rule is
 what separates the two columns above.
 
-Advisories and runnable PoCs: [`disclosure/`](disclosure/). Six reports are routed by each
-project's own published security policy. **Three were sent on 2026-09-17** — `isomdl`
-(embargo expires **2026-10-17**), `@meeco/sd-jwt` and `@owf/mdoc` (90 days from
-acknowledgement, ~late December 2026). Three remain pending: two GitHub private advisories
-awaiting authorisation, and the specification-gap submissions to the EUDI ARF and OpenID
-HAIP. **No public write-up before the latest embargo expires.**
+Advisories and runnable PoCs are **withheld from public releases** while coordinated
+disclosure is ongoing (see Ethics). Six reports are routed by each project's own published
+security policy. **Three were sent on 2026-09-17** — `isomdl` (embargo expires
+**2026-10-17**), `@meeco/sd-jwt` and `@owf/mdoc` (90 days from acknowledgement, ~late
+December 2026). Three remain pending: two filed as private GitHub Security Advisories
+(pyMDOC-CBOR, sd-jwt-python), and the specification-gap submissions to the EUDI ARF and
+OpenID HAIP. **No public write-up before the latest embargo expires.**
 
 Findings (details, evidence and severities in [`lab-notebook.md`](lab-notebook.md)):
 1. *Method:* key binding masks the `_sd` digest path → the corpus needs KB-absent variants.
 2. **Divergence (triangulated):** `sd-jwt-python` silently drops unreferenced disclosures
    when no KB is present; **both** `@sd-jwt/core` and the independent `@meeco/sd-jwt`
-   reject them (RFC 9901 §7.3) → a lone outlier, 1 of 3. Medium: lenient parsing, *not*
+   reject them (RFC 9901 §7) → a lone outlier, 1 of 3. MISSED-CHECK: lenient parsing, *not*
    claim forgery (the content oracle confirms no attacker value enters the payload).
 3. **Shared:** no SD-JWT library enforces KB-JWT `iat` freshness by default.
 4. **CLAIM-FORGERY:** `pymdoccbor` does no trust-anchor validation by default — a

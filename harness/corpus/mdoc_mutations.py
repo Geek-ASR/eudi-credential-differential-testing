@@ -208,16 +208,16 @@ def build_mdoc_corpus(b: MdocBaseline) -> list[TestCase]:
 
         tc("mdoc/duplicate-digest-id", "value-digest", "duplicate_digest_id",
            _mutate(b.encoded_b64, _duplicate_digest_id), Expectation.AMBIGUOUS,
-           "ISO 18013-5 §9.3 — NO NORMATIVE BASIS FOUND. The §9.3 validation procedure "
+           "ISO 18013-5 §9.3 — NO NORMATIVE BASIS FOUND. As reproduced in three public sources, the §9.3 procedure "
            "has five steps (certificate; IssuerAuth signature; per-item digest equality; "
-           "DocType match; ValidityInfo) and imposes NO uniqueness requirement on "
+           "DocType match; ValidityInfo), none of which imposes a uniqueness requirement on "
            "presented items. A byte-identical duplicate SATISFIES step 3, because its "
            "digest does equal the corresponding MSO digest. Corroborated by three "
            "independent sources that enumerate the procedure (pyMDOC-CBOR's "
            "docs/DIAGN-VALIDATE.md quoting the standard verbatim; walt.id's verifier "
            "documentation; UIDAI's Aadhaar mdoc specification) — none mentions "
-           "duplicates. Contrast RFC 9901 §7.3, which DOES mandate it for SD-JWT ("
-           "\"a digest MUST match at most one disclosure\"). Relabelled REJECT -> "
+           "duplicates. Contrast RFC 9901 §4.1, which DOES mandate it for SD-JWT ("
+           "\"The same digest value MUST NOT appear more than once\"). Relabelled REJECT -> "
            "AMBIGUOUS on 2026-09-16; the earlier label cited a clause we never verified.",
            "The same issuer-signed item is presented twice. Reported as observed "
            "behaviour, not scored: accepting it appears to be CONFORMANT, so uniform "

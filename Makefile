@@ -1,9 +1,12 @@
 # Reproducibility entry points. Everything is free/open-source and runs locally.
 #
-#   make setup      one-time: Python venv + Node deps for the subprocess adapters
-#   make reproduce  regenerate every result in results/ from scratch
-#   make poc        run the coordinated-disclosure proofs-of-concept
-#   make clean      drop generated results
+#   make setup             one-time: Python venv, Node deps, Rust adapters
+#   make reproduce         re-run the full suite (OVERWRITES results/*.json)
+#   make verify-stability  run the suite twice; compare decisions and classifications
+#   make tables            regenerate the paper's tables and figures from results/
+#   make paper             tables, then typeset paper/main.pdf (needs TeX Live)
+#   make poc               disclosure proofs-of-concept (withheld from public releases)
+#   make clean             drop results/*.json (DELETES the archived run)
 
 VENV := ./.venv
 PY   := $(VENV)/bin/python
@@ -44,11 +47,16 @@ reproduce:
 	$(PY) run_demo.py
 
 poc:
-	@echo "== D-1: pyMDOC-CBOR accepts an untrusted, self-signed issuer =="
-	-$(PY) disclosure/poc_pymdoccbor_untrusted_issuer.py
-	@echo
-	@echo "== D-3: sd-jwt-python silently drops unreferenced disclosures =="
-	-$(PY) disclosure/poc_sdjwt_python_unmatched_disclosure.py
+	@if [ -f disclosure/poc_pymdoccbor_untrusted_issuer.py ]; then \
+	  echo "== D-1: pyMDOC-CBOR accepts an untrusted, self-signed issuer =="; \
+	  $(PY) disclosure/poc_pymdoccbor_untrusted_issuer.py || true; \
+	  echo; \
+	  echo "== D-3: sd-jwt-python silently drops unreferenced disclosures =="; \
+	  $(PY) disclosure/poc_sdjwt_python_unmatched_disclosure.py || true; \
+	else \
+	  echo "Proof-of-concept code is withheld from this release while coordinated"; \
+	  echo "vulnerability disclosure is ongoing. See README.md."; \
+	fi
 
 verify-stability:
 	@echo "Running the suite twice and comparing decisions..."

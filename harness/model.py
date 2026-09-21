@@ -35,7 +35,7 @@ class TestCase:
     presentation: str        # the compact wire form fed to the verifier
     verify_params: dict[str, Any]   # issuer_pub (JWK json), aud, nonce, ...
     expected: Expectation
-    spec_ref: str            # citation anchoring the label (e.g. "RFC 9901 §7.3")
+    spec_ref: str            # citation anchoring the label (e.g. "RFC 9901 §4.1")
     rationale: str           # one line: why this label
     # Optional content oracle: lets us tell CLAIM-FORGERY (the attacker's value
     # actually enters the verified payload) apart from a LENIENT silent-drop

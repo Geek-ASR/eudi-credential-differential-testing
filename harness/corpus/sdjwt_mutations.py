@@ -78,7 +78,7 @@ def op_forge_disclosure_value(b: Baseline) -> TestCase:
         operator="forge_disclosure_value",
         presentation=_join(parts), verify_params=_params(b),
         expected=Expectation.REJECT,
-        spec_ref="RFC 9901 §7.3 (recompute & match digests)",
+        spec_ref="RFC 9901 §7 (recompute & match digests)",
         rationale="Disclosure value altered so its digest no longer matches `_sd`; "
                   "a naive verifier that trusts values accepts a forged claim.",
         # If the verifier returns given_name == 'Mallory', that is real forgery
@@ -98,7 +98,7 @@ def op_unmatched_disclosure(b: Baseline) -> TestCase:
         operator="unmatched_disclosure",
         presentation=_join(parts), verify_params=_params(b),
         expected=Expectation.REJECT,
-        spec_ref="RFC 9901 §7.3 (every disclosure MUST match a digest)",
+        spec_ref="RFC 9901 §7 (every disclosure MUST match a digest)",
         rationale="Injected disclosure has no corresponding digest in `_sd`; "
                   "must be rejected, not silently ingested as a claim.",
         # If is_admin appears in the verified payload, the injection succeeded
@@ -118,7 +118,7 @@ def op_duplicate_disclosure(b: Baseline) -> TestCase:
         operator="duplicate_disclosure",
         presentation=_join(parts), verify_params=_params(b),
         expected=Expectation.REJECT,
-        spec_ref="RFC 9901 §7.3 (a digest MUST match at most one disclosure)",
+        spec_ref="RFC 9901 §4.1, §7.1 step 4 (the same digest value MUST NOT appear more than once)",
         rationale="Same disclosure presented twice; duplicates must be rejected.",
     )
 

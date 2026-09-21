@@ -57,6 +57,13 @@
 \newcommand{\rulefam}[1]{\texttt{#1}}
 \newcommand{\cls}[1]{\textsc{#1}}
 
+%% IEEEtran's conference mode prints no page numbers: ps@headings carries the
+%% page number in the header and empties the header for conferences, because
+%% proceedings are paginated by the publisher. This is a standalone preprint, so
+%% pages are numbered in the footer. \thispagestyle after \maketitle is needed
+%% because the title page otherwise uses IEEEtitlepagestyle, which has no footer.
+\pagestyle{plain}
+
 \begin{document}
 
 \title{Differential Security Analysis of\\EU Digital Identity Credential Libraries}
@@ -66,6 +73,7 @@
 \texttt{adityarekhe1030@gmail.com}}}
 
 \maketitle
+\thispagestyle{plain}
 
 \begin{abstract}
 The European Digital Identity (EUDI) Wallet will place verifiable credentials on

@@ -1,7 +1,6 @@
 cff-version: 1.2.0
 title: >-
-  Do Verifiers Agree? A Differential Security Analysis of EU Digital Identity
-  Credential Libraries
+  Differential Security Analysis of EU Digital Identity Credential Libraries
 message: >-
   If you use this research artifact or its findings, please cite it as below.
   This is independent research. It has not been peer-reviewed, submitted to, or
@@ -26,19 +25,22 @@ abstract: >-
   Thirty security-relevant validation rules were systematised across both formats,
   each anchored to a specific normative clause. From these, an adversarial corpus
   of 40 test cases was derived, spanning issuance artifacts and device-signed
-  presentations, and evaluated against 7 independent library implementations in
-  three languages, giving 122 (case, implementation) evaluations. Beyond the usual
-  accept/reject oracle, the harness applies a content oracle that inspects the
-  claims a verifier returns to its caller, and an enforcement taxonomy that
-  distinguishes a missing mechanism from a mechanism left disabled by default.
+  presentations, and evaluated against seven implementations spanning six
+  independent code lineages in three languages, giving 122 (case, implementation)
+  evaluations. Beyond the usual accept/reject oracle, the harness applies a
+  content oracle that inspects the claims a verifier returns to its caller, and an
+  enforcement taxonomy that distinguishes a missing mechanism from a mechanism
+  left disabled by default.
 
   The study identifies 12 verification defects across 5 libraries, two of which
   deliver attacker-controlled claim values to the relying party, together with a
-  specification-level asymmetry between the two mandated formats: RFC 9901
-  requires that a digest match at most one disclosure and every SD-JWT
-  implementation tested enforces it, whereas ISO/IEC 18013-5 states no equivalent
-  requirement. Neither format is uniformly safer; weaknesses cluster in different
-  rule families, and the decisive factor is API design rather than format choice.
+  candidate specification-level asymmetry between the two mandated formats: RFC
+  9901 forbids a digest value from appearing more than once and every SD-JWT
+  implementation tested enforces this, whereas no equivalent requirement was found
+  in three independent public reproductions of ISO/IEC 18013-5's Clause 9.3
+  procedure. Neither format is uniformly safer; weaknesses cluster in different
+  rule families, and within this sample correct enforcement is associated with API
+  designs that force security-relevant decisions rather than offering them.
 
   This public release presents methodology, aggregate results and high-level
   findings. Proof-of-concept code and the implementation detail required to

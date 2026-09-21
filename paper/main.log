@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Homebrew) (preloaded format=pdflatex 2026.3.4)  17 SEP 2026 15:55
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Homebrew) (preloaded format=pdflatex 2026.3.4)  17 SEP 2026 16:47
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -900,24 +900,24 @@ File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 ) (./main.aux)
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 60.
-LaTeX Font Info:    ... okay on input line 60.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 60.
-LaTeX Font Info:    ... okay on input line 60.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 60.
-LaTeX Font Info:    ... okay on input line 60.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 60.
-LaTeX Font Info:    ... okay on input line 60.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 60.
-LaTeX Font Info:    ... okay on input line 60.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 60.
-LaTeX Font Info:    ... okay on input line 60.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 60.
-LaTeX Font Info:    ... okay on input line 60.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 60.
-LaTeX Font Info:    ... okay on input line 60.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 60.
-LaTeX Font Info:    ... okay on input line 60.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 67.
+LaTeX Font Info:    ... okay on input line 67.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 67.
+LaTeX Font Info:    ... okay on input line 67.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 67.
+LaTeX Font Info:    ... okay on input line 67.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 67.
+LaTeX Font Info:    ... okay on input line 67.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 67.
+LaTeX Font Info:    ... okay on input line 67.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 67.
+LaTeX Font Info:    ... okay on input line 67.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 67.
+LaTeX Font Info:    ... okay on input line 67.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 67.
+LaTeX Font Info:    ... okay on input line 67.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 67.
+LaTeX Font Info:    ... okay on input line 67.
 
 -- Lines per column: 56 (exact).
 
@@ -950,26 +950,26 @@ e
 Package pgfplots notification 'compat/show suggested version=true': document ha
 s been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 
-Package hyperref Info: Link coloring OFF on input line 60.
+Package hyperref Info: Link coloring OFF on input line 67.
 (./main.out) (./main.out)
 \@outlinefile=\write4
 \openout4 = `main.out'.
 
-LaTeX Font Info:    Trying to load font information for T1+pcr on input line 69
+LaTeX Font Info:    Trying to load font information for T1+pcr on input line 76
 .
 
 (/opt/homebrew/Cellar/texlive/20260301/share/texmf-dist/tex/latex/psnfss/t1pcr.
 fd
 File: t1pcr.fd 2001/06/04 font definitions for T1/pcr.
 )
-LaTeX Font Info:    Trying to load font information for U+msa on input line 139
+LaTeX Font Info:    Trying to load font information for U+msa on input line 147
 .
 
 (/opt/homebrew/Cellar/texlive/20260301/share/texmf-dist/tex/latex/amsfonts/umsa
 .fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 139
+LaTeX Font Info:    Trying to load font information for U+msb on input line 147
 .
 
 (/opt/homebrew/Cellar/texlive/20260301/share/texmf-dist/tex/latex/amsfonts/umsb
@@ -983,55 +983,55 @@ nc/dvips/base/8r.enc}
 ] [2]
 
 LaTeX Font Warning: Font shape `T1/ptm/m/scit' undefined
-(Font)              using `T1/ptm/m/it' instead on input line 306.
+(Font)              using `T1/ptm/m/it' instead on input line 314.
 
 
 LaTeX Font Warning: Font shape `T1/ptm/m/scit' undefined
-(Font)              using `T1/ptm/m/it' instead on input line 306.
+(Font)              using `T1/ptm/m/it' instead on input line 314.
 
 
 LaTeX Font Warning: Font shape `T1/ptm/m/scit' undefined
-(Font)              using `T1/ptm/m/it' instead on input line 306.
+(Font)              using `T1/ptm/m/it' instead on input line 314.
 
 
-Underfull \hbox (badness 1596) in paragraph at lines 318--318
+Underfull \hbox (badness 1596) in paragraph at lines 326--326
 []\T1/ptm/m/n/8 Every pre-sented Dis-clo-sure must match
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 335--335
+Underfull \hbox (badness 10000) in paragraph at lines 343--343
 []\T1/ptm/m/n/8 Each \T1/pcr/m/n/8 IssuerSignedItem \T1/ptm/m/n/8 di-gest
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 336--336
+Underfull \hbox (badness 10000) in paragraph at lines 344--344
 []\T1/ptm/m/n/8 Repeated byte-identical
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 338--338
+Underfull \hbox (badness 10000) in paragraph at lines 346--346
 []\T1/ptm/m/n/8 Two digest-valid items shar-ing an
  []
 
 [3]
-Underfull \hbox (badness 7186) in paragraph at lines 487--491
+Underfull \hbox (badness 7186) in paragraph at lines 495--499
 []\T1/ptm/b/n/10 Lifecycle mis-match. \T1/ptm/m/n/10 pyMDOC-CBOR ver-i-fies an
  []
 
 
-Underfull \hbox (badness 7168) in paragraph at lines 487--491
+Underfull \hbox (badness 7168) in paragraph at lines 495--499
 \T1/ptm/m/n/10 issuer-signed doc-u-ment while \T1/pcr/m/n/10 @auth0/mdl \T1/ptm
 /m/n/10 ver-i-
  []
 
 
-Underfull \hbox (badness 3590) in paragraph at lines 487--491
+Underfull \hbox (badness 3590) in paragraph at lines 495--499
 \T1/ptm/m/n/10 fies a \T1/pcr/m/n/10 DeviceResponse\T1/ptm/m/n/10 ; we com-pare
  only the
  []
 
 
-Underfull \hbox (badness 2158) in paragraph at lines 487--491
+Underfull \hbox (badness 2158) in paragraph at lines 495--499
 \T1/pcr/m/n/10 ISSUER_AUTH \T1/ptm/m/n/10 and \T1/pcr/m/n/10 DATA_INTEGRITY \T1
 /ptm/m/n/10 as-sess-ment
  []
@@ -1040,151 +1040,151 @@ Underfull \hbox (badness 2158) in paragraph at lines 487--491
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [4]
-Underfull \hbox (badness 6559) in paragraph at lines 533--543
+Underfull \hbox (badness 6559) in paragraph at lines 541--551
 \T1/ptm/m/n/10 to \T1/pcr/m/n/10 openwallet-foundation-labs/mdoc-ts \T1/ptm/m/n
 /10 (npm
  []
 
 
 LaTeX Font Warning: Font shape `T1/ptm/m/scit' undefined
-(Font)              using `T1/ptm/m/it' instead on input line 578.
+(Font)              using `T1/ptm/m/it' instead on input line 586.
 
 
 LaTeX Font Warning: Font shape `T1/ptm/m/scit' undefined
-(Font)              using `T1/ptm/m/it' instead on input line 578.
+(Font)              using `T1/ptm/m/it' instead on input line 586.
 
 (./benchmark/strictness.tex)
-Overfull \hbox (0.71161pt too wide) in paragraph at lines 2--582
+Overfull \hbox (0.71161pt too wide) in paragraph at lines 2--590
  [][] 
  []
 
 (./figures/fig-strictness.tex) [5]
-Underfull \hbox (badness 10000) in paragraph at lines 631--631
+Underfull \hbox (badness 10000) in paragraph at lines 639--639
 []\T1/ptm/m/n/8 MSO \T1/pcr/m/n/8 validityInfo
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 632--632
+Underfull \hbox (badness 10000) in paragraph at lines 640--640
 []\T1/ptm/m/n/8 unreferenced dis-clo-sures
  []
 
 
-Underfull \hbox (badness 1983) in paragraph at lines 636--636
+Underfull \hbox (badness 1983) in paragraph at lines 644--644
 []\T1/ptm/m/n/8 KB-JWT \T1/pcr/m/n/8 sd_hash \T1/ptm/m/n/8 never
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 640--640
+Underfull \hbox (badness 10000) in paragraph at lines 648--648
 []\T1/ptm/m/n/8 unsigned-envelope
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 640--640
+Underfull \hbox (badness 10000) in paragraph at lines 648--648
 \T1/pcr/m/n/8 docType \T1/ptm/m/n/8 con-tra-dicts
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 642--642
+Underfull \hbox (badness 10000) in paragraph at lines 650--650
 []\T1/ptm/m/n/8 unsigned-envelope
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 642--642
+Underfull \hbox (badness 10000) in paragraph at lines 650--650
 \T1/pcr/m/n/8 docType \T1/ptm/m/n/8 con-tra-dicts
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 645--645
+Underfull \hbox (badness 10000) in paragraph at lines 653--653
 []\T1/ptm/m/n/8 MSO \T1/pcr/m/n/8 validityInfo
  []
 
 
-Underfull \hbox (badness 5260) in paragraph at lines 694--703
+Underfull \hbox (badness 5260) in paragraph at lines 702--711
 []\T1/ptm/b/n/10 D-2, D-6 and D-8 are the same omis-sion in
  []
 
 
-Underfull \hbox (badness 7869) in paragraph at lines 694--703
+Underfull \hbox (badness 7869) in paragraph at lines 702--711
 \T1/ptm/b/n/10 three li-braries. \T1/ptm/m/n/10 Each is com-putable from the cr
 e-
  []
 
 
-Underfull \hbox (badness 4913) in paragraph at lines 694--703
+Underfull \hbox (badness 4913) in paragraph at lines 702--711
 \T1/ptm/m/n/10 den-tial alone. \T1/pcr/m/n/10 pymdoccbor \T1/ptm/m/n/10 ac-cept
 s an mdoc whose
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 694--703
+Underfull \hbox (badness 10000) in paragraph at lines 702--711
 \T1/ptm/m/n/10 MSO \T1/pcr/m/n/10 validityInfo.validUntil \T1/ptm/m/n/10 lies i
 n 2021;
  []
 
 [6]
 LaTeX Font Info:    Font shape `T1/pcr/m/it' in size <10> not available
-(Font)              Font shape `T1/pcr/m/sl' tried instead on input line 734.
+(Font)              Font shape `T1/pcr/m/sl' tried instead on input line 742.
  (./benchmark/divergence.tex) (./figures/fig-divergence.tex)
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [7]
 (./figures/fig-matrix.tex)
-Underfull \hbox (badness 10000) in paragraph at lines 878--888
+Underfull \hbox (badness 10000) in paragraph at lines 886--896
 []\T1/ptm/b/n/10 The un-signed COSE \T1/pcr/b/n/10 x5chain \T1/ptm/b/n/10 heade
 r is the
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 878--888
+Underfull \hbox (badness 10000) in paragraph at lines 886--896
 \T1/ptm/b/n/10 one gen-uinely un-signed re-gion of an mdoc.
  []
 
 
-Underfull \hbox (badness 7907) in paragraph at lines 878--888
+Underfull \hbox (badness 7907) in paragraph at lines 886--896
 \T1/ptm/m/n/10 All four mdoc im-ple-men-ta-tions re-ject its removal---
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 878--888
+Underfull \hbox (badness 10000) in paragraph at lines 886--896
 \T1/pcr/m/n/10 @auth0/mdl \T1/ptm/m/n/10 (\T1/pcr/m/n/10 ISSUER_CERTIFICATE_VAL
 IDITY\T1/ptm/m/n/10 ),
  []
 
 [8]
-Underfull \hbox (badness 10000) in paragraph at lines 920--933
+Underfull \hbox (badness 10000) in paragraph at lines 928--941
 []\T1/ptm/m/n/10 A sec-ond asym-me-try con-cerns du-pli-cate de-tec-tion.
  []
 
 
-Underfull \hbox (badness 1603) in paragraph at lines 920--933
+Underfull \hbox (badness 1603) in paragraph at lines 928--941
 \T1/ptm/m/n/10 MUST NOT ap-pear more than once in the SD-JWT'',
  []
 
 [9] [10]
-Underfull \hbox (badness 10000) in paragraph at lines 1105--1110
+Underfull \hbox (badness 10000) in paragraph at lines 1113--1118
 []\T1/ptm/b/n/10 Coverage bounds. \T1/ptm/m/n/10 De-vice au-then-ti-ca-tion and
 
  []
 
 
-Underfull \hbox (badness 2035) in paragraph at lines 1105--1110
+Underfull \hbox (badness 2035) in paragraph at lines 1113--1118
 \T1/pcr/m/n/10 SessionTranscript \T1/ptm/m/n/10 re-play are single-implementati
 on
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1136--1145
+Underfull \hbox (badness 10000) in paragraph at lines 1144--1153
 []\T1/ptm/b/n/10 Differential test-ing of security-critical parsers.
  []
 
 [11]
-Underfull \hbox (badness 2653) in paragraph at lines 1173--1184
+Underfull \hbox (badness 2653) in paragraph at lines 1181--1192
 []\T1/ptm/b/n/10 Protocol-level for-mal anal-y-sis. \T1/ptm/m/n/10 Hauck [[]21[
 ]] anal-y-ses
  []
 
 
-Underfull \hbox (badness 1609) in paragraph at lines 1185--1192
+Underfull \hbox (badness 1609) in paragraph at lines 1193--1200
 []\T1/ptm/b/n/10 Agentic vul-ner-a-bil-ity dis-cov-ery. \T1/ptm/m/n/10 Chai [[]
 23[]] har-nesses
  []
@@ -1266,7 +1266,7 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 Here is how much of TeX's memory you used:
  32306 strings out of 467525
  761723 string characters out of 5408440
- 1327301 words of memory out of 5000000
+ 1326296 words of memory out of 5000000
  60612 multiletter control sequences out of 15000+600000
  751286 words of font info for 174 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1288,7 +1288,7 @@ o8a.pfb></opt/homebrew/Cellar/texlive/20260301/share/texmf-dist/fonts/type1/urw
 /type1/urw/times/utmbi8a.pfb></opt/homebrew/Cellar/texlive/20260301/share/texmf
 -dist/fonts/type1/urw/times/utmr8a.pfb></opt/homebrew/Cellar/texlive/20260301/s
 hare/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (14 pages, 244236 bytes).
+Output written on main.pdf (14 pages, 244454 bytes).
 PDF statistics:
  412 PDF objects out of 1000 (max. 8388607)
  363 compressed objects within 4 object streams
