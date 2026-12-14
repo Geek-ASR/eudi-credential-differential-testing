@@ -1,0 +1,25 @@
+cases 24
+sdjwt/valid-baseline/kb                    want=accept    1.2.4=accept 1.3.0=accept 1.3.1=accept 1.3.2=accept  | 1.3.2: verified
+sdjwt/forge-disclosure-value/kb            want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Key Binding JWT sd_hash does not match the presented SD-JWT
+sdjwt/unmatched-disclosure/kb              want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Key Binding JWT sd_hash does not match the presented SD-JWT
+sdjwt/duplicate-disclosure/kb              want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Key Binding JWT sd_hash does not match the presented SD-JWT
+sdjwt/issuer-alg-none/kb                   want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Key Binding JWT sd_hash does not match the presented SD-JWT
+sdjwt/tampered-issuer-signature/kb         want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Key Binding JWT sd_hash does not match the presented SD-JWT
+sdjwt/missing-key-binding/kb               want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: No Key Binding JWT found
+sdjwt/kb-wrong-nonce/kb                    want=reject    1.2.4=accept 1.3.0=accept 1.3.1=accept 1.3.2=accept  | 1.3.2: verified
+sdjwt/kb-wrong-aud/kb                      want=reject    1.2.4=accept 1.3.0=accept 1.3.1=accept 1.3.2=accept  | 1.3.2: verified
+sdjwt/valid-baseline/nokb                  want=accept    1.2.4=accept 1.3.0=accept 1.3.1=accept 1.3.2=accept  | 1.3.2: verified
+sdjwt/forge-disclosure-value/nokb          want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: One or more Disclosures were not referenced by digest in the SD-JWT payload
+sdjwt/unmatched-disclosure/nokb            want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: One or more Disclosures were not referenced by digest in the SD-JWT payload
+sdjwt/duplicate-disclosure/nokb            want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Duplicate Disclosure: the same Disclosure was supplied more than once
+sdjwt/issuer-alg-none/nokb                 want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Failed to verify SD-JWT
+sdjwt/tampered-issuer-signature/nokb       want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Failed to verify SD-JWT
+sdjwt/kb-cnf-key-mismatch                  want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Failed to verify Key Binding JWT
+sdjwt/kb-wrong-typ                         want=reject    1.2.4=accept 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Invalid Key Binding JWT: expected typ 'kb+jwt', received 'jwt'
+sdjwt/kb-stale-iat                         want=reject    1.2.4=accept 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Key Binding JWT iat 1765739377 is not within 600s of now
+sdjwt/issuer-alg-confusion-hs256           want=reject    1.2.4=reject 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Key Binding JWT sd_hash does not match the presented SD-JWT
+sdjwt/sd-alg-unregistered                  want=reject    1.2.4=accept 1.3.0=error 1.3.1=error 1.3.2=error  | 1.3.2: Error: Unsupported _sd_alg 'sha-256-totally-made-up', expected one of sha-256, sha-384, sha-512, sha3-256, sha
+sdjwt/drop-disclosure-after-kb             want=reject    1.2.4=accept 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: Key Binding JWT sd_hash does not match the presented SD-JWT
+sdjwt/expired-credential                   want=reject    1.2.4=accept 1.3.0=reject 1.3.1=reject 1.3.2=reject  | 1.3.2: Error: SD-JWT expired at 1797188977
+sdjwt/disclosure-duplicate-json-key        want=ambiguous 1.2.4=accept 1.3.0=accept 1.3.1=accept 1.3.2=accept  | 1.3.2: verified
+sdjwt/vct-mismatch                         want=reject    1.2.4=accept 1.3.0=accept 1.3.1=accept 1.3.2=accept  | 1.3.2: verified

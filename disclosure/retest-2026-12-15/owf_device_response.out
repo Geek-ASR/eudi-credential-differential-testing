@@ -1,0 +1,18 @@
+## 0.7.0 / signed with device key
+valid {"decision":"ACCEPT","resigned":true,"passed":14,"devsig":"PASSED","failed":[],"thrown":null}
+fake-docType(device-signed) {"decision":"ACCEPT","resigned":true,"passed":14,"devsig":"PASSED","failed":[],"thrown":null}
+## 0.7.0 / signed with WRONG device key
+valid {"decision":"REJECT","resigned":true,"passed":13,"devsig":"FAILED","failed":["DEVICE_AUTH: Device signature must be valid "],"thrown":null}
+fake-docType(device-signed) {"decision":"REJECT","resigned":true,"passed":13,"devsig":"FAILED","failed":["DEVICE_AUTH: Device signature must be valid "],"thrown":null}
+## 0.8.0 / signed with device key
+valid {"decision":"ACCEPT","resigned":true,"passed":18,"devsig":"PASSED","failed":[],"thrown":null}
+fake-docType(device-signed) {"decision":"REJECT","resigned":true,"passed":17,"devsig":"PASSED","failed":["ISSUER_AUTH: The docType of the document must match the docType of the mobile security object. [Document has docType 'org.attacker.fake.1', but the mobile security object has docType 'eu.europa.ec.eudiw.pid.1']"],"thrown":null}
+## 0.8.0 / signed with WRONG device key
+valid {"decision":"REJECT","resigned":true,"passed":17,"devsig":"FAILED","failed":["DEVICE_AUTH: Device signature must be valid "],"thrown":null}
+fake-docType(device-signed) {"decision":"REJECT","resigned":true,"passed":16,"devsig":"FAILED","failed":["DEVICE_AUTH: Device signature must be valid ","ISSUER_AUTH: The docType of the document must match the docType of the mobile security object. [Document has docType 'org.attacker.fake.1', but the mobile security object has docType 'eu.europa.ec.eudiw.pid.1']"],"thrown":null}
+## 0.11.0 / signed with device key
+valid {"decision":"ACCEPT","resigned":true,"passed":19,"devsig":"PASSED","failed":[],"thrown":null}
+fake-docType(device-signed) {"decision":"REJECT","resigned":true,"passed":18,"devsig":"PASSED","failed":["ISSUER_AUTH: The docType of the document must match the docType of the mobile security object. [Document has docType 'org.attacker.fake.1', but the mobile security object has docType 'eu.europa.ec.eudiw.pid.1']"],"thrown":null}
+## 0.11.0 / signed with WRONG device key
+valid {"decision":"REJECT","resigned":true,"passed":18,"devsig":"FAILED","failed":["DEVICE_AUTH: Device signature must be valid "],"thrown":null}
+fake-docType(device-signed) {"decision":"REJECT","resigned":true,"passed":17,"devsig":"FAILED","failed":["DEVICE_AUTH: Device signature must be valid ","ISSUER_AUTH: The docType of the document must match the docType of the mobile security object. [Document has docType 'org.attacker.fake.1', but the mobile security object has docType 'eu.europa.ec.eudiw.pid.1']"],"thrown":null}

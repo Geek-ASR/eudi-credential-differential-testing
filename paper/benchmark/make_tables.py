@@ -32,6 +32,11 @@ from run_demo import build_adapters  # noqa: E402
 
 RESULTS = ROOT / "results" / "results.json"
 CASES = ROOT / "results" / "cases.json"
+if not CASES.exists():
+    # Public releases withhold cases.json because it embeds the adversarial presentations.
+    # They ship this index instead: the same cases without presentation or verify_params,
+    # neither of which rehydrate() uses.
+    CASES = ROOT / "results" / "cases-index.json"
 
 # Internal adapter name -> (display name, version, format, language) as printed in the
 # paper. Keyed on the adapter's own self-reported name so a version bump shows up here

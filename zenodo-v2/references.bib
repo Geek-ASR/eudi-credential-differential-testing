@@ -1,0 +1,297 @@
+% References for "Do Verifiers Agree?"
+%
+% Every entry was verified against an authoritative source on 2026-09-17:
+% rfc-editor.org, the IETF Datatracker, EUR-Lex, openid.net, the ACM Digital
+% Library, the NDSS proceedings, arXiv, or the issuing institution's own page.
+% Nothing here is reconstructed from memory. Substantive comparison between these
+% works and ours lives in the Related Work section, not in note fields; notes here
+% carry only bibliographic status a reader needs in order to weight the citation
+% (document type, peer-review status, standards track).
+%
+% See SOURCES.md for the per-entry provenance record, including the seven entries
+% that were corrected after verification.
+
+% ---------------------------------------------------------------------------
+% Normative specifications
+% ---------------------------------------------------------------------------
+
+@techreport{RFC9901,
+  author      = {Daniel Fett and Kristina Yasuda and Brian Campbell},
+  title       = {Selective Disclosure for {JSON} Web Tokens},
+  number      = {RFC 9901},
+  type        = {Request for Comments},
+  institution = {Internet Engineering Task Force},
+  year        = {2025},
+  doi         = {10.17487/RFC9901},
+  note        = {{P}roposed Standard}
+}
+
+@misc{SDJWTVC,
+  author       = {Oliver Terbu and Daniel Fett and Brian Campbell},
+  title        = {{SD-JWT}-based Verifiable Digital Credentials ({SD-JWT VC})},
+  howpublished = {Internet-Draft draft-ietf-oauth-sd-jwt-vc-19, IETF OAuth Working Group},
+  year         = {2026},
+  month        = aug,
+  note         = {{A}ctive Internet-Draft, revision 19 of 2026-08-31; IESG state
+                  ``Waiting for AD Go-Ahead''. Section numbering has moved across
+                  revisions, so the revision number is cited explicitly}
+}
+
+@techreport{RFC7515,
+  author      = {Michael B. Jones and John Bradley and Nat Sakimura},
+  title       = {{JSON} Web Signature ({JWS})},
+  number      = {RFC 7515},
+  type        = {Request for Comments},
+  institution = {Internet Engineering Task Force},
+  year        = {2015},
+  month       = may,
+  doi         = {10.17487/RFC7515},
+  note        = {{P}roposed Standard}
+}
+
+@techreport{RFC8259,
+  author      = {Tim Bray},
+  title       = {The {JavaScript} Object Notation ({JSON}) Data Interchange Format},
+  number      = {RFC 8259},
+  type        = {Request for Comments},
+  institution = {Internet Engineering Task Force},
+  year        = {2017},
+  month       = dec,
+  doi         = {10.17487/RFC8259},
+  note        = {{I}nternet Standard, STD 90}
+}
+
+@techreport{RFC8725,
+  author      = {Yaron Sheffer and Dick Hardt and Michael B. Jones},
+  title       = {{JSON} Web Token Best Current Practices},
+  number      = {RFC 8725},
+  type        = {Request for Comments},
+  institution = {Internet Engineering Task Force},
+  year        = {2020},
+  doi         = {10.17487/RFC8725},
+  note        = {{B}est Current Practice, BCP 225}
+}
+
+@techreport{RFC8949,
+  author      = {Carsten Bormann and Paul Hoffman},
+  title       = {Concise Binary Object Representation ({CBOR})},
+  number      = {RFC 8949},
+  type        = {Request for Comments},
+  institution = {Internet Engineering Task Force},
+  year        = {2020},
+  doi         = {10.17487/RFC8949},
+  note        = {{I}nternet Standard, STD 94}
+}
+
+@techreport{RFC9052,
+  author      = {Jim Schaad},
+  title       = {{CBOR} Object Signing and Encryption ({COSE}): Structures and Process},
+  number      = {RFC 9052},
+  type        = {Request for Comments},
+  institution = {Internet Engineering Task Force},
+  year        = {2022},
+  doi         = {10.17487/RFC9052},
+  note        = {{I}nternet Standard, STD 96}
+}
+
+% ISO/IEC 18013-5 is an International Standard, not a technical report, so the
+% manual entry type is used here: IEEEtran would otherwise render it as
+% "Tech. Rep.". The organization and standard designation carry the identity.
+% (Do not write an at-sign followed by an entry-type name anywhere in a comment
+%  -- BibTeX has no comment syntax and reads any stray at-sign as a new entry.)
+@manual{ISO180135,
+  title        = {{ISO/IEC} 18013-5:2021, Personal Identification ---
+                  {ISO}-compliant Driving Licence --- Part~5: Mobile Driving
+                  Licence ({mDL}) Application},
+  organization = {International Organization for Standardization and
+                  International Electrotechnical Commission},
+  address      = {Geneva, Switzerland},
+  edition      = {First},
+  year         = {2021},
+  month        = sep,
+  note         = {{I}nternational Standard, published 2021-09-30. Paywalled; not
+                  consulted directly in this work. See Section~\ref{sec:limitations}}
+}
+
+% ---------------------------------------------------------------------------
+% EU legal instruments
+% ---------------------------------------------------------------------------
+
+@misc{eIDAS,
+  author       = {{European Parliament and Council of the European Union}},
+  title        = {Regulation ({EU}) No 910/2014 on Electronic Identification and
+                  Trust Services for Electronic Transactions in the Internal Market
+                  ({eIDAS})},
+  howpublished = {Official Journal of the European Union, OJ L 257, 28.8.2014, p.~73},
+  year         = {2014},
+  note         = {{A}s amended by Regulation (EU) 2024/1183 of 11 April 2024
+                  establishing the European Digital Identity Framework}
+}
+
+@misc{CIR20261731,
+  author       = {{European Commission}},
+  title        = {Commission Implementing Regulation ({EU}) 2026/1731},
+  howpublished = {Official Journal of the European Union},
+  year         = {2026},
+  note         = {{A}mends implementing acts (EU) 2024/2977, 2024/2979, 2024/2980 and
+                  2024/2982. \url{https://eur-lex.europa.eu/eli/reg_impl/2026/1731/oj}}
+}
+
+% ---------------------------------------------------------------------------
+% Profiles and conformance programmes
+% ---------------------------------------------------------------------------
+
+@misc{HAIP,
+  author       = {{OpenID Foundation, Digital Credentials Protocols Working Group}},
+  title        = {{OpenID4VC} High Assurance Interoperability Profile 1.0},
+  howpublished = {OpenID Final Specification},
+  year         = {2025},
+  month        = dec,
+  note         = {{P}ublished 2025-12-24.
+                  \url{https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0-final.html}}
+}
+
+@misc{OIDConformance,
+  author       = {{OpenID Foundation}},
+  title        = {Conformance Testing for {OpenID} for Verifiable Credential Issuance},
+  howpublished = {OpenID Foundation certification programme documentation},
+  year         = {2026},
+  note         = {\url{https://openid.net/certification/conformance-testing-for-openid-for-verifiable-credential-issuance/}}
+}
+
+@misc{ARF,
+  author       = {{European Commission}},
+  title        = {The European Digital Identity Wallet Architecture and Reference
+                  Framework},
+  howpublished = {Common Union Toolbox deliverable},
+  year         = {2026},
+  note         = {\url{https://github.com/eu-digital-identity-wallet/eudi-doc-architecture-and-reference-framework}}
+}
+
+% ---------------------------------------------------------------------------
+% Differential testing of security-critical parsers
+% ---------------------------------------------------------------------------
+
+@inproceedings{Frankencerts,
+  author    = {Chad Brubaker and Suman Jana and Baishakhi Ray and Sarfraz Khurshid
+               and Vitaly Shmatikov},
+  title     = {Using Frankencerts for Automated Adversarial Testing of Certificate
+               Validation in {SSL/TLS} Implementations},
+  booktitle = {Proceedings of the IEEE Symposium on Security and Privacy (S\&P)},
+  pages     = {114--129},
+  year      = {2014},
+  doi       = {10.1109/SP.2014.15}
+}
+
+@inproceedings{NEZHA,
+  author    = {Theofilos Petsios and Adrian Tang and Salvatore J. Stolfo and
+               Angelos D. Keromytis and Suman Jana},
+  title     = {{NEZHA}: Efficient Domain-Independent Differential Testing},
+  booktitle = {Proceedings of the IEEE Symposium on Security and Privacy (S\&P)},
+  pages     = {615--632},
+  year      = {2017}
+}
+
+@article{transcert,
+  author    = {Pengbo Nie and Chengcheng Wan and Jiayu Zhu and Ziyi Lin and
+               Yuting Chen and Zhendong Su},
+  title     = {Coverage-directed Differential Testing of {X.509} Certificate
+               Validation in {SSL/TLS} Implementations},
+  journal   = {ACM Transactions on Software Engineering and Methodology},
+  volume    = {32},
+  number    = {1},
+  articleno = {3},
+  year      = {2023},
+  doi       = {10.1145/3510416},
+  note      = {{J}ournal article. Crossref records the issue as 2023; Semantic
+               Scholar records 2022, the online-first date}
+}
+
+@misc{HTTPGarden,
+  author       = {Ben Kallus and Prashant Anantharaman and Michael E. Locasto and
+                  Sean W. Smith},
+  title        = {The {HTTP} Garden: Discovering Parsing Vulnerabilities in
+                  {HTTP/1.1} Implementations by Differential Fuzzing of Request
+                  Streams},
+  howpublished = {arXiv:2405.17737},
+  year         = {2024},
+  month        = may,
+  note         = {{P}reprint; no peer-reviewed venue identified at the time of writing}
+}
+
+@misc{Cryptofuzz,
+  author       = {Guido Vranken},
+  title        = {Cryptofuzz: Differential Fuzzing of Cryptographic Libraries},
+  howpublished = {Software. \url{https://github.com/MozillaSecurity/cryptofuzz}},
+  year         = {2026},
+  note         = {{S}oftware, not a publication}
+}
+
+% ---------------------------------------------------------------------------
+% Formal verification and analysis
+% ---------------------------------------------------------------------------
+
+@inproceedings{ARMOR,
+  author    = {Joyanta Debnath and Christa Jenkins and Yuteng Sun and
+               Sze Yiu Chau and Omar Chowdhury},
+  title     = {{ARMOR}: A Formally Verified Implementation of {X.509} Certificate
+               Chain Validation},
+  booktitle = {Proceedings of the IEEE Symposium on Security and Privacy (S\&P)},
+  year      = {2024},
+  doi       = {10.1109/SP54263.2024.00200}
+}
+
+@inproceedings{EverCBOR,
+  author    = {Tahina Ramananandro and Gabriel Ebner and Guido Mart{\'i}nez and
+               Nikhil Swamy},
+  title     = {Secure Parsing and Serializing with Separation Logic Applied to
+               {CBOR}, {CDDL}, and {COSE}},
+  booktitle = {Proceedings of the ACM SIGSAC Conference on Computer and
+               Communications Security (CCS)},
+  year      = {2025},
+  doi       = {10.1145/3719027.3765120},
+  note      = {{A}lso available as arXiv:2505.17335}
+}
+
+@mastersthesis{HauckWIM,
+  author  = {Fabian Hauck},
+  title   = {{OpenID} for Verifiable Credentials: Formal Security Analysis Using
+             the Web Infrastructure Model},
+  school  = {University of Stuttgart, Institute of Information Security},
+  year    = {2023},
+  note    = {{N}ot peer-reviewed. Released by the OpenID Foundation in January 2024}
+}
+
+@misc{Zischg,
+  author       = {Michael Zischg},
+  title        = {Formal Analysis of the {OpenID} for Verifiable Credential
+                  Issuance Protocol},
+  howpublished = {Semester project, ETH Zurich, Information Security Group},
+  year         = {2025},
+  month        = mar,
+  note         = {{N}ot peer-reviewed}
+}
+
+% ---------------------------------------------------------------------------
+% Implementation-level testing of token formats
+% ---------------------------------------------------------------------------
+
+@inproceedings{TokenTimeBomb,
+  author    = {Jingcheng Yang and Enze Wang and Jianjun Chen and Qi Wang and
+               Yuheng Zhang and Haixin Duan and Wei Xie and Baosheng Wang},
+  title     = {Token Time Bomb: Evaluating {JWT} Implementations for Vulnerability
+               Discovery},
+  booktitle = {Proceedings of the Network and Distributed System Security
+               Symposium (NDSS)},
+  year      = {2026}
+}
+
+@misc{Chai,
+  author       = {Corban Villa and Sohee Kim and Austin Chu and Alon Shakevsky and
+                  Raluca Ada Popa},
+  title        = {Chai: Agentic Discovery of Cryptographic Misuse Vulnerabilities},
+  howpublished = {arXiv:2606.26933},
+  year         = {2026},
+  month        = jun,
+  note         = {{P}reprint; no peer-reviewed venue identified at the time of writing}
+}

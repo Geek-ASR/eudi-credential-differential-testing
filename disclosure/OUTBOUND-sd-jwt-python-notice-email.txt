@@ -1,0 +1,24 @@
+SENT 2026-12-15, 00:54 IST, from adityarekhe1030@gmail.com
+To:      mail@danielfett.de
+Subject: sd-jwt-python: private security report GHSA-p48h-6ffm-w9jx, paper due 16 December 2026
+
+--- body below this line ---
+
+Hello Daniel,
+
+I'm writing to you because PyPI lists you as the author of the sd-jwt package. If someone else maintains it now, could you please forward this to them or tell me who to contact?
+
+On 17 September 2026 I filed a private security report on sd-jwt-python through GitHub (GHSA-p48h-6ffm-w9jx) and haven't seen a response. The 90-day mark falls on 16 December 2026, and I plan to publish the paper that describes the two findings as a preprint that day.
+
+I checked again on 15 December: 0.10.4 is still the latest release on PyPI, so both findings still apply to it. The paper says this about sd-jwt-python 0.10.4:
+
+- When no key-binding JWT is present, a disclosure that no digest references is silently dropped and the presentation still verifies. The paper states that the attacker's value never enters the verified payload, so this is a missed check and not claim forgery.
+- exp and nbf are not enforced, so an expired credential still verifies.
+
+The paper does not include proof-of-concept code, and I'm holding back the test harness until fixes are released. The full report, with suggested fixes, is in the private advisory:
+https://github.com/openwallet-foundation-labs/sd-jwt-python/security/advisories/GHSA-p48h-6ffm-w9jx
+
+If a fix is in progress, or if anything here is inaccurate, please reply and I will take it into account. I'm happy to send you the full text, and to test a fix before you release it.
+
+Aditya Rekhe
+adityarekhe1030@gmail.com

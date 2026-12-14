@@ -128,7 +128,10 @@ Versions are **measured facts**, read from the installed artifact as resolved by
 | `@auth0/mdl` | 3.0.1 | npm | benchmark (archived upstream) |
 | `@owf/mdoc` | 0.7.0 | npm | **benchmark** |
 | `@owf/mdoc` | 0.8.0 | npm | **post-study verification only** — not in any aggregate |
-| `isomdl` | 0.2.0 | crates.io | benchmark; the only release ever made |
+| `@owf/mdoc` | 0.11.0 | npm | post-study verification only |
+| `@meeco/sd-jwt` | 1.3.0, 1.3.1, 1.3.2 | npm | post-study verification only |
+| `pymdoccbor` | 1.5.0 | PyPI | post-study verification only |
+| `isomdl` | 0.2.0 | crates.io | benchmark; the latest release (0.1.0 dates from 2022) |
 
 The archived run artifacts record the adapter identity as `owf-mdoc@0.7.0`, which is the
 evidence that 0.8.0 is outside the 122-evaluation benchmark.
@@ -136,7 +139,7 @@ evidence that 0.8.0 is outside the 122-evaluation benchmark.
 **Released artifacts, never `main`.** Every status claim is made against a *published*
 artifact; reading a default branch is treated as a hypothesis about a future release. This
 is load-bearing twice: `mdoc-ts`'s `main` suggested D-11/D-13 were fixed when no published
-version contained the change, and `isomdl`'s fix for D-15 exists on `main` and has never
+version contained the change (0.8.0 has since shipped the D-13 fix), and `isomdl`'s fix for D-15 exists on `main` and has never
 been released.
 
 ## 6. Reference corrections made in the publication audit

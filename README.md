@@ -110,8 +110,9 @@ by the anchor-less configuration it cannot represent.
 `pymdoccbor`'s untrusted-issuer default, and `isomdl` 0.2.0, whose released crate performs
 no value-digest binding, so altered element values and elements that were never issued all
 verify and are surfaced to the relying party. Upstream fixed this in `main`
-(commits "Fix digest verification" / "Fix MSO validity period verification") but **has
-never published a release** — `cargo add isomdl` still yields the vulnerable code.
+(commits "Fix digest verification" / "Fix MSO validity period verification") but **has not
+published a release containing the fix** — as of 2026-12-15 `cargo add isomdl` still yields
+the vulnerable 0.2.0.
 
 Duplicate detection is the sharpest cross-format result, and it is a candidate
 **specification** finding rather than an implementation one. RFC 9901 §4.1 forbids the same
@@ -141,13 +142,13 @@ needs no API surface, so skipping it is a defect; a check needing **caller-suppl
 values (`aud`, `nonce`, max-age) is a capability gap when unparameterised. That rule is
 what separates the two columns above.
 
-Advisories and runnable PoCs are **withheld from public releases** while coordinated
-disclosure is ongoing (see Ethics). Six reports are routed by each project's own published
-security policy. **Three were sent on 2026-09-17** — `isomdl` (embargo expires
-**2026-10-17**), `@meeco/sd-jwt` and `@owf/mdoc` (90 days from acknowledgement, ~late
-December 2026). Three remain pending: two filed as private GitHub Security Advisories
-(pyMDOC-CBOR, sd-jwt-python), and the specification-gap submissions to the EUDI ARF and
-OpenID HAIP. **No public write-up before the latest embargo expires.**
+All twelve defects were reported privately to the five affected projects on 2026-09-17.
+**Eight are fixed in released versions as of 2026-12-15:** `@owf/mdoc` 0.8.0, `@meeco/sd-jwt`
+1.3.0 and `pymdoccbor` 1.5.0 (advisory GHSA-727q-666m-px67). **Four are not fixed** in the
+latest release: two in `sd-jwt-python` 0.10.4 and two in `isomdl` 0.2.0. The scores above are
+for the pinned benchmark versions and do not include any fixed release. Runnable PoCs are
+**withheld from public releases** while those four remain (see Ethics). The
+specification-gap submissions to the EUDI ARF and OpenID HAIP have not been sent yet.
 
 Findings (details, evidence and severities in [`lab-notebook.md`](lab-notebook.md)):
 1. *Method:* key binding masks the `_sd` digest path → the corpus needs KB-absent variants.
@@ -168,15 +169,13 @@ Findings (details, evidence and severities in [`lab-notebook.md`](lab-notebook.m
 admitting a failure mode the JOSE design cannot have — but a mandatory-anchor API closes
 it. **The format enables the failure mode; the API design decides whether it occurs.**
 
-Next: coordinated disclosure is under way — 12 defects across five libraries, six reports
-routed by each project's own published policy, **three sent on 2026-09-17** and three
-pending. Two are claim-forgery, and one (`isomdl` D-15) is a
-published crate whose fix exists upstream but has never been released. The
-duplicate-`digestID` asymmetry is reported as a **specification gap**: ISO/IEC JTC1/SC17/WG10
+Next: releases for the four unfixed defects. One (`isomdl` D-15) is a claim forgery whose fix
+exists upstream but has not been released. The
+duplicate-`digestID` asymmetry is treated as a **specification gap**: ISO/IEC JTC1/SC17/WG10
 is not reachable by an individual, so it is routed instead to the two venues that
 normatively reference ISO 18013-5 — the EUDI ARF (via the Commission's vulnerability
 disclosure policy, whose scope names the ARF) and OpenID HAIP. Also outstanding: a fourth
-independent SD-JWT verifier; Docker; Zenodo DOI.
+independent SD-JWT verifier; Docker.
 
 ## Ethics
 All targets are open-source and tested locally. Confirmed vulnerabilities go through

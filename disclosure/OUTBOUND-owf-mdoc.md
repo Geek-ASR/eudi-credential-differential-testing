@@ -5,7 +5,13 @@ Prepared 2026-09-16. Facts re-verified against npm and the published 0.8.0 bundl
 date — the same day 0.8.0 was released — and again on 2026-09-17 immediately before
 sending, with 0.8.0 still `latest`.
 
-> **Delivery log.** **2026-09-17: sent** by the reporter to `security@openwallet.foundation`,
+> **Delivery log, corrected 2026-12-15 from the mailbox.** The 2026-09-17 email to
+> `security@openwallet.foundation` **bounced** ("address not found", 01:57 IST). The report was
+> sent again at 01:59 IST to `support@openwallet.foundation`, which did not bounce. No reply on
+> record. A correction was sent to `support@` on 2026-12-15, 00:54 IST
+> (`OUTBOUND-owf-mdoc-correction-email.txt`).
+>
+> *Original entry:* **2026-09-17: sent** by the reporter to `security@openwallet.foundation`,
 > the address the `identity-common-ts` `SECURITY.md` mandates, using that policy's
 > prescribed subject format verbatim. Covers D-13.
 >

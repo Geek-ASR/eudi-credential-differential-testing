@@ -4,15 +4,14 @@ title: >-
 message: >-
   If you use this research artifact or its findings, please cite it as below.
   This is independent research. It has not been peer-reviewed, submitted to, or
-  accepted at any academic venue. Coordinated vulnerability disclosure is
-  ongoing; see the disclosure status in the README.
+  accepted at any academic venue. All defects were reported privately before
+  publication; see the disclosure status in the README.
 type: software
 authors:
   - given-names: Aditya
     family-names: Rekhe
     email: adityarekhe1030@gmail.com
-version: 1.0.0
-date-released: '2026-09-17'
+version: 2.0.0
 license: Apache-2.0
 abstract: >-
   Regulation (EU) 2026/1731 makes IETF SD-JWT VC and ISO/IEC 18013-5 mdoc the two
@@ -43,9 +42,9 @@ abstract: >-
   designs that force security-relevant decisions rather than offering them.
 
   This public release presents methodology, aggregate results and high-level
-  findings. Proof-of-concept code and the implementation detail required to
-  exploit unfixed releases are deliberately withheld pending completion of
-  coordinated disclosure.
+  findings. As of 2026-12-15 eight of the twelve defects are fixed in released
+  versions. Proof-of-concept code and the implementation detail required to
+  exploit the unfixed releases are deliberately withheld.
 keywords:
   - digital identity
   - verifiable credentials

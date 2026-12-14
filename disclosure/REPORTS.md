@@ -20,19 +20,40 @@ no value-digest binding in the released crate).
 the end: they are worth reporting as hardening feedback but are not defects in the same
 sense.
 
-**Status as of 2026-09-17 — five reports delivered, one pending.**
+**Status as of 2026-12-15 — five reports delivered on 2026-09-17; eight of twelve defects fixed
+in released versions; the specification-gap report still unsent.**
 
-| Report | Route | Status | Embargo expires |
-|---|---|---|---|
-| isomdl (D-15, D-16) | `simon.bihel@spruceid.com` | **SENT 2026-09-17** | **2026-10-17** (30d, or on release) |
-| `@meeco/sd-jwt` (D-4, D-5, D-7, D-8) | `security@meeco.me` | **SENT 2026-09-17** | ~2026-12-21 (90d from ack; ack due 2026-09-22) |
-| `@owf/mdoc` (D-13) | `security@openwallet.foundation` | **SENT 2026-09-17** | ~2026-12-16 (90d from ack) |
-| pyMDOC-CBOR (D-1, D-2, D-11) | GitHub private advisory | **FILED 2026-09-17** &mdash; `GHSA-727q-666m-px67`, state `triage` | 90d from ack |
-| sd-jwt-python (D-3, D-6) | GitHub private advisory | **FILED 2026-09-17** &mdash; `GHSA-p48h-6ffm-w9jx`, state `triage` | 90d from ack |
-| Specification gap (§9.3) | EC VDP email + OpenID HAIP issue | not sent — needs PGP, naming consent, IPR signature | — |
+| Report | Route | Delivered | Fix status (re-tested 2026-12-15) | Embargo |
+|---|---|---|---|---|
+| pyMDOC-CBOR (D-1, D-2, D-11) | `GHSA-727q-666m-px67` | 2026-09-17 | **FIXED in 1.5.0** (2026-12-01) | **Over** — advisory published 2026-12-14 |
+| `@meeco/sd-jwt` (D-4, D-5, D-7, D-8) | `security@meeco.me` | 2026-09-17, acknowledged the same day | **FIXED in 1.3.0** (2026-09-29), still fixed in 1.3.2 | 2026-12-16 (90d from ack); fixes already described in the public changelog |
+| `@owf/mdoc` (D-13) | `support@openwallet.foundation` (`security@` bounced) | 2026-09-17 | **FIXED in 0.8.0** (2026-09-16, the day before the report); see the correction under D-13 | 2026-12-16 (90d from sending; no ack on file) |
+| sd-jwt-python (D-3, D-6) | `GHSA-p48h-6ffm-w9jx` | 2026-09-17 | **NOT FIXED** — 0.10.4 is still the latest; advisory still `triage`, no activity since filing | 2026-12-16 (90d from filing; no ack) |
+| isomdl (D-15, D-16) | `simon.bihel@spruceid.com` | 2026-09-17 | **NOT FIXED** — 0.2.0 is still the latest release; repaired on `main` only | **Expired 2026-10-17** |
+| Specification gap (§9.3) | EC VDP email + OpenID HAIP issue | **not sent** — needs PGP, naming consent, IPR signature | — | — |
 
-**No public write-up before the latest applicable expiry**, which on current dates is
-**late December 2026**. The paper's §7.2 and §7.5 both depend on embargoed material.
+**The full write-up can go public from 2026-12-16, 04:00 IST**, when the last window closes
+(`sd-jwt-python`, filed 2026-09-17 03:57 IST, plus 90 days). **The harness stays private** until
+the four unfixed defects are fixed: the `sd-jwt-python` report promised that no public version
+would include the detail needed to exploit an unfixed release.
+This replaces the earlier "late December 2026" estimate, which assumed Meeco would
+acknowledge on 2026-09-22; they acknowledged on 2026-09-17. A reduced Version 1, with no
+per-library findings, has been public since 2026-09-22 (doi:10.5281/zenodo.22884803).
+
+**Follow-ups:**
+- **OpenWallet Foundation:** our report says 0.8.0 is affected. That is wrong for real
+  presentations, and the report promised a correction if so (see D-13). **Sent 2026-12-15** to
+  `support@`: `OUTBOUND-owf-mdoc-correction-email.txt`. Their published `security@` address does
+  not exist; the identity-common-ts policy also accepts GitHub private reports.
+- **sd-jwt-python:** no response on record. Notice that the paper will name D-3 and D-6
+  **sent 2026-12-15** to the PyPI author: `OUTBOUND-sd-jwt-python-notice-email.txt`. It has not
+  been posted on the advisory itself, which GitHub's API does not allow.
+- **pyMDOC-CBOR:** the published advisory lists affected versions `<= 1.4.0` but leaves the
+  patched version blank; it should say 1.5.0. No CVE assigned yet. Our advisory text also
+  said "no warning is emitted" for D-1; 1.4.0 does log one.
+- **Meeco:** no public advisory or CVE found.
+
+Re-test scripts and output: `retest-2026-12-15/`.
 
 Before contacting any remaining maintainer: re-verify against the latest release, confirm
 the PoC runs from a clean checkout, and give a clear remediation suggestion. Report
@@ -43,6 +64,11 @@ not a formality.
 ---
 
 ## D-1 — pyMDOC-CBOR: no issuer trust-anchor validation by default (**highest severity**)
+
+> **FIXED in `pymdoccbor` 1.5.0 (2026-12-01), re-tested 2026-12-15.** Calling `verify()` without
+> trust anchors now fails; skipping the check needs an explicit `allow_untrusted_issuer=True`.
+> *Correction:* 1.4.0 does log "Certificate chain validation skipped" in this case, so the
+> failure is not entirely silent, though the verdict is still positive.
 
 * **Component:** `pymdoccbor` 1.4.0 — `MdocCbor.verify()`
 * **Class:** CLAIM-FORGERY (issuer authenticity bypass)
@@ -61,6 +87,8 @@ not a formality.
 
 ## D-2 — pyMDOC-CBOR: MSO `validityInfo` never checked
 
+> **FIXED in `pymdoccbor` 1.5.0 (2026-12-01), re-tested 2026-12-15.** Rejects with "MSO expired".
+
 * **Component:** `pymdoccbor` 1.4.0
 * **Class:** MISSED-CHECK (no opt-in available)
 * **Summary:** an mdoc whose MSO `validityInfo.validUntil` is in the past verifies as
@@ -75,6 +103,8 @@ not a formality.
   `@auth0/mdl` reports this as `ISSUER_AUTH/MSO_VALIDITY_AT_VERIFICATION_TIME`.
 
 ## D-3 — sd-jwt-python: unreferenced disclosures silently dropped (no key binding)
+
+> **NOT FIXED as of 2026-12-15.** 0.10.4 is still the latest release.
 
 * **Component:** `sd-jwt` (OpenWallet Foundation Python) 0.10.4
 * **Class:** MISSED-CHECK
@@ -99,6 +129,9 @@ not a formality.
 
 ## D-4 — @meeco/sd-jwt: KB-JWT `typ` never validated
 
+> **FIXED in `@meeco/sd-jwt` 1.3.0 (2026-09-29), re-tested 2026-12-15 on 1.3.0, 1.3.1 and 1.3.2.**
+> Rejects with "expected typ 'kb+jwt'".
+
 * **Component:** `@meeco/sd-jwt` 1.2.4
 * **Class:** MISSED-CHECK
 * **Summary:** `KB_JWT_TYPE_HEADER = 'kb+jwt'` is defined and exported in `constants.js`
@@ -110,6 +143,10 @@ not a formality.
 
 ## D-5 — @meeco/sd-jwt: unregistered `_sd_alg` accepted
 
+> **FIXED in `@meeco/sd-jwt` 1.3.0 (2026-09-29), re-tested 2026-12-15 on 1.3.0, 1.3.1 and 1.3.2.**
+> Rejects with "Unsupported _sd_alg". The harness adapter labels this `error` because it does
+> not recognise the new message; it is a genuine rejection.
+
 * **Component:** `@meeco/sd-jwt` 1.2.4
 * **Class:** MISSED-CHECK
 * **Summary:** an SD-JWT re-signed with `_sd_alg: "sha-256-totally-made-up"` verifies;
@@ -119,6 +156,8 @@ not a formality.
 * **Suggested fix:** validate `_sd_alg` against the IANA registry / an allow-list.
 
 ## D-6 — sd-jwt-python: `exp` / `nbf` never enforced
+
+> **NOT FIXED as of 2026-12-15.** 0.10.4 is still the latest release.
 
 * **Component:** `sd-jwt` (OpenWallet Foundation Python) 0.10.4 — `SDJWTVerifier`
 * **Class:** MISSED-CHECK
@@ -135,6 +174,9 @@ not a formality.
 
 ## D-7 — @meeco/sd-jwt: KB-JWT `sd_hash` never validated
 
+> **FIXED in `@meeco/sd-jwt` 1.3.0 (2026-09-29), re-tested 2026-12-15 on 1.3.0, 1.3.1 and 1.3.2.**
+> Rejects with "sd_hash does not match the presented SD-JWT".
+
 * **Component:** `@meeco/sd-jwt` 1.2.4
 * **Class:** MISSED-CHECK
 * **Summary:** the string `sd_hash` does not appear **anywhere** in the published dist
@@ -149,6 +191,9 @@ not a formality.
   claim before accepting.
 
 ## D-8 — @meeco/sd-jwt: `exp` never enforced
+
+> **FIXED in `@meeco/sd-jwt` 1.3.0 (2026-09-29), re-tested 2026-12-15 on 1.3.0, 1.3.1 and 1.3.2.**
+> Rejects with "SD-JWT expired".
 
 * **Component:** `@meeco/sd-jwt` 1.2.4
 * **Class:** MISSED-CHECK
@@ -268,6 +313,27 @@ not a formality.
 
 ## D-11 / D-13 — pyMDOC-CBOR *and* @owf/mdoc: unsigned envelope `docType` not checked
 
+> **D-11 FIXED in `pymdoccbor` 1.5.0 (2026-12-01). D-13 FIXED in `@owf/mdoc` 0.8.0
+> (2026-09-16).** Both re-tested 2026-12-15.
+>
+> **Correction, 2026-12-15 — D-13 did not survive its own fix.** The "survives" conclusion
+> further down, and our report to the OpenWallet Foundation, rest on `IssuerSigned.verify()`.
+> That function is never given the envelope `docType`, so no version could compare it there.
+> On `DeviceResponse.verify()`, which does receive it, with a device signature that is valid
+> over the fake `docType`:
+>
+> | Case | 0.7.0 | 0.8.0 | 0.11.0 |
+> |---|---|---|---|
+> | Valid device-signed response (control) | accept | accept | accept |
+> | Fake envelope `docType`, valid device signature | **accept** | reject | reject |
+> | Valid response, wrong device key (control) | reject | reject | reject |
+>
+> The check also still runs when device authentication fails, provided the caller collects
+> results through `onCheck`, so "gated behind device authentication" was overstated too.
+> **D-13 stands as a defect of 0.7.0 and the frozen scores do not change.** `isomdl` was
+> excluded from this case because its `IssuerSigned` carries no envelope `docType`; that
+> reasoning applied equally to the function we were calling here.
+
 * **Components:** `pymdoccbor` 1.4.0 (D-11) and `@owf/mdoc` 0.7.0 (D-13)
 * **Class:** MISSED-CHECK (credential-type confusion)
 * **Summary:** `docType` appears twice — once in the **unsigned** Document envelope and
@@ -293,7 +359,8 @@ not a formality.
   ("Error decoding DeviceSigned: Expected map, received undefined"). So for credentials
   presented without device authentication the check is unreachable in both versions —
   verified by probing the API, not assumed from source.
-* **D-13 SURVIVES ITS OWN FIX — released 0.8.0, re-verified 2026-09-16.** `@owf/mdoc`
+* **~~D-13 SURVIVES ITS OWN FIX~~ — WRONG, superseded 2026-12-15 by the correction above;
+  kept for the record. Original text, 2026-09-16:** `@owf/mdoc`
   **0.8.0 was published on 2026-09-16** and ships the docType check, yet **still accepts**
   this document. Confirmed two independent ways. *Behaviourally:* 0.7.0 and 0.8.0 both
   accept the mismatch while both accept a valid-baseline control, so neither configuration
@@ -329,7 +396,9 @@ not a formality.
 
 ## D-15 — isomdl: released crate performs no value-digest binding (**CLAIM-FORGERY**)
 
-* **Component:** `isomdl` 0.2.0 — the only version published on crates.io (2025-10-09)
+> **NOT FIXED in any release as of 2026-12-15.** crates.io still serves 0.2.0 as the latest.
+
+* **Component:** `isomdl` 0.2.0 — the latest version on crates.io (2025-10-09; 0.1.0 dates from 2022-03-29)
 * **Class:** CLAIM-FORGERY (data-element authenticity bypass)
 * **Summary:** `issuer_authentication()` in the released crate verifies **only** the
   COSE_Sign1 signature over the MSO. It never recomputes the digest of a disclosed
@@ -372,6 +441,8 @@ not a formality.
   request on the repo.
 
 ## D-16 — isomdl: released crate never checks MSO `validityInfo`
+
+> **NOT FIXED in any release as of 2026-12-15.** crates.io still serves 0.2.0 as the latest.
 
 * **Component:** `isomdl` 0.2.0
 * **Class:** MISSED-CHECK

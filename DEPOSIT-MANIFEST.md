@@ -1,17 +1,20 @@
-# Zenodo deposit manifest — v1.0.0
+# Deposit manifest — harness archive v2.0.0 (held back)
 
-Records exactly what the public archive contains, what it excludes, and why, so the
-deposit is auditable after the fact. **Not yet deposited** (see the embargo note at the
-end — the paper describes defects still under coordinated-disclosure embargo).
+Records exactly what the public archive will contain, what it excludes, and why, so the
+deposit is auditable after the fact. **Not deposited, and not part of Zenodo Version 2.** Running
+the harness recreates attacks on D-3, D-6, D-15 and D-16, which are still unfixed, so it waits for
+those releases. Archive v1.0.0 was never published either.
+
+Zenodo so far: Version 1 (10.5281/zenodo.22884803, 2026-09-22), the reduced preprint. Version 2 is
+the full paper only; its files are in `zenodo-v2/`.
 
 Rebuild the archive with `bash tools/build_deposit.sh`; the script packs only the
 allowlisted files and aborts if any excluded item or sensitive token is present.
 
 | | |
 |---|---|
-| Archive | `eudi-credential-differential-testing-v1.0.0.tar.gz` |
-| SHA-256 | `df40fab77dd2678f2be6fe1bb9cab6a94f73fff26fe25a960030383eab3b761e` |
-| Size | 396,535 bytes · 61 files · 15 directories |
+| Archive | `eudi-credential-differential-testing-v2.0.0.tar.gz` |
+| SHA-256, size | recorded by the build script when the archive is built for release |
 | Determinism | byte-reproducible when built with GNU tar + `gzip -n` (the wrapper handles this) |
 | Licence | Apache-2.0 (canonical text in `LICENSE`) |
 | Metadata | `.zenodo.json` (Zenodo legacy deposit form), `CITATION.cff` |
@@ -27,6 +30,8 @@ allowlisted files and aborts if any excluded item or sensitive token is present.
 - `paper/benchmark/` — the scripts and generated table/figure data behind every number
 - `paper/figures/` — the generated pgfplots/TikZ figure sources
 - `results/results.json` — the 122 per-evaluation decisions behind every table
+- `results/cases-index.json` — metadata of the 40 cases without their payloads, generated at build
+  time so `make tables` works from the archive
 - `README.md`, `LICENSE`, `CITATION.cff`, `.zenodo.json`
 
 ## Excluded, and why
@@ -51,6 +56,7 @@ published figure against the included `results.json`.
 paired with a positive control so an empty result means real absence:
 
 - any file named `poc_*` (proof-of-concept code);
+- any adversarial payload in `results/`;
 - the private repo name, the maintainer handle `sbihel`, or any AI-attribution string;
 - a named-individual maintainer email (`@meeco.me`, `@openwallet.*`).
 
@@ -67,12 +73,10 @@ to **RFC 9901 §4.1 / §7.1 step 4**, "seven implementations across six independ
 the ISO gap stated as a candidate). `paper/SOURCES.md` retains the earlier "§7.3" wording
 only where it documents that correction — that is the audit trail, not a live claim.
 
-## ⚠ Embargo — do not publish before the disclosure embargo expires
+## ⚠ Do not publish while any defect is unfixed
 
-`paper/main.pdf` and the README describe defects still under coordinated-disclosure
-embargo — notably `isomdl` D-15 (an unfixed, unreleased-fix claim forgery; embargo to
-**2026-10-17**) and the `@meeco/sd-jwt` / `@owf/mdoc` findings (~late December 2026).
-Publishing this deposit is **public disclosure** and a **Zenodo DOI is permanent** (records
-cannot be truly deleted). The artifact itself withholds exploitation-enabling material, but
-the paper naming unfixed defects should not be released before the latest embargo expires.
-See the author before depositing.
+Before release: confirm fixes for D-3 and D-6 (`sd-jwt-python`) and D-15 and D-16 (`isomdl`), update
+`paper/main.tex` §XI, `README.md`, `.zenodo.json` and `CITATION.cff`, then rebuild.
+
+Publishing is **public disclosure** and a **Zenodo DOI is permanent** (records cannot be truly
+deleted).

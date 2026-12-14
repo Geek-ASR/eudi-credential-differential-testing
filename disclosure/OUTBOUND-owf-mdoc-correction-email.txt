@@ -1,0 +1,24 @@
+SENT 2026-12-15, 00:54 IST, from adityarekhe1030@gmail.com
+To:      support@openwallet.foundation
+Subject: [SECURITY] identity-common-ts: correction to my 17 September report on @owf/mdoc docType
+
+--- body below this line ---
+
+Hello,
+
+I'm correcting the report I sent to this address on 17 September 2026, "envelope docType check unreachable for issuer-signed presentations". It said @owf/mdoc 0.8.0 still accepts a document whose envelope docType contradicts the signed MSO. That was wrong for real presentations. The check added in 0.8.0 works, and no action is needed on it.
+
+My test called IssuerSigned.verify(), which never receives the envelope docType and so cannot compare it. I said at the time that I had not measured a full DeviceResponse. I now have, using DeviceResponse.verify() and a device signature that is valid over the altered docType:
+
+- Altered envelope docType: accepted by 0.7.0, rejected by 0.8.0 and 0.11.0.
+- Valid response (control): accepted by all three.
+- Valid response signed with the wrong device key (control): rejected by all three.
+
+My paper will describe this as a defect in 0.7.0 that was fixed in 0.8.0, and will say that my earlier conclusion was my own testing error. I plan to publish it as a preprint on 16 December 2026. If you see anything inaccurate here, please tell me and I will correct it. I'm happy to send you the full passage.
+
+One more thing that may help: security@openwallet.foundation, the address given in the identity-common-ts SECURITY.md, rejected my original email on 17 September with "address not found". That is why I wrote to this address instead. Could you please forward this to the identity-common-ts maintainers?
+
+Thank you for the fix, and I'm sorry for the mistaken report.
+
+Aditya Rekhe
+adityarekhe1030@gmail.com

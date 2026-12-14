@@ -92,7 +92,8 @@ three languages, giving 122 (case, implementation) evaluations; (iii)~an
 \emph{enforcement taxonomy} that diagnoses \emph{why} a verifier failed to reject
 rather than merely scoring pass or fail; and (iv)~twelve evidence-backed defects
 across five libraries, two of which deliver attacker-controlled claims to the
-relying party. We further report a candidate \emph{specification-level asymmetry}
+relying party; eight of the twelve are fixed in released versions as of December
+2026. We further report a candidate \emph{specification-level asymmetry}
 between the two mandated formats: RFC~9901 forbids a digest value from appearing
 more than once, and every SD-JWT library tested enforces this, whereas we found
 no equivalent requirement in three independent public reproductions of ISO
@@ -171,14 +172,15 @@ credential-verification security actually lives.
 \item Twelve evidence-backed defects across five libraries, two of which
       deliver attacker-controlled claims to the relying party, together with a
       candidate specification-level asymmetry between the two formats
-      that we report to the standards venues rather than to maintainers
+      that is a matter for the standards venues rather than for maintainers
       (Section~\ref{sec:rq3}).
 \end{itemize}
 
-\textbf{Responsible disclosure.} Coordinated vulnerability disclosure is
-ongoing. Advisories were sent privately to the affected maintainers before this
-release, and several defects below remain unfixed in the latest published
-version of the affected library.
+\textbf{Responsible disclosure.} All twelve defects were reported privately to
+the affected projects on 2026-09-17, before this release. As of 2026-12-15
+eight are fixed in a released version and four, in \pkg{sd-jwt-python} and
+\pkg{isomdl}, remain in the latest published version of the affected library
+(Table~\ref{tab:remediation}).
 
 %% ------------------------------------------------------------------------- %%
 \section{Background}
@@ -395,8 +397,8 @@ validated artifact, and we separate four things that are easy to conflate:
 
 The distinction is not theoretical. Our oracle initially labelled the
 duplicate-\texttt{digestID} case must-reject, citing a clause that we had
-paraphrased rather than read; four defect reports were filed and subsequently
-withdrawn when the cited obligation turned out not to exist
+paraphrased rather than read; four defect reports were drafted and then
+withdrawn, before any was sent, when the cited obligation turned out not to exist
 (Section~\ref{sec:rq3}). That failure is the reason the four categories above are
 now stated explicitly, and the reason ambiguous cases are excluded from scoring
 rather than resolved by our own reading. No independent researcher validated the
@@ -455,7 +457,10 @@ Applying that rule is what places \pkg{pymdoccbor} at 6/8 rather than 6/7
 \caption{Every declared capability gap and unrepresentable configuration, with
 the input the check requires. ``Gap'' cases are excluded from the
 mechanism-adjusted denominator unless their realized outcome was claim forgery;
-``unrepresentable'' cases are skipped entirely and scored neither way.}
+``unrepresentable'' cases cannot be expressed at the entry point our adapter
+drives; they are skipped entirely and scored neither way. The class describes that
+entry point, not the whole library: \pkg{@owf/mdoc} does verify device
+authentication, on a path our benchmark adapter does not call.}
 \label{tab:capability}
 %% Set one step smaller than the other tables: at \footnotesize these four
 %% columns exceed the column measure. IEEE permits reduced type for a wide
@@ -532,11 +537,11 @@ independent lineages. \pkg{@animo-id/mdoc} was excluded as a derivative of
 \textbf{Benchmark versions versus post-study verification.} The 122-evaluation
 benchmark was run against the seven versions marked \emph{benchmark} in
 Table~\ref{tab:impls}; the archived run artifacts record \pkg{@owf/mdoc} at
-0.7.0. Version 0.8.0 was published on 2026-09-16, after the corpus was frozen,
-and was used only for the targeted re-verification of two cases described in
-Section~\ref{sec:released}. No figure, table or strictness score in this
-paper includes 0.8.0; every aggregate is computed over the benchmark versions
-alone.
+0.7.0. Version 0.8.0 was published on 2026-09-16, after the corpus was frozen.
+It and the later releases in Table~\ref{tab:remediation} were used only for the
+post-study re-verification described in Section~\ref{sec:released}. No benchmark
+figure, table or strictness score in this paper includes any of them; every
+aggregate is computed over the benchmark versions alone.
 
 \textbf{Lineage, not independence, is the unit of confirmation.}
 \pkg{auth0-lab/mdl} is archived; its README directs users to
@@ -666,8 +671,8 @@ One consequence is worth stating plainly: \pkg{@auth0/mdl} finishes the
 study with no defects, having rejected all 10 applicable cases in our corpus.
 That statement is bounded by what it could express---it could not represent the
 anchor-less configuration at all---and by its archived status: it is a deprecated
-library, and D-11 and D-13 record that on the envelope-\texttt{docType} check it
-is stricter than its own maintained successor.
+library, and D-13 records that on the envelope-\texttt{docType} check it is
+stricter than the benchmark version of its own maintained successor.
 
 \textbf{D-1 illustrates what the taxonomy exists to separate.} Presented with an
 mdoc minted by an entirely unrelated, self-signed issuer, \pkg{pymdoccbor}
@@ -680,8 +685,9 @@ outcome. The mechanism is \emph{present and correct}: the library accepts
 caller-supplied trust anchors, and rejects the same document when they are
 supplied. The failure is that the parameter is optional and defaults to
 performing no anchor validation, so a caller who invokes verification without
-reading the signature of an optional argument receives forged claims with no
-error and no warning. It is therefore an unsafe default, not a missing
+reading the signature of an optional argument receives forged claims with a
+positive verdict and no error; the only signal is a log message that chain
+validation was skipped. It is therefore an unsafe default, not a missing
 mechanism and not an integration error on the caller's part---the caller wrote no
 incorrect code, it merely omitted an optional argument. Under the taxonomy the
 cause is \cls{default-off} and the realized impact is \cls{claim-forgery}, and
@@ -717,9 +723,10 @@ was signed does not cause rejection. D-4 is a defined-but-unused constant: the
 published package exports the required \texttt{typ} header value and never
 consults it on the verification path. D-5 accepts an unregistered
 \texttt{\_sd\_alg} identifier by silently falling back to SHA-256 rather than
-rejecting it.\footnote{Per-symbol and per-file detail for D-4, D-5 and D-7 is
-withheld from this public version pending completion of coordinated disclosure;
-see Section~\ref{sec:artifact}.}
+rejecting it. All three, and D-8, are fixed in
+1.3.0 (Section~\ref{sec:released}).\footnote{Per-symbol and per-file detail for
+D-4, D-5 and D-7 is omitted from this public version; see
+Section~\ref{sec:artifact}.}
 
 A pattern worth stating plainly: in every one of these eight cases the
 issuer signature verified correctly. None of these libraries exhibited a
@@ -727,8 +734,8 @@ cryptographic flaw in our corpus. What they omit are the obligations layered
 around the signature---what it covers, who it was issued to, when it expires,
 whether the issuer is trusted at all.
 
-\textbf{D-15 is the study's second claim forgery.} \pkg{isomdl} 0.2.0---the only
-crate ever published, from 2025-10-09---verifies the COSE\_Sign1 over the MSO and
+\textbf{D-15 is the study's second claim forgery.} \pkg{isomdl} 0.2.0---the
+latest published crate, from 2025-10-09---verifies the COSE\_Sign1 over the MSO and
 performs no binding between the signed digests and the data elements actually
 presented, so altered element values and elements that were never issued are both
 accepted and delivered to the relying party. Upstream repaired this on
@@ -736,34 +743,77 @@ accepted and delivered to the relying party. Upstream repaired this on
 released it; a build pinned to that commit rejects the same inputs. The defect is
 therefore not a design disagreement but an unshipped fix, and the remediation is
 publication rather than engineering.\footnote{The specific construction is
-withheld from this public version: the affected release remains the only one
-available, and the fix is unpublished.}
+withheld from this public version: the affected release remains the latest
+available, and the fix is unreleased.}
 
 \subsection{Released code, not \texttt{main}}
 \label{sec:released}
 
-Reading \pkg{mdoc-ts}'s \texttt{main} branch suggested D-11 and D-13 were already
-fixed. They were not: at the time of measurement those changes sat beside 20
-unreleased changeset files and appeared in no published version, and
-\pkg{@owf/mdoc} 0.7.0 (then npm \texttt{latest}) accepted both inputs.
+Reading \pkg{mdoc-ts}'s \texttt{main} branch suggested that \pkg{@owf/mdoc} already
+rejected both a duplicate element and a contradictory envelope \texttt{docType}
+(D-13). As released, it did not: at the time of measurement those changes sat
+beside 20 unreleased changeset files and appeared in no published version, and
+\pkg{@owf/mdoc} 0.7.0 (then npm \texttt{latest}) accepted both inputs. We
+therefore report status against published artifacts and treat source reading as a
+hypothesis to be tested, never as evidence of remediation.
 
-\textbf{That prediction was then tested by events.} \pkg{@owf/mdoc} 0.8.0 was
-published on 2026-09-16, after the corpus was frozen, and we re-ran the two
-affected cases against the \emph{released} bundle with a valid-baseline control
-that both versions accept, so neither configuration is degenerate. This
-re-verification is reported here and is excluded from every aggregate
-(Section~\ref{sec:impls}). The pre-release behaviour carried into the release as
-predicted: 0.8.0 rejects the duplicate \texttt{elementIdentifier} and
-still accepts the envelope \texttt{docType} mismatch. The structural
-cause is visible in the published artifact: the check sits inside the
-device-response verification routine, \emph{after} device authentication, while
-the issuer-signed verification routine---the one an issuer-signed presentation
-actually executes---performs no \texttt{docType} comparison. D-13 thus survives
-its own remediation, because the fix was placed on a path issuer-signed
-presentations never reach. We report status against published artifacts and treat
-source reading as a hypothesis to be tested, never as evidence of remediation---a
-discipline that here produced a falsifiable prediction which the vendor's own
-release confirmed.
+\textbf{Version 0.8.0 rejects both.} It was published on 2026-09-16, after the
+corpus was frozen and the day before we sent our report. The released bundle
+rejects the duplicate \texttt{elementIdentifier}. For the \texttt{docType}
+mismatch, the answer depends on which verification routine is called. Our
+benchmark adapter calls the issuer-signed routine, which receives only the
+issuer-signed structure. The envelope \texttt{docType} is never passed to it, so
+it cannot compare the two values, and it accepts the case in 0.7.0, 0.8.0 and
+0.11.0 alike. We therefore repeated the test on the device-response routine, which
+does receive the envelope, using responses whose device signature is valid over
+the altered \texttt{docType}. There, 0.7.0 accepts the contradiction, while 0.8.0
+and 0.11.0 reject it with an error naming both values. All three versions accept
+the unaltered response and reject one signed with the wrong device key, so
+neither outcome is an artifact of the setup.
+
+\textbf{D-13 is therefore a defect of 0.7.0 that 0.8.0 repaired, and we correct an
+earlier conclusion of our own.} Working from the issuer-signed result alone, an
+earlier draft of this paper, and our report to the project, stated that the
+mismatch was still accepted in 0.8.0 because the new check was out of reach. The
+code was not at fault; our choice of entry point was. We had excluded
+\pkg{isomdl} from this case because its issuer-signed structure carries no
+envelope \texttt{docType}, and the same reasoning applied to the routine we were
+calling in \pkg{@owf/mdoc}. The benchmark score for 0.7.0 is unchanged, and the
+device-response test now supports it on a path that can express the check.
+
+\begin{table}[t]
+\caption{Remediation status as of 2026-12-15. ``Fixed in'' is the first published
+release in which our re-test rejects every listed case while still accepting the
+valid baseline; ``none'' gives the latest release, which is still affected. None of
+the fixed releases contributes to any benchmark aggregate.}
+\label{tab:remediation}
+\centering\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Library} & \textbf{Defects} & \textbf{Fixed in} & \textbf{Released} \\
+\midrule
+\pkg{@owf/mdoc}      & D-13                & 0.8.0 & 2026-09-16 \\
+\pkg{@meeco/sd-jwt}  & D-4, D-5, D-7, D-8  & 1.3.0 & 2026-09-29 \\
+\pkg{pymdoccbor}     & D-1, D-2, D-11      & 1.5.0 & 2026-12-01 \\
+\pkg{sd-jwt-python}  & D-3, D-6            & none (0.10.4) & --- \\
+\pkg{isomdl}         & D-15, D-16          & none (0.2.0)  & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Remediation after disclosure.} Table~\ref{tab:remediation} gives the status
+of all twelve defects. We re-ran freshly minted cases against each fixed release,
+with the benchmark version alongside as a control that still accepts them.
+\pkg{pymdoccbor} 1.5.0 rejects all three of its cases: trust anchors are now
+required unless the caller explicitly opts out, which turns D-1's unsafe default
+into a deliberate choice. The maintainers published advisory
+GHSA-727q-666m-px67 on 2026-12-14. \pkg{@meeco/sd-jwt} 1.3.0 rejects all four of
+its cases, and so does the current 1.3.2; it also rejects the stale key-binding
+proof that 1.2.4 accepted. The three reject-expected cases it still accepts (wrong
+\texttt{nonce}, wrong \texttt{aud}, unexpected \texttt{vct}) depend on
+caller-supplied values and are capability gaps under
+Section~\ref{sec:capability}, not defects. We are aware of no CVE identifier
+assigned to any of the twelve at that date.
 
 \subsection{Cross-implementation divergence (RQ1, RQ2)}
 \label{sec:divergence}
@@ -781,7 +831,7 @@ only one library can express cannot diverge.}
 {\raggedright\footnotesize $^{\dagger}$ family contains cases reaching fewer than
 two implementations: \texttt{trust-anchor} (1, anchor-less verification is
 unrepresentable for \pkg{@auth0/mdl} and \pkg{@owf/mdoc}) and
-\texttt{device-auth} (3, only \pkg{@auth0/mdl} performs device
+\texttt{device-auth} (3, only the \pkg{@auth0/mdl} adapter drives device
 authentication).\par}
 \end{table}
 
@@ -822,8 +872,8 @@ Divergence also runs in the other direction. \pkg{@auth0/mdl} is the lone
 \emph{rejecter} on the envelope-\texttt{docType} check: of the mdoc
 implementations that can express the test---\pkg{isomdl}'s \texttt{IssuerSigned}
 carries no envelope \texttt{docType}, so for it the comparison is structurally
-unrepresentable---the archived library rejects while the maintained ones accept
-(D-11, D-13). Being in the majority is therefore not evidence of correctness,
+unrepresentable---the archived library rejects while the benchmark versions of the
+maintained ones accept (D-11, D-13). Being in the majority is therefore not evidence of correctness,
 which is why the oracle is anchored to specification clauses rather than to peer
 agreement.
 
@@ -899,9 +949,10 @@ unsigned fields.
 \texttt{SessionTranscript} and one signed by a different device key are both
 rejected. The verifier reports the \emph{same} assessment for both, because the
 \texttt{SessionTranscript} is an input to the device signature---one check covers
-both attack shapes. This is single-implementation coverage: only \pkg{@auth0/mdl}
-exercises this family, since \pkg{pymdoccbor} performs no device authentication
-at all, so it bounds nothing about the other three, and \texttt{device-auth}
+both attack shapes. This is single-implementation coverage: only our
+\pkg{@auth0/mdl} adapter exercises this family in the benchmark, and
+\pkg{pymdoccbor} performs no device authentication at all, so it bounds nothing
+about the other three, and \texttt{device-auth}
 carries no divergence ratio in Table~\ref{tab:divergence}.
 
 \textbf{The duplicate-JSON-key case is a genuine ambiguity, not a defect.} It
@@ -961,11 +1012,11 @@ implementers recognising it and closing it unilaterally, which is the
 fragmentation a normative statement would prevent. Note what the fix keys on:
 \texttt{elementIdentifier}, not \texttt{digestID}.
 
-We report this to standards venues rather than as four library defects, and the
-correction is worth stating because we initially got it wrong. Our oracle
-labelled the case must-reject citing a clause we had never verified, and four
-advisories were filed against maintainers who were behaving conformantly; those
-IDs are withdrawn (Section~\ref{sec:oracle}).
+We treat this as a question for standards venues rather than as four library
+defects, and the correction is worth stating because we initially got it wrong.
+Our oracle labelled the case must-reject citing a clause we had never verified,
+and four defect reports were drafted against maintainers who were behaving
+conformantly; none had been sent, and those IDs are withdrawn (Section~\ref{sec:oracle}).
 
 The evidential weight comes from \emph{where} the uniformity sits.
 \pkg{@owf/mdoc} descends from \pkg{@auth0/mdl}, so those two alone would evidence
@@ -1110,7 +1161,14 @@ asynchronous API that our adapter does not drive, so trust-anchor cases are
 skipped rather than scored---wiring it would measure our integration rather than
 the library. Its \texttt{IssuerSigned} carries no envelope \texttt{docType}, so
 the credential-type-confusion case is structurally unrepresentable at that layer
-rather than failed.
+rather than failed. We did not test its device-response entry point, where the
+comparison may be possible, and make no claim about it.
+
+\textbf{Entry point matters as much as version.} A verdict describes the routine
+that was called, not the library. Our \pkg{@owf/mdoc} adapter drives the
+issuer-signed routine, and for D-13 that led us to misread a working fix as an
+ineffective one until we re-tested on the device-response routine
+(Section~\ref{sec:released}).
 
 \textbf{Coverage bounds.} Device authentication and \texttt{SessionTranscript}
 replay are single-implementation coverage. The duplicate-key negative may not
@@ -1120,8 +1178,9 @@ clause coverage, not input-space coverage.
 
 \textbf{A moving ecosystem.} Every finding is pinned to the benchmark versions in
 Table~\ref{tab:impls}, and that pinning is not a formality: \pkg{@owf/mdoc}
-published 0.8.0 during the study and it changed two results in opposite
-directions. Any statement of the form ``no implementation enforces $X$'' is true
+published 0.8.0 during the study and it changed two results, and by December 2026
+eight of the twelve defects had been fixed in released versions
+(Table~\ref{tab:remediation}). Any statement of the form ``no implementation enforces $X$'' is true
 as measured and dated accordingly, never asserted as a standing property of the
 ecosystem.
 
@@ -1235,25 +1294,26 @@ being able to say so.
 \section{Artifact Availability and Reproducibility}
 \label{sec:artifact}
 
-\textbf{What this public release contains.} The harness, the mutation operators
-that generate the corpus, the oracle and the enforcement taxonomy, the rule
-systematisation, and this paper. One command regenerates every table and figure
-in Section~\ref{sec:results} from the archived run; another re-runs the suite and
-compares outcomes. A reader can rebuild the corpus, re-run every case against
-every implementation, and check each published figure.
+\textbf{What this public release contains.} This paper and the rule systematisation
+of Table~\ref{tab:rules}. The runnable harness---the mutation operators that
+generate the corpus, the adapters, the oracle and the enforcement taxonomy---is not
+included yet. Running it recreates the adversarial presentations for every defect,
+including the four that remain unfixed, so it will be released once those fixes are
+published. The methodology it implements is described in full in
+Sections~\ref{sec:method}--\ref{sec:results}.
 
-\textbf{What is withheld, and why.} Coordinated disclosure is ongoing at the time
-of this release. Advisories were sent privately to the affected maintainers
-before publication, and several defects described in Section~\ref{sec:defects}
-remain unfixed in the latest published version of the affected library. This
-release therefore omits, deliberately: proof-of-concept code for any defect; the
-archived adversarial presentations themselves, which are serialised attack
+\textbf{What is withheld, and why.} Every defect was reported privately to the
+affected project before publication. Four of the twelve (D-3, D-6, D-15 and
+D-16) remain in the latest published version of the affected library as of
+2026-12-15. This
+release therefore omits, deliberately: the harness; proof-of-concept code for any
+defect; the archived adversarial presentations themselves, which are serialised attack
 artifacts rather than data; and exact source offsets, symbol names and per-file
 evidence that would reduce exploitation of an unfixed release to a mechanical
 exercise. Every finding, impact classification, aggregate result and conclusion
 is stated in full. What is removed is construction detail, not evidence. The
-withheld material will be released once the relevant embargoes expire and fixes
-are published.
+withheld material will be released once fixes for the remaining defects are
+published.
 
 \textbf{Three distinct properties, only two of which we demonstrate.}
 
@@ -1269,9 +1329,9 @@ classifications differing. Both are compared, because comparing decisions alone
 proved insufficient (Section~\ref{sec:limitations}).
 
 \emph{Independent reproduction: not demonstrated.} No third party has re-run this
-suite on different hardware, and we make no such claim. The corpus generators and
-the full adapter roster are released so that this remains possible; until someone
-does it, repeatability is the stronger of the two properties we can evidence.
+suite on different hardware, and we make no such claim. Releasing the corpus
+generators and the full adapter roster with the harness will make this possible;
+until someone does it, repeatability is the stronger of the two properties we can evidence.
 
 %% ------------------------------------------------------------------------- %%
 \section{Conclusion}
@@ -1300,11 +1360,15 @@ and one that required withdrawing four of our own defect reports.
 All targets are open-source and were tested locally against artifacts obtained
 through their own public distribution channels. No third-party system was
 accessed. Confirmed vulnerabilities entered coordinated disclosure before any
-public release: six reports were routed by each project's own published security
-policy, and this paper withholds exploitation-enabling material for defects that
-remain unfixed. The specification-level finding is reported to the standards
-venues that normatively reference the specification rather than to library
-maintainers, because conformant behaviour is not a maintainer's defect to fix.
+public release: five reports, one per affected library, were sent privately on
+2026-09-17 through each project's published security channel where one existed and
+by direct email otherwise. One published security address, for \pkg{@owf/mdoc},
+rejected the message as undeliverable, so that report went to the foundation's
+general support address. This paper withholds exploitation-enabling material for
+defects that remain unfixed. The specification-level finding is intended for the
+standards venues that normatively reference the specification rather than for
+library maintainers, because conformant behaviour is not a maintainer's defect to
+fix; that submission is still in preparation.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

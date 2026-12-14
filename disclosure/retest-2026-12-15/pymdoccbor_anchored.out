@@ -1,0 +1,41 @@
+## 1.4.0 distinct anchors in corpus: 1
+valid_baseline                 want=accept    anchored=ACCEPT  
+forge_data_element             want=reject    anchored=REJECT  Hash mismatch for eu.europa.ec.eudiw.pid.1/age_over_18 (digestID=2)
+inject_element                 want=reject    anchored=REJECT  digestID 99 not found in MSO for eu.europa.ec.eudiw.pid.1/is_admin
+tamper_mso_signature           want=reject    anchored=REJECT  
+duplicate_document             want=ambiguous anchored=ACCEPT  
+doctype_mismatch               want=reject    anchored=ACCEPT  
+duplicate_digest_id            want=ambiguous anchored=ACCEPT  
+duplicate_element_identifier   want=ambiguous anchored=ACCEPT  
+conflicting_digest_id          want=reject    anchored=REJECT  Hash mismatch for eu.europa.ec.eudiw.pid.1/given_name (digestID=1)
+strip_x5chain                  want=reject    anchored=REJECT  I can't find any valid X509certs, identified by label number 33, in this MSO.
+expired_validity               want=reject    anchored=ACCEPT  
+untrusted_issuer               want=reject    anchored=REJECT  DS certificate not signed by any trusted root
+untrusted_issuer_anchored      want=reject    anchored=REJECT  DS certificate not signed by any trusted root
+## 1.5.0 distinct anchors in corpus: 1
+valid_baseline                 want=accept    anchored=ACCEPT  
+                                 opt-out=ACCEPT  Certificate chain validation skipped. Pass trusted_root_certs to enable X.509 chain validation.
+forge_data_element             want=reject    anchored=REJECT  Hash mismatch for eu.europa.ec.eudiw.pid.1/age_over_18 (digestID=2)
+                                 opt-out=REJECT  Certificate chain validation skipped. Pass trusted_root_certs to enable X.509 chain validation. | Hash mismatch for eu.e
+inject_element                 want=reject    anchored=REJECT  digestID 99 not found in MSO for eu.europa.ec.eudiw.pid.1/is_admin
+                                 opt-out=REJECT  Certificate chain validation skipped. Pass trusted_root_certs to enable X.509 chain validation. | digestID 99 not found 
+tamper_mso_signature           want=reject    anchored=REJECT  
+                                 opt-out=REJECT  Certificate chain validation skipped. Pass trusted_root_certs to enable X.509 chain validation.
+duplicate_document             want=ambiguous anchored=ACCEPT  
+                                 opt-out=ACCEPT  Certificate chain validation skipped. Pass trusted_root_certs to enable X.509 chain validation. | Certificate chain vali
+doctype_mismatch               want=reject    anchored=REJECT  Envelope docType 'org.attacker.fake.1' does not match MSO docType 'eu.europa.ec.eudiw.pid.1'
+                                 opt-out=REJECT  Envelope docType 'org.attacker.fake.1' does not match MSO docType 'eu.europa.ec.eudiw.pid.1'
+duplicate_digest_id            want=ambiguous anchored=ACCEPT  
+                                 opt-out=ACCEPT  Certificate chain validation skipped. Pass trusted_root_certs to enable X.509 chain validation.
+duplicate_element_identifier   want=ambiguous anchored=ACCEPT  
+                                 opt-out=ACCEPT  Certificate chain validation skipped. Pass trusted_root_certs to enable X.509 chain validation.
+conflicting_digest_id          want=reject    anchored=REJECT  Hash mismatch for eu.europa.ec.eudiw.pid.1/given_name (digestID=1)
+                                 opt-out=REJECT  Certificate chain validation skipped. Pass trusted_root_certs to enable X.509 chain validation. | Hash mismatch for eu.e
+strip_x5chain                  want=reject    anchored=REJECT  I can't find any valid X509certs, identified by label number 33, in this MSO.
+                                 opt-out=REJECT  I can't find any valid X509certs, identified by label number 33, in this MSO.
+expired_validity               want=reject    anchored=REJECT  MSO expired (validUntil 2021-01-01 23:59:59+00:00, now 2026-12-14 19:09:47.619873+00:00)
+                                 opt-out=REJECT  MSO expired (validUntil 2021-01-01 23:59:59+00:00, now 2026-12-14 19:09:47.622631+00:00)
+untrusted_issuer               want=reject    anchored=REJECT  DS certificate not signed by any trusted root
+                                 opt-out=ACCEPT  Certificate chain validation skipped. Pass trusted_root_certs to enable X.509 chain validation.
+untrusted_issuer_anchored      want=reject    anchored=REJECT  DS certificate not signed by any trusted root
+                                 opt-out=ACCEPT  Certificate chain validation skipped. Pass trusted_root_certs to enable X.509 chain validation.

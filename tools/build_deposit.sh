@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VER=1.0.0
+VER=2.0.0
 STAGE="eudi-credential-differential-testing-v${VER}"
 OUT="${STAGE}.tar.gz"
 
@@ -46,6 +46,18 @@ for f in "${FILES[@]}"; do
   cp "$f" "$STAGE/$f"
 done
 
+# cases.json is withheld (it embeds the adversarial presentations), but make_tables.py
+# needs the case metadata. Ship that alone, so `make tables` works from the archive.
+python3 -I - results/cases.json "$STAGE/results/cases-index.json" <<'PY'
+import json, sys
+keep = ("id", "fmt", "rule_family", "operator", "expected", "spec_ref", "rationale",
+        "security_assert")
+cases = [{k: c.get(k) for k in keep} for c in json.load(open(sys.argv[1]))]
+with open(sys.argv[2], "w") as f:
+    json.dump(cases, f, indent=1, sort_keys=True)
+    f.write("\n")
+PY
+
 # ---- exclusion audit, with positive controls -------------------------------
 # Each check names a file/pattern that MUST be absent, and (where sensible) a
 # control proving the check can fire, so an empty result means real absence.
@@ -76,6 +88,10 @@ leak "private repo name"      'Geek-ASR'
 leak "maintainer handle"      '\bsbihel\b'
 leak "AI attribution"         'Co-Authored-By|Anthropic'
 leak "maintainer email"       '[a-z]+@(meeco\.me|openwallet)'
+# attack payloads: only the results files can carry them; cases.json proves the check fires
+PAYLOAD='"(presentation|verify_params)"[[:space:]]*:'
+if grep -qE "$PAYLOAD" "$STAGE"/results/*.json; then echo "LEAK: attack payload in results/" >&2; fail=1; fi
+grep -qE "$PAYLOAD" results/cases.json || { echo "CONTROL FAILED: payload check" >&2; fail=1; }
 # positive control: the check engine works (author email IS expected in CITATION.cff)
 grep -rIlE 'adityarekhe1030' "$STAGE" >/dev/null || { echo "CONTROL FAILED: author email not found" >&2; fail=1; }
 

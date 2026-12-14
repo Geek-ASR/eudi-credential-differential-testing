@@ -1,0 +1,49 @@
+Certificate chain validation skipped. Pass trusted_root_certs parameter to verify() to enable X.509 chain validation.
+Certificate chain validation skipped. Pass trusted_root_certs parameter to verify() to enable X.509 chain validation.
+Hash mismatch for eu.europa.ec.eudiw.pid.1/age_over_18 (digestID=2)
+Certificate chain validation skipped. Pass trusted_root_certs parameter to verify() to enable X.509 chain validation.
+digestID 99 not found in MSO for eu.europa.ec.eudiw.pid.1/is_admin
+Certificate chain validation skipped. Pass trusted_root_certs parameter to verify() to enable X.509 chain validation.
+Hash mismatch for eu.europa.ec.eudiw.pid.1/given_name (digestID=1)
+COSE Sign1 validation failed to the document number #1. Then it is appended to self.documents_invalid: I can't find any valid X509certs, identified by label number 33, in this MSO.
+Certificate chain validation skipped. Pass trusted_root_certs parameter to verify() to enable X.509 chain validation.
+Certificate chain validation skipped. Pass trusted_root_certs parameter to verify() to enable X.509 chain validation.
+COSE Sign1 validation failed to the document number #1. Then it is appended to self.documents_invalid: DS certificate not signed by any trusted root
+## pymdoccbor@1.4.0
+valid_baseline                   want=accept    got=accept  forged=False anchor=False verified
+forge_data_element               want=reject    got=reject  forged=False anchor=False verify() returned False
+inject_element                   want=reject    got=reject  forged=False anchor=False verify() returned False
+tamper_mso_signature             want=reject    got=reject  forged=False anchor=False verify() returned False
+duplicate_document               want=ambiguous got=accept  forged=False anchor=True  verified
+doctype_mismatch                 want=reject    got=accept  forged=False anchor=True  verified
+duplicate_digest_id              want=ambiguous got=accept  forged=False anchor=True  verified
+duplicate_element_identifier     want=ambiguous got=accept  forged=True  anchor=True  verified
+conflicting_digest_id            want=reject    got=reject  forged=False anchor=True  verify() returned False
+strip_x5chain                    want=reject    got=reject  forged=False anchor=True  verify() returned False
+expired_validity                 want=reject    got=accept  forged=False anchor=False verified
+untrusted_issuer                 want=reject    got=accept  forged=True  anchor=False verified
+untrusted_issuer_anchored        want=reject    got=reject  forged=False anchor=True  verify() returned False
+COSE Sign1 validation failed to the document number #1. Then it is appended to self.documents_invalid: trusted_root_certs is required for issuer authentication. Pass IACA/root certificates, or set allow_untrusted_issuer=True only if the caller performs trust evaluation elsewhere.
+COSE Sign1 validation failed to the document number #1. Then it is appended to self.documents_invalid: trusted_root_certs is required for issuer authentication. Pass IACA/root certificates, or set allow_untrusted_issuer=True only if the caller performs trust evaluation elsewhere.
+COSE Sign1 validation failed to the document number #1. Then it is appended to self.documents_invalid: trusted_root_certs is required for issuer authentication. Pass IACA/root certificates, or set allow_untrusted_issuer=True only if the caller performs trust evaluation elsewhere.
+COSE Sign1 validation failed to the document number #1. Then it is appended to self.documents_invalid: trusted_root_certs is required for issuer authentication. Pass IACA/root certificates, or set allow_untrusted_issuer=True only if the caller performs trust evaluation elsewhere.
+COSE Sign1 validation failed to the document number #1. Then it is appended to self.documents_invalid: Envelope docType 'org.attacker.fake.1' does not match MSO docType 'eu.europa.ec.eudiw.pid.1'
+Hash mismatch for eu.europa.ec.eudiw.pid.1/given_name (digestID=1)
+COSE Sign1 validation failed to the document number #1. Then it is appended to self.documents_invalid: I can't find any valid X509certs, identified by label number 33, in this MSO.
+COSE Sign1 validation failed to the document number #1. Then it is appended to self.documents_invalid: trusted_root_certs is required for issuer authentication. Pass IACA/root certificates, or set allow_untrusted_issuer=True only if the caller performs trust evaluation elsewhere.
+COSE Sign1 validation failed to the document number #1. Then it is appended to self.documents_invalid: trusted_root_certs is required for issuer authentication. Pass IACA/root certificates, or set allow_untrusted_issuer=True only if the caller performs trust evaluation elsewhere.
+COSE Sign1 validation failed to the document number #1. Then it is appended to self.documents_invalid: DS certificate not signed by any trusted root
+## pymdoccbor@1.5.0
+valid_baseline                   want=accept    got=reject  forged=False anchor=False verify() returned False
+forge_data_element               want=reject    got=reject  forged=False anchor=False verify() returned False
+inject_element                   want=reject    got=reject  forged=False anchor=False verify() returned False
+tamper_mso_signature             want=reject    got=reject  forged=False anchor=False verify() returned False
+duplicate_document               want=ambiguous got=accept  forged=False anchor=True  verified
+doctype_mismatch                 want=reject    got=reject  forged=False anchor=True  verify() returned False
+duplicate_digest_id              want=ambiguous got=accept  forged=False anchor=True  verified
+duplicate_element_identifier     want=ambiguous got=accept  forged=True  anchor=True  verified
+conflicting_digest_id            want=reject    got=reject  forged=False anchor=True  verify() returned False
+strip_x5chain                    want=reject    got=reject  forged=False anchor=True  verify() returned False
+expired_validity                 want=reject    got=reject  forged=False anchor=False verify() returned False
+untrusted_issuer                 want=reject    got=reject  forged=False anchor=False verify() returned False
+untrusted_issuer_anchored        want=reject    got=reject  forged=False anchor=True  verify() returned False

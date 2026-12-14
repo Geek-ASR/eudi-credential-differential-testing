@@ -2,7 +2,7 @@
 
 **Title.** Differential Security Analysis of EU Digital Identity Credential Libraries
 **Author.** Aditya Rekhe (sole author)
-**Version.** 1.2.0 — typography pass, 2026-09-17
+**Version.** 1.3.0 — disclosure update and D-13 correction, 2026-12-15
 **Class.** `IEEEtran`, conference option. Bibliography via BibTeX (`IEEEtran.bst`).
 
 ---
@@ -14,8 +14,13 @@ peer-reviewed, not submitted, not accepted anywhere. No CVEs assigned. The paper
 of this on its own first page.
 
 The research itself is finished: the corpus is frozen at 40 cases, the run is archived, and
-every table and figure is generated from those archived artifacts. What is *not* finished
-is coordinated disclosure, which gates submission — see the embargo section.
+every benchmark table and figure is generated from those archived artifacts. What is *not*
+finished is coordinated disclosure, which gates submission — see the embargo section.
+
+**A reduced Version 1 is already public** on Zenodo since 2026-09-22
+([10.5281/zenodo.22884803](https://doi.org/10.5281/zenodo.22884803); all versions:
+10.5281/zenodo.22884802). It carries the method, aggregate results and the specification
+finding, and no per-library findings. `main.tex` is the full paper and is not public.
 
 ## Build
 
@@ -66,6 +71,32 @@ Frozen figures, re-verified in this build: **40 cases · 7 implementations · 6 
 122 evaluations · 23 flagged outcomes** (4 claim-forgery, 10 missed-check, 1 default-off,
 8 no-mechanism) · 73 correct rejections · 11 correct acceptances · 15 ambiguous ·
 **0 ERROR outcomes** · 12 active defects · 4 withdrawn IDs.
+
+## Disclosure update — what changed in v1.3.0
+
+No benchmark number, generated table or figure changed. The frozen run is untouched.
+
+- **D-13 corrected.** The paper said `@owf/mdoc` 0.8.0 still accepted a contradictory envelope
+  `docType`. That came from testing a function that never receives the envelope value. On a
+  device-signed response, 0.7.0 accepts it and 0.8.0 and 0.11.0 reject it. D-13 is now
+  reported as a 0.7.0 defect fixed in 0.8.0, and the paper says the earlier conclusion was ours.
+- **Remediation table added** (Table VII): eight of twelve defects fixed in released versions —
+  D-13 in `@owf/mdoc` 0.8.0, D-4/D-5/D-7/D-8 in `@meeco/sd-jwt` 1.3.0, D-1/D-2/D-11 in
+  `pymdoccbor` 1.5.0. D-3, D-6 (`sd-jwt-python`) and D-15, D-16 (`isomdl`) are not fixed.
+- **"Four advisories were filed" was false** and now says the four withdrawn reports were
+  drafted and never sent. The lab notebook shows the withdrawal on 2026-09-16 and the first
+  delivery on 2026-09-17. "Six reports were routed" is now five; the sixth is unsent.
+- **"No error and no warning" for D-1 was false.** `pymdoccbor` 1.4.0 logs that chain validation
+  was skipped. The verdict is still positive, so the classification stands.
+- **"Only `@auth0/mdl` performs device authentication" was false.** `@owf/mdoc` does too; our
+  adapter does not drive it. Now worded as a limit of the adapters.
+- **`isomdl` 0.2.0 is not "the only crate ever published"**: 0.1.0 exists (2022-03-29). Now
+  "the latest published crate".
+- **The harness is no longer described as released.** It stays private until D-3, D-6, D-15 and
+  D-16 are fixed; the Artifact section now says so.
+- **Public Version 1 carries three of these errors:** "four advisories were filed", the device
+  authentication note, and 0.8.0 changing two results "in opposite directions". Version 2
+  corrects them.
 
 ## Typography pass — what changed in v1.2.0
 
@@ -165,19 +196,24 @@ and Related Work.
 
 ## Embargo — read before circulating
 
-**This paper must not be submitted or publicly circulated before the latest embargo
-expires.** §VII-B and §VII-G both rest on embargoed material.
+**This paper must not be submitted or publicly circulated before 2026-12-16, 04:00 IST**, when
+the last disclosure window closes (`sd-jwt-python`, filed 2026-09-17 03:57 IST, plus 90 days). §VII-B and §VII-G both rest on embargoed material.
 
-| Report | Sent | Embargo expires |
-|---|---|---|
-| `isomdl` (D-15, D-16) | 2026-09-17 | **2026-10-17** |
-| `@meeco/sd-jwt` (D-4, D-5, D-7, D-8) | 2026-09-17 | ~late December 2026 |
-| `@owf/mdoc` (D-13) | 2026-09-17 | ~2026-12-16 |
-| `pymdoccbor` (D-1, D-2, D-11) | GHSA filed | `GHSA-727q-666m-px67` |
-| `sd-jwt-python` (D-3, D-6) | GHSA filed | `GHSA-p48h-6ffm-w9jx` |
-| specification gap (EUDI ARF, OpenID HAIP) | **not sent** | blocked |
+| Report | Sent | Fixed in | Embargo ends |
+|---|---|---|---|
+| `pymdoccbor` (D-1, D-2, D-11) | 2026-09-17, `GHSA-727q-666m-px67` | **1.5.0** (2026-12-01) | **over** — advisory public 2026-12-14 |
+| `@meeco/sd-jwt` (D-4, D-5, D-7, D-8) | 2026-09-17, ack same day | **1.3.0** (2026-09-29) | **2026-12-16** |
+| `@owf/mdoc` (D-13) | 2026-09-17 to `support@` (`security@` bounced), no ack on file | **0.8.0** (2026-09-16) | **2026-12-16** |
+| `sd-jwt-python` (D-3, D-6) | 2026-09-17, `GHSA-p48h-6ffm-w9jx`, no response | not fixed | **2026-12-16** |
+| `isomdl` (D-15, D-16) | 2026-09-17 | not fixed in any release | **expired 2026-10-17** |
+| specification gap (EUDI ARF, OpenID HAIP) | **not sent** | — | blocked |
 
-Effective publication floor: **late December 2026**.
+The earlier floor, "late December 2026", assumed Meeco would acknowledge on 2026-09-22. They
+acknowledged on 2026-09-17, so their 90 days end on 2026-12-16. Where no acknowledgement is
+on file, the 90 days run from the day the report was sent.
+
+Re-check `sd-jwt-python` and `isomdl` on the day of release: the paper states that both are
+still unfixed as of 2026-12-15.
 
 The compiled PDF is safe to send to an individual reader (a prospective supervisor) as it
 stands: it is built from the sanitized source and withholds exploitation-enabling detail.
@@ -186,7 +222,8 @@ stands: it is built from the sanitized source and withholds exploitation-enablin
 ## Outstanding
 
 **Blocking submission**
-1. Embargo expiry, and maintainer responses.
+1. Embargo expiry on 2026-12-16. The D-13 correction to the OpenWallet Foundation and the notice
+   to the `sd-jwt-python` author were emailed on 2026-12-15; check for replies before release.
 2. The specification-gap report is unsent: blocked on PGP for the Commission's disclosure
    address, a naming-consent decision (the file still carries a
    `[TO BE COMPLETED BY THE REPORTER]` placeholder), and an OpenID IPR Contribution
@@ -195,11 +232,14 @@ stands: it is built from the sanitized source and withholds exploitation-enablin
 **Would strengthen the paper**
 3. A fourth independent SD-JWT verifier owning its full validation chain.
 4. An independent reproduction by another researcher — currently the weakest claim.
-5. Dockerfile; Zenodo DOI (bundle staged, upload needs the author's credentials).
+5. Dockerfile. Zenodo Version 2 (package in `zenodo-v2/`; upload needs the author's login, not
+   before 2026-12-16, 04:00 IST). It holds the paper only: the `sd-jwt-python` report promised that
+   no public version would include what is needed to exploit an unfixed release, and the harness
+   can recreate those attacks.
 
 **Before submitting, re-verify**
 6. The `draft-ietf-oauth-sd-jwt-vc` revision (at 19, still in IESG processing).
-7. Every package version in Table I. Two moved during the study.
+7. Every package version in Tables I and VII. Two moved during the study, four more since.
 8. ISO/IEC 18013-5 second edition status — it was in preparation and may change the clause
    §VII-G turns on.
 9. Re-run `make reproduce` and `make paper`.
