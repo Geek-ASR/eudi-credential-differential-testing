@@ -1,0 +1,40 @@
+{
+  "title": "Differential Security Analysis of EU Digital Identity Credential Libraries",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "version": "1",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Rekhe, Aditya",
+      "affiliation": "Independent researcher"
+    }
+  ],
+  "description": "<p><strong>Independent research preprint. Not peer-reviewed. Not submitted to or accepted at any academic venue. No CVE identifiers have been assigned. Coordinated vulnerability disclosure is ongoing.</strong></p><p><strong>Version 1 scope.</strong> This version presents the differential-testing framework, the rule systematisation, the methodology and enforcement taxonomy, the aggregate outcomes, and a candidate specification-level finding. The per-library security findings and the runnable artifact are held for a subsequent version to appear once coordinated disclosure has concluded; nothing here attributes an unfixed vulnerability to a named library.</p><p>Regulation (EU) 2026/1731 makes IETF SD-JWT VC and ISO/IEC 18013-5 mdoc the two mandatory credential formats for the European Digital Identity Wallet. Security in these systems rests almost entirely on the verifier. This work systematises 30 security-relevant validation rules across both formats, each anchored to a normative clause, and derives an adversarial corpus of 40 cases evaluated against seven implementations spanning six independent code lineages in three languages, giving 122 (case, implementation) evaluations. Beyond an accept/reject oracle it applies a content oracle and an enforcement taxonomy that distinguishes a missing mechanism from a mechanism left disabled by default.</p><p><strong>Specification-level finding.</strong> RFC 9901 forbids a digest value from appearing more than once and every SD-JWT implementation tested enforces this, whereas no equivalent requirement was found in three independent public reproductions of ISO/IEC 18013-5's Clause 9.3 validation procedure (the standard is paywalled and was not consulted directly), and no mdoc implementation tested rejected a byte-identical duplicate. This is reported as a candidate specification gap.</p><p><strong>Responsible disclosure.</strong> Confirmed vulnerabilities entered coordinated disclosure before this release; reports were sent privately to the affected maintainers. No maintainer-agreed embargo dates are asserted. This preprint withholds the per-library results, proof-of-concept code and exploitation-enabling detail for defects that remain unfixed.</p>",
+  "keywords": [
+    "digital identity",
+    "verifiable credentials",
+    "SD-JWT",
+    "SD-JWT VC",
+    "ISO/IEC 18013-5",
+    "mdoc",
+    "EUDI Wallet",
+    "eIDAS",
+    "differential testing",
+    "credential verification",
+    "selective disclosure",
+    "COSE",
+    "CBOR"
+  ],
+  "notes": "Version 1 (preprint). Independent research, not peer-reviewed and not published in an academic venue. No CVE identifiers assigned. Coordinated vulnerability disclosure is ongoing; per-library security findings and the runnable artifact are withheld from this version and will appear in a subsequent version.",
+  "related_identifiers": [
+    {
+      "relation": "cites",
+      "identifier": "10.17487/RFC9901",
+      "resource_type": "publication-standard",
+      "scheme": "doi"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+cff-version: 1.2.0
+title: >-
+  Differential Security Analysis of EU Digital Identity Credential Libraries
+message: >-
+  If you use this work, please cite it as below. This is Version 1, an
+  independent research preprint. It has not been peer-reviewed and has not been
+  submitted to or accepted at any academic venue. No CVE identifiers have been
+  assigned. Coordinated vulnerability disclosure is ongoing; no maintainer-agreed
+  embargo dates are asserted.
+authors:
+  - given-names: Aditya
+    family-names: Rekhe
+    email: adityarekhe1030@gmail.com
+version: "1"
+date-released: '2026-09-22'
+license: CC-BY-4.0
+abstract: >-
+  Regulation (EU) 2026/1731 makes IETF SD-JWT VC and ISO/IEC 18013-5 mdoc the two
+  mandatory credential formats for the European Digital Identity Wallet, whose
+  security rests almost entirely on the verifier. This Version 1 presents the
+  differential-testing framework: a systematisation of 30 security-relevant
+  validation rules across both formats, each anchored to a normative clause; an
+  adversarial corpus of 40 cases evaluated against seven implementations spanning
+  six independent code lineages in three languages (122 case/implementation
+  evaluations); an enforcement taxonomy distinguishing a missing mechanism from a
+  mechanism left disabled by default; the aggregate outcomes; and a candidate
+  specification-level finding. RFC 9901 forbids a digest value from appearing more
+  than once and every SD-JWT implementation tested enforces this, whereas no
+  equivalent requirement was found in three independent public reproductions of
+  ISO/IEC 18013-5's Clause 9.3 validation procedure (the standard is paywalled and
+  was not consulted directly), and no mdoc implementation tested rejected a
+  byte-identical duplicate.
+
+  The per-library security findings and the runnable artifact are held for a
+  subsequent version, to appear once coordinated disclosure has concluded; nothing
+  in this version attributes an unfixed vulnerability to a named library.
+keywords:
+  - digital identity
+  - verifiable credentials
+  - SD-JWT
+  - SD-JWT VC
+  - ISO/IEC 18013-5
+  - mdoc
+  - EUDI Wallet
+  - eIDAS
+  - differential testing
+  - credential verification
+  - selective disclosure
+  - COSE
+  - CBOR
+references:
+  - type: standard
+    title: Selective Disclosure for JSON Web Tokens
+    number: RFC 9901
+    year: 2025
+    authors:
+      - family-names: Fett
+        given-names: Daniel
+      - family-names: Yasuda
+        given-names: Kristina
+      - family-names: Campbell
+        given-names: Brian
+  - type: standard
+    title: >-
+      Personal identification — ISO-compliant driving licence — Part 5: Mobile
+      driving licence (mDL) application
+    number: ISO/IEC 18013-5:2021
+    year: 2021
